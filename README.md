@@ -17,13 +17,14 @@ It is a static site. Every number and sentence about a contract is rendered from
 
 - 12 Stellar mainnet contracts from Blend v2, Soroswap, Aquarius and DeFindex, read live on 22 Dec 2026 (the time is in `data/<version>/index.json`).
 - 5 manifest checks: four drafted by Lever from each protocol's public docs (they say so in their `author` field; none was published by the protocol), and one for Lever's demo protocol on testnet, declared on the registry by its admin.
-- One published watcher run, compared against a snapshot taken earlier the same day. Lever does not claim anything about the time between published runs.
+- Two published watcher runs on 22 Dec 2026, each comparing all 12 contracts with the previous snapshot; upgrade events were read continuously from ledger 66,130,991 to 66,133,358. Lever does not claim anything about the time before or after the published runs.
 
 ## Run it
 
 ```sh
 python3 -m http.server 8000     # then open http://localhost:8000
 node scripts/check-site.mjs     # data and page code checks, as in CI
+node --test scripts/read.test.mjs   # what each page says, against small fixture reports
 ```
 
 Fonts load from Google Fonts; everything else is served from this folder.

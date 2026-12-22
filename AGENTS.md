@@ -5,6 +5,7 @@ Instructions for working on this repository.
 ## Layout
 
 - `index.html`, `contract.html`, `manifests.html`, `alerts.html`: page shells. Each sets `data-page` on `<body>`; `assets/app.js` renders the page from data.
+- `assets/read.js`: every decision about what a page says (no DOM). `scripts/read.test.mjs` tests it.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
 - `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh.
@@ -14,6 +15,7 @@ Instructions for working on this repository.
 ```sh
 node --check assets/app.js
 node scripts/check-site.mjs
+node --test scripts/read.test.mjs
 python3 -m http.server 8000
 ```
 
