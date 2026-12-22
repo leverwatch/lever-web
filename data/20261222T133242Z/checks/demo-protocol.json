@@ -1,0 +1,79 @@
+{
+  "check": {
+    "author": "The demo protocol's admin, which is Lever's testnet deployer. Declared on the Lever registry by that admin.",
+    "protocol": "Lever demo protocol (testnet)",
+    "results": [
+      {
+        "claim": "code can be replaced: true",
+        "contract": "demo protocol (CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z)",
+        "observed": "code can be replaced: true",
+        "verdict": "matches"
+      },
+      {
+        "claim": "pausable: true",
+        "contract": "demo protocol (CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z)",
+        "observed": "pause-like admin functions present: true",
+        "verdict": "matches"
+      },
+      {
+        "claim": "role Config.admin held by GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE, 1 of 1 keys",
+        "contract": "demo protocol (CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z)",
+        "observed": "Config.admin held by GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE, 1 of 1 keys",
+        "verdict": "matches"
+      }
+    ],
+    "unclaimed": []
+  },
+  "declarations": {
+    "CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z": [
+      {
+        "declared_ledger": 6382807,
+        "manifest_hash": "f1724c6e7e5cee3956f0314b6749117f29446364979467d2bc8c1906593483fa",
+        "matches_file": true,
+        "role": "Config.admin",
+        "signer": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE",
+        "uri": "https://github.com/leverwatch/lever/blob/main/manifests/demo-protocol.json"
+      }
+    ]
+  },
+  "manifest": {
+    "author": "The demo protocol's admin, which is Lever's testnet deployer. Declared on the Lever registry by that admin.",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "kind": "replaceable_code",
+            "source": {
+              "quote": "env.deployer().update_current_contract(ContractExecutable::Wasm(wasm_hash))",
+              "url": "https://github.com/leverwatch/lever-contracts/blob/main/contracts/demo-protocol/src/lib.rs"
+            },
+            "value": true
+          },
+          {
+            "kind": "pausable",
+            "source": null,
+            "value": true
+          },
+          {
+            "address": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE",
+            "keys_needed": 1,
+            "kind": "role",
+            "of": 1,
+            "path": "Config.admin",
+            "source": null
+          }
+        ],
+        "id": "CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z",
+        "name": "demo protocol"
+      }
+    ],
+    "manifest": 1,
+    "network": "testnet",
+    "protocol": "Lever demo protocol (testnet)"
+  },
+  "manifest_sha256": "f1724c6e7e5cee3956f0314b6749117f29446364979467d2bc8c1906593483fa",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

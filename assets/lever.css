@@ -1,0 +1,79 @@
+/* Additions and fixes on top of prototype.css. */
+
+.loading-page{padding:80px 0}
+.err{padding:60px 0}
+.err h1{font-size:34px;letter-spacing:-.06em;margin:8px 0 10px}
+
+/* the authority path: contract -> role -> holder -> keys, drawn from the report */
+.path{display:flex;align-items:stretch;gap:0;margin:26px 0 18px;overflow-x:auto;padding-bottom:4px}
+.pnode{flex:1 1 0;min-width:150px;border:1px solid #3a3b35;background:#22231e;padding:13px 14px;border-radius:var(--radius)}
+.pnode.root{background:#2a201c;border-color:#7a3a2a}
+.pnode.key{background:#1f2a22;border-color:#3d5c48}
+.pnode.locked{background:#1f2a22;border-color:#3d5c48}
+.pnode b{display:block;color:#f4f2ea;font:500 13px var(--mono);overflow-wrap:anywhere}
+.pnode small{display:block;margin-top:6px;color:#a9aa9f;font:12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.pedge{flex:0 0 74px;position:relative;display:flex;align-items:center;justify-content:center}
+.pedge:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--red)}
+.pedge span{position:relative;top:-14px;font:12px var(--mono);color:#e08a72;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:transparent}
+.panel.dark .summary{color:#c8c9bf}
+
+.keyrow{display:flex;gap:4px;margin:16px 0 8px}
+.keyrow i{width:22px;height:6px;background:var(--soft);display:block}
+.keyrow i.on{background:var(--red)}
+.keyrow.ok i.on{background:var(--green)}
+
+.facts{display:grid;grid-template-columns:1fr auto;gap:0;margin-top:10px}
+.facts span,.facts b{padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.facts b{font:500 13px var(--mono);text-align:right}
+
+.example{border-left:3px solid var(--red);background:#ece8df;padding:16px 18px}
+.example .tag{font:12px var(--mono);color:var(--red);letter-spacing:.08em;text-transform:uppercase}
+
+.claim-src{display:block;margin-top:4px;font:12px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.claim-src a{text-decoration:underline;text-underline-offset:2px}
+.mrow{display:grid;grid-template-columns:1.2fr 1.2fr auto;gap:18px;padding:15px 0;border-top:1px solid var(--line);align-items:start;font-size:13px}
+.unclaimed{margin:18px 0 0;padding:14px 16px;background:var(--redbg);border-radius:3px}
+.unclaimed ul{padding:0;margin:8px 0 0}
+.unclaimed li{list-style:none;display:flex;justify-content:space-between;align-items:start;gap:14px;padding:11px 0;border-top:1px solid #e3c9bf;font-size:13px}
+.mhead{font:500 10px/1.2 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#66685F);padding:8px 0}
+
+.ident{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono)}
+.asset-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
+
+@media(max-width:900px){
+  .path{flex-direction:column;overflow:visible}
+  .pnode{min-width:0}
+  .pedge{flex:0 0 40px}
+  .pedge:before{left:50%;right:auto;top:0;bottom:0;width:1px;height:auto}
+  .pedge span{top:0;left:14px;position:relative;background:#1b1c18;padding:0 6px}
+  .mrow{grid-template-columns:1fr}
+  .mhead{display:none}
+}
+
+/* register rows keep their columns whatever the status text length */
+.thead,.rrow{grid-template-columns:minmax(0,1.55fr) minmax(0,.65fr) minmax(0,1.5fr) minmax(0,.75fr) minmax(0,.8fr)}
+.rrow .status{white-space:normal}
+.layout2{align-items:start}
+.evidence div{min-width:0}
+.evidence span{display:block;overflow-wrap:anywhere}
+.cancall{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px;padding:0;list-style:none}
+.cancall li{font:12px var(--mono);color:#f4f2ea;border:1px solid #4a4c43;padding:4px 7px;border-radius:var(--radius)}
+.panel.dark .sub{font:12px var(--mono);color:#a8aa9e;text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+.note{display:block;font:12px var(--sans);color:var(--muted);margin-top:3px}
+@media(max-width:900px){
+  .thead,.rrow{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .table{min-width:0}
+  .table thead{display:none}
+  .table tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+  .table td{display:block;border:0;padding:3px 0;overflow-wrap:anywhere}
+  .table td[data-label]:before{content:attr(data-label);display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+}
+.evidence b{overflow-wrap:anywhere}
+/* four or more steps do not fit side by side: stack them at every width */
+.path.long{flex-direction:column;overflow:visible}
+.path.long .pnode{min-width:0}
+.path.long .pedge{flex:0 0 40px}
+.path.long .pedge:before{left:50%;right:auto;top:0;bottom:0;width:1px;height:auto}
+.path.long .pedge span{top:0;left:14px;position:relative;background:#1b1c18;padding:0 6px}

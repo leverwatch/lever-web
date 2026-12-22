@@ -1,0 +1,48 @@
+{
+  "check": {
+    "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs make no claim about upgrades or how many keys control the admin.",
+    "protocol": "Soroswap aggregator",
+    "results": [
+      {
+        "claim": "pausable: true",
+        "contract": "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4)",
+        "observed": "pause-like admin functions present: true",
+        "verdict": "matches"
+      }
+    ],
+    "unclaimed": [
+      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): code can be replaced",
+      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): role Config.admin (1 of 1 keys)"
+    ]
+  },
+  "declarations": {
+    "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4": []
+  },
+  "manifest": {
+    "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs make no claim about upgrades or how many keys control the admin.",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "kind": "pausable",
+            "source": {
+              "quote": "Swaps are paused by the admin.",
+              "url": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3"
+            },
+            "value": true
+          }
+        ],
+        "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+        "name": "aggregator v3"
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "Soroswap aggregator"
+  },
+  "manifest_sha256": "21d21a0680892fb2bf85543362172d8c8be9cb3ce56d607ec1904ebf6ee3daa6",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

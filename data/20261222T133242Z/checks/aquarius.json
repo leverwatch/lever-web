@@ -1,0 +1,40 @@
+{
+  "check": {
+    "author": "Drafted by Lever on 20 Dec 2026. The Aquarius docs pages read that day state no claim about the router's admin roles, upgrades or delays, so this manifest has no claims and everything observed shows as unclaimed.",
+    "protocol": "Aquarius AMM",
+    "results": [],
+    "unclaimed": [
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): code can be replaced",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): has pause-like admin functions",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role Admin (2 of 3 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role EmPauseAdmins[0] (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role EmergencyAdmin (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role FutureEmergencyAdmin (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role OperationsAdmin (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role Operator (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role PauseAdmin (1 of 1 keys)",
+      "router (CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK): role SystemFeeAdmin (1 of 1 keys)"
+    ]
+  },
+  "declarations": {
+    "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK": []
+  },
+  "manifest": {
+    "author": "Drafted by Lever on 20 Dec 2026. The Aquarius docs pages read that day state no claim about the router's admin roles, upgrades or delays, so this manifest has no claims and everything observed shows as unclaimed.",
+    "contracts": [
+      {
+        "claims": [],
+        "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+        "name": "router"
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "Aquarius AMM"
+  },
+  "manifest_sha256": "373a7148191ae3b7a6914bb1601fcb54fcb63afba703ec66d6c2698361df13ba",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

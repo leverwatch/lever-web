@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": false
+  },
+  "roles": [],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "BLNDTkn",
+      "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY"
+    },
+    {
+      "path": "BToken",
+      "address": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE"
+    },
+    {
+      "path": "Emitter",
+      "address": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR"
+    },
+    {
+      "path": "PoolFact",
+      "address": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL"
+    },
+    {
+      "path": "USDCTkn",
+      "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "add_reward",
+      "signature": "add_reward(to_add: Address, to_remove: Option<Address>)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1002)",
+        "ledger": 66130995
+      }
+    },
+    {
+      "name": "remove_reward",
+      "signature": "remove_reward(to_remove: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1000)",
+        "ledger": 66130995
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "BLNDTkn",
+      "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+      "asset": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer": "GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": false,
+        "functions": [
+          "initialize",
+          "distribute",
+          "get_last_distro",
+          "get_backstop",
+          "queue_swap_backstop",
+          "get_queued_swap",
+          "cancel_swap_backstop",
+          "swap_backstop",
+          "drop"
+        ],
+        "inner": [],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null
+    },
+    {
+      "path": "USDCTkn",
+      "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 4,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": true,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "blocklist",
+          "configure_minter",
+          "get_admin",
+          "get_blocklister",
+          "get_mint_asset",
+          "get_minter_allow_asset",
+          "get_minter_asset_controller",
+          "get_owner",
+          "get_pauser",
+          "get_pending_admin",
+          "get_pending_owner",
+          "is_blocklisted",
+          "pause",
+          "paused",
+          "remove_minter",
+          "swap_mint",
+          "transfer_admin",
+          "transfer_ownership",
+          "unblocklist",
+          "unpause",
+          "update_blocklister",
+          "update_minter_asset_controller",
+          "update_pauser",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            }
+          },
+          {
+            "path": "role=admin",
+            "address": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            }
+          },
+          {
+            "path": "role=blocklister",
+            "address": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            }
+          },
+          {
+            "path": "role=minter_asset_controller",
+            "address": "GBPAINTUTPWAHL5ZXC3S2HZA3SN6M5T7CKWWBP2IFLGIJTNRHO73XZPM",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            }
+          },
+          {
+            "path": "role=pauser",
+            "address": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            }
+          }
+        ],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": []
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 64698891",
+      "source": "getLedgerEntries key AAAABgAAAAGlwGeuiz1VremaaFi29gsO5219sc8Xr1liFk33I2QKdwAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66130995; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

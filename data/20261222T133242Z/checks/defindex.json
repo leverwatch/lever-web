@@ -1,0 +1,48 @@
+{
+  "check": {
+    "author": "Drafted by Lever from DeFindex's public docs on 20 Dec 2026. Not published by DeFindex. The docs do not say who the factory admin is or how many keys it needs.",
+    "protocol": "DeFindex",
+    "results": [
+      {
+        "claim": "role Admin",
+        "contract": "factory (CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI)",
+        "observed": "Admin held by GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P, 1 of 1 keys",
+        "verdict": "matches"
+      }
+    ],
+    "unclaimed": []
+  },
+  "declarations": {
+    "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI": []
+  },
+  "manifest": {
+    "author": "Drafted by Lever from DeFindex's public docs on 20 Dec 2026. Not published by DeFindex. The docs do not say who the factory admin is or how many keys it needs.",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "address": null,
+            "keys_needed": null,
+            "kind": "role",
+            "of": null,
+            "path": "Admin",
+            "source": {
+              "quote": "the factory admin can change that default for future vaults with `set_defindex_fee`.",
+              "url": "https://docs.defindex.io/advanced-documentation/direct-contract-calls/factory-methods"
+            }
+          }
+        ],
+        "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+        "name": "factory"
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "DeFindex"
+  },
+  "manifest_sha256": "5ce0973ac4ce7f7ac974a4773a6ab25b50f8158ad07c4de2c407ce572ae5306d",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}
