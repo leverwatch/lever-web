@@ -28,6 +28,7 @@ jobs:
           repository: leverwatch/lever
           path: lever
           ssh-key: ${{ secrets.LEVER_DEPLOY_KEY }}
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: 1.96.0
@@ -54,13 +55,20 @@ jobs:
         run: |
           cargo build --release --locked -p lever-cli
           ./target/release/lever fetch-wasm
-      - name: watch, publish and anchor
+      - name: watch and publish
         env:
           LEVER_DIR: ${{ github.workspace }}/lever
           TRACK_DIR: ${{ github.workspace }}/track
+          TRACK_REQUIRE_STATE: ${{ vars.TRACK_REQUIRE_STATE }}
+        run: site/scripts/track-run.sh
+      # the signing key exists only in this step, which runs nothing from lever
+      - name: anchor on testnet
+        env:
+          TRACK_DIR: ${{ github.workspace }}/track
           LEVER_ANCHOR_ADDRESS: ${{ vars.LEVER_ANCHOR_ADDRESS }}
           STELLAR_ACCOUNT: ${{ secrets.LEVER_ANCHOR_SIGNER }}
-        run: site/scripts/track-run.sh
+        run: site/scripts/track-anchor.sh
+      - run: node site/scripts/check-site.mjs site
       - name: save the track state, even after a failed anchor
         if: always()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
