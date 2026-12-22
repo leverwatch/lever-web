@@ -352,7 +352,7 @@ function functionsPanel(r) {
   return h("section", { class: "panel", style: "margin:18px 0" },
     h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Callable surface / mainnet simulation"), h("h2", {}, title)), fns.length ? (activeRoles(r).length ? status("good", `${ok} confirmed`) : status("uncertain", "No role found")) : null),
     fns.length ? h("div", { class: "tablewrap" }, h("table", { class: "table" }, h("thead", {}, h("tr", {}, h("th", {}, "Function"), h("th", {}, "What it does"), h("th", {}, "Who must sign"), h("th", {}, "Evidence"))), h("tbody", {}, rows))) : null,
-    h("p", { class: "summary" }, "Functions are found by name and signature, then each call is simulated on mainnet with every role address and with an address that holds no role, to see whose signature it needs. Nothing is signed or sent. A failed simulation is not proof that a function is absent."));
+    h("p", { class: "summary" }, "Functions are found by name and signature, then each call is simulated on mainnet to see whose signature it needs; where a function takes its caller as an argument, every role and an address that holds no role are tried. Nothing is signed or sent. A failed simulation is not proof that a function is absent."));
 }
 
 function docsPanel(r, checks) {
