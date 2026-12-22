@@ -222,3 +222,19 @@ export function declarationState(check, id) {
 export function mainnetSigned(checks) {
   return checks.some((c) => c.data.manifest.network === "mainnet" && Object.values(c.data.declarations || {}).flat().some((x) => x.matches_file));
 }
+
+// The public record: snapshots whose hash was anchored in a real testnet transaction, and runs.
+export const explorerTx = (tx) => `https://stellar.expert/explorer/testnet/tx/${tx}`;
+
+export function trackRecord(anchors, runs) {
+  const anchored = (anchors || []).filter((a) => /^[0-9a-f]{64}$/.test(a.tx || ""));
+  const rs = runs || [];
+  return {
+    anchored: anchored.length,
+    runs: rs.length,
+    compared: rs.filter((x) => x.compared > 0).length,
+    first: anchored[0] || null,
+    latest: anchored[anchored.length - 1] || null,
+    list: [...anchored].reverse(),
+  };
+}

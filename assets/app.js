@@ -6,7 +6,7 @@ import {
   short, cap, plural, keysText, tidy, afterLabel, activeRoles, primaryRole, finalKeys, controlText,
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
-  declarationState, mainnetSigned,
+  declarationState, mainnetSigned, trackRecord, explorerTx,
 } from "./read.js";
 
 const PAGE = document.body.dataset.page;
@@ -58,7 +58,9 @@ async function loadData() {
   const files = index.watch_files || [];
   const runs = files.includes("runs.json") ? await getJSON(`${base}runs.json`).catch(() => null) : null;
   const alerts = files.includes("alerts.json") ? await getJSON(`${base}alerts.json`).catch(() => null) : null;
-  return { base, index, reports, runs, alerts };
+  // the anchor log sits beside the versions, since each run appends to it
+  const anchors = await getJSON("data/anchors.json").catch(() => null);
+  return { base, index, reports, runs, alerts, anchors: Array.isArray(anchors) ? anchors : null };
 }
 
 async function loadChecks(d) {
@@ -109,9 +111,23 @@ function chrome(d) {
 function stats(d) {
   const s = statsOf(d.reports.values());
   const cell = (n, label, red) => h("div", { class: "stat" }, h("b", { class: red ? "red" : "" }, pad2(n)), h("span", {}, label));
-  return h("section", { class: "stats", "aria-label": "Summary" },
-    cell(s.contracts, "Contracts mapped"), cell(s.replaceable, "Code can be replaced", true), cell(s.oneKey, "Contracts with a 1-key role"),
+  return h("section", { class: "stats stats4", "aria-label": "Summary" },
+    cell(s.replaceable, "Code can be replaced", true), cell(s.oneKey, "Contracts with a 1-key role"),
     cell(s.locked, "Admins nobody can sign for", true), cell(s.signedCalls, "Admin calls whose signer simulation confirmed"));
+}
+
+// What the product has already done, each part linked to where it can be checked.
+function recordBar(d) {
+  const t = trackRecord(d.anchors, d.runs);
+  if (!t.anchored && !t.runs) return null;
+  const item = (n, label, href) => h("div", { class: "record-item" }, h("b", {}, fmt(n)), href ? h("a", { href }, label) : h("span", {}, label));
+  return h("section", { class: "record", "aria-label": "What it has done so far" },
+    h("div", { class: "eyebrow" }, "What it has done so far"),
+    h("div", { class: "record-items" },
+      item(t.anchored, `snapshot${t.anchored === 1 ? "" : "s"} anchored on Stellar testnet`, "alerts.html#record"),
+      item(t.runs, `watcher run${t.runs === 1 ? "" : "s"} published`, "alerts.html#runs"),
+      item(d.reports.size, "contracts mapped from mainnet", "#register"),
+      t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
 }
 
 function lookupForm(d) {
@@ -182,8 +198,9 @@ function register(d) {
         h("p", { class: "lead" }, "Lever reads the powers built into Stellar contracts: who can replace their code, pause them, hand over control, or freeze the funds they hold. Every answer comes from the chain, with the evidence attached."),
         lookupForm(d)),
       right),
+    recordBar(d),
     stats(d),
-    h("section", {},
+    h("section", { id: "register" },
       h("div", { class: "sectiontop" },
         h("div", {}, h("div", { class: "eyebrow" }, "02 / Contract register"), h("h2", {}, "Authority, at a glance.")),
         h("p", {}, `Read from Stellar ${d.index.network}; published ${dateOf(d.index.generated)}. Select a contract to inspect its evidence.`)),
@@ -445,6 +462,17 @@ async function manifestsPage(d) {
 
 // ---------- alerts ----------
 
+function recordPanel(d) {
+  const t = trackRecord(d.anchors, d.runs);
+  return h("section", { class: "panel", id: "record", style: "margin-bottom:18px" },
+    h("div", { class: "eyebrow" }, "Track record / anchored on Stellar testnet"),
+    h("h2", { class: "panel-title" }, t.anchored ? `${plural(t.anchored, "snapshot")} anchored.` : "No snapshot anchored yet."),
+    h("p", { class: "summary", style: "margin-top:0" }, "Each watcher run publishes a new data version and records the SHA-256 of its file list (SHA256SUMS) in the Lever registry contract on Stellar testnet. Anyone can recheck every file against its transaction, with no account and no keys: node scripts/verify.mjs"),
+    t.list.map((a) => h("div", { class: "event", style: "grid-template-columns:1fr auto" },
+      h("div", {}, h("strong", {}, `Data version ${a.version}`), h("div", { class: "muted tiny" }, `SHA256SUMS ${a.sha256.slice(0, 16)}… · mainnet ledger ${fmt(a.data_ledger)} · ${dateOf(a.time)}`)),
+      h("a", { class: "status good", href: explorerTx(a.tx), rel: "noopener", target: "_blank" }, `Tx ${short(a.tx)} ↗`))));
+}
+
 function alertsPage(d) {
   const runs = Array.isArray(d.runs) ? d.runs : [];
   const all = Array.isArray(d.alerts) ? d.alerts : [];
@@ -472,7 +500,8 @@ function alertsPage(d) {
         h("h2", { class: "panel-title" }, "An alert will look like this."),
         h("div", { class: "example" }, h("div", { class: "tag" }, "Example · code replaced"), h("p", { style: "margin:8px 0 0" }, "Contract C… : code changed from wasm <old hash> to wasm <new hash>, seen in an executable_update event"), h("p", { class: "muted tiny" }, "ledger and transaction hash appear here")),
         h("p", { class: "summary" }, "A format example. It does not describe anything that happened."))),
-    h("section", { class: "panel", style: "margin-bottom:55px" },
+    recordPanel(d),
+    h("section", { class: "panel", id: "runs", style: "margin-bottom:55px" },
       h("div", { class: "eyebrow" }, "Published runs"),
       runs.length ? runs.map((x, i) => runRow(x, runs.length - i)) : h("p", { class: "summary" }, "No runs yet.")),
   ];

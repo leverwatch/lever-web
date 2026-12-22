@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
-  statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict,
+  statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -104,4 +104,13 @@ test("switches show when there is no paused flag (M4)", () => {
 test("a failed declaration lookup reads as not checked (H3)", () => {
   assert.equal(declarationState({ declarations: {}, declarations_unread: { CA: "rpc down" } }, "CA").state, "unread");
   assert.equal(declarationState({ declarations: { CA: [] } }, "CA").state, "none");
+});
+
+test("only anchors with a real transaction count toward the track record", () => {
+  const tx = "a".repeat(64);
+  const t = trackRecord([{ version: "1", tx }, { version: "2", tx: null }, { version: "3", tx: "nope" }], [{ compared: 0 }, { compared: 12 }]);
+  assert.equal(t.anchored, 1);
+  assert.equal(t.runs, 2);
+  assert.equal(t.compared, 1);
+  assert.equal(t.latest.version, "1");
 });
