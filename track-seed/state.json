@@ -1,0 +1,100 @@
+{
+  "last_ledger": 66133358,
+  "contracts": {
+    "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2": {
+      "executable": "wasm 5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae",
+      "roles": {
+        "FeeToSetter": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP"
+      },
+      "switches": {
+        "FeesEnabled": "true"
+      }
+    },
+    "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL": {
+      "executable": "wasm 31328050548831f63d2b72e37bcfd0bb7371b7907135755dbe09ed434d755ca9",
+      "roles": {},
+      "switches": {}
+    },
+    "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH": {
+      "executable": "wasm 4c3db3ebd2d6a2ab23de1f622eaabb39501539b4611b68622ec4e47f76c4ba07",
+      "roles": {},
+      "switches": {}
+    },
+    "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD": {
+      "executable": "wasm a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+      "roles": {
+        "Admin": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC"
+      },
+      "switches": {
+        "Config.status": "3"
+      }
+    },
+    "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4": {
+      "executable": "wasm 72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f",
+      "roles": {
+        "Config.admin": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER"
+      },
+      "switches": {
+        "Config.paused": "false"
+      }
+    },
+    "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE": {
+      "executable": "wasm d735c3395f59510172cf5cf838823a1389b97cfec6bf24e580e9bd77d2b3e687",
+      "roles": {
+        "Controller": "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB"
+      },
+      "switches": {}
+    },
+    "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO": {
+      "executable": "wasm a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+      "roles": {
+        "Admin": "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK"
+      },
+      "switches": {
+        "Config.status": "0"
+      }
+    },
+    "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK": {
+      "executable": "wasm b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
+      "roles": {
+        "Admin": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+        "EmPauseAdmins[0]": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+        "EmergencyAdmin": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "FutureEmergencyAdmin": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "OperationsAdmin": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+        "Operator": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+        "PauseAdmin": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+        "SystemFeeAdmin": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N"
+      },
+      "switches": {
+        "EmAdminTransferOwnershipDeadline": "0",
+        "EmergencyMode": "false",
+        "UpgradeDeadline": "0"
+      }
+    },
+    "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR": {
+      "executable": "wasm 438a5528cff17ede6fe515f095c43c5f15727af17d006971485e52462e7e7b89",
+      "roles": {},
+      "switches": {}
+    },
+    "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ": {
+      "executable": "wasm c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "roles": {},
+      "switches": {}
+    },
+    "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP": {
+      "executable": "wasm 11329c2469455f5a3815af1383c0cdddb69215b1668a17ef097516cde85da988",
+      "roles": {
+        "Keeper": "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP"
+      },
+      "switches": {}
+    },
+    "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI": {
+      "executable": "wasm b0fe36b2b294d0af86846ccc4036279418907b60f6f74dae752847ae9d3bca0e",
+      "roles": {
+        "Admin": "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P"
+      },
+      "switches": {}
+    }
+  }
+}

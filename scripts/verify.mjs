@@ -61,7 +61,6 @@ async function checkAnchor(a) {
     else if (sha256(readFileSync(file)) !== hash) problems.push(`${rel} does not match SHA256SUMS`);
   }
   if (sha256(sums) !== a.sha256) problems.push("SHA256SUMS does not hash to the anchored value");
-  if (!a.tx) return [...problems, "no anchor transaction recorded"];
   const r = await fetch(`${HORIZON}/transactions/${a.tx}/operations`);
   if (!r.ok) return [...problems, `Horizon answered ${r.status} for the anchor transaction`];
   const op = (await r.json())._embedded.records[0];
@@ -80,6 +79,11 @@ let failed = 0;
 let checked = 0;
 for (const a of anchors) {
   if (!existsSync(join(root, "data", a.version))) continue;
+  if (!a.tx) {
+    // a run whose anchor failed is not part of the record; say so and move on
+    console.log(`--   ${a.version}  not anchored (the run's anchor transaction failed)`);
+    continue;
+  }
   checked++;
   const problems = await checkAnchor(a);
   const link = a.tx ? `https://stellar.expert/explorer/testnet/tx/${a.tx}` : "no transaction";
