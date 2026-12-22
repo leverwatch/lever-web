@@ -44,18 +44,21 @@ test("calls nobody had to sign are not counted as confirmed admin calls (L3)", (
 });
 
 test("a run that compared nothing is a baseline and unreadable contracts are not changes (H2)", () => {
-  const first = runVerdict({ contracts: 12, read: 12, compared: 0, first_run: true, changes: 0, unreadable: 0, new_alerts: 0 });
+  const firstRun = { contracts: 12, read: 12, compared: 0, first_run: true, changes: 0, unreadable: 0, new_alerts: 0 };
+  const first = runVerdict(firstRun);
   assert.equal(first.badge.text, "Baseline");
   assert.match(first.headline, /previous day/);
-  const notFirst = runVerdict({ contracts: 12, read: 0, compared: 0, first_run: false, changes: 0, unreadable: 12, new_alerts: 12 });
-  assert.equal(notFirst.badge.text, "Baseline");
+  const unreadRun = { contracts: 12, read: 0, compared: 0, first_run: false, changes: 0, unreadable: 12, new_alerts: 12 };
+  const notFirst = runVerdict(unreadRun);
+  // read nothing at all: not a baseline, nothing was taken (round 2, L1)
+  assert.equal(notFirst.badge.text, "Not read");
   assert.doesNotMatch(notFirst.headline, /previous day|change/);
   const partial = runVerdict({ contracts: 12, read: 11, compared: 11, first_run: false, changes: 0, unreadable: 1, new_alerts: 1 });
   assert.equal(partial.badge.text, "Partial");
   const full = runVerdict({ contracts: 12, read: 12, compared: 12, first_run: false, changes: 0, unreadable: 0, new_alerts: 0 });
   assert.equal(full.badge.text, "No change");
-  assert.equal(runsSummary([first]), "Baseline only.");
-  assert.equal(runsSummary([notFirst, first]), "Baseline only.");
+  assert.equal(runsSummary([firstRun]), "Baseline only.");
+  assert.equal(runsSummary([unreadRun, firstRun]), "The latest run could not read the contracts.");
 });
 
 test("the docs heading follows every verdict, not only what is unclaimed (M1)", () => {
@@ -113,4 +116,13 @@ test("only anchors with a real transaction count toward the track record", () =>
   assert.equal(t.runs, 2);
   assert.equal(t.compared, 1);
   assert.equal(t.latest.version, "1");
+});
+
+test("a run that read nothing, or missed events, is never shown as a clean result (R2-L1)", () => {
+  const none = runVerdict({ contracts: 12, read: 0, compared: 0, first_run: false, changes: 0, unreadable: 12 });
+  assert.equal(none.badge.text, "Not read");
+  assert.doesNotMatch(none.headline, /snapshot taken;/);
+  assert.equal(runsSummary([{ read: 0, compared: 0, contracts: 12 }, { read: 12, compared: 12, contracts: 12 }]), "The latest run could not read the contracts.");
+  const missed = runVerdict({ contracts: 12, read: 12, compared: 12, first_run: false, changes: 0, events_missed_from: 66000001 });
+  assert.equal(missed.badge.text, "Partial");
 });

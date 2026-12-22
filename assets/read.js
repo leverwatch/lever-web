@@ -182,9 +182,13 @@ export function runVerdict(x) {
   if (x.events_missed_from) parts.push(`upgrade events from ledger ${x.events_missed_from} were past the RPC's retention and not read`);
   const detail = parts.join(" · ");
   if (changes > 0) return { headline: `${plural(changes, "change")} detected.`, badge: { cls: "danger", text: "Changed" }, detail };
+  if (read === 0) return { headline: "Nothing could be read; no snapshot taken.", badge: { cls: "uncertain", text: "Not read" }, detail };
   if (x.compared === 0 || x.first_run) {
     const lookback = x.first_run ? "upgrade events in the previous day checked" : "nothing could be compared";
     return { headline: `First snapshot taken; ${lookback}.`, badge: { cls: "neutral", text: "Baseline" }, detail };
+  }
+  if (x.events_missed_from) {
+    return { headline: "No code, role or switch changes since the previous snapshot; some upgrade events could not be read.", badge: { cls: "uncertain", text: "Partial" }, detail };
   }
   if (typeof x.compared === "number" && x.compared < x.contracts) {
     const why = unreadable ? `${plural(unreadable, "contract")} could not be read` : "some contracts had no earlier snapshot";
@@ -196,6 +200,7 @@ export function runVerdict(x) {
 
 export function runsSummary(runs) {
   if (!runs.length) return "No watcher runs published yet.";
+  if (runs[0].read === 0) return "The latest run could not read the contracts.";
   if (runs.some((x) => (typeof x.changes === "number" ? x.changes : x.new_alerts) > 0)) return "Changes found.";
   if (runs.some((x) => x.compared > 0)) return "Nothing changed.";
   return "Baseline only.";

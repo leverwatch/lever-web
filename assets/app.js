@@ -508,7 +508,7 @@ function recordPanel(d) {
   return h("section", { class: "panel", id: "record", style: "margin-bottom:18px" },
     h("div", { class: "eyebrow" }, "Track record / anchored on Stellar testnet"),
     h("h2", { class: "panel-title" }, t.anchored ? `${plural(t.anchored, "snapshot")} anchored.` : "No snapshot anchored yet."),
-    h("p", { class: "summary", style: "margin-top:0" }, "Each watcher run publishes a new data version and records the SHA-256 of its file list (SHA256SUMS) in the Lever registry contract on Stellar testnet. Anyone can recheck every file against its transaction, with no account and no keys: node scripts/verify.mjs"),
+    h("p", { class: "summary", style: "margin-top:0" }, "Since 22 Dec 2026, each scheduled watcher run publishes a new data version and records the SHA-256 of its file list (SHA256SUMS) in the Lever registry contract on Stellar testnet; a version whose anchor fails is not shown. Anyone can recheck every file against its transaction, with no account and no keys: node scripts/verify.mjs"),
     t.list.map((a) => h("div", { class: "event", style: "grid-template-columns:1fr auto" },
       h("div", {}, h("strong", {}, `Data version ${a.version}`), h("div", { class: "muted tiny" }, `SHA256SUMS ${a.sha256.slice(0, 16)}… · mainnet ledger ${fmt(a.data_ledger)} · ${dateOf(a.time)}`)),
       h("a", { class: "status good", href: explorerTx(a.tx), rel: "noopener", target: "_blank" }, `Tx ${short(a.tx)} ↗`))));
