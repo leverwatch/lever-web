@@ -44,3 +44,19 @@ test("map-shaped storage keys read like Lever's paths (role=blocklister)", () =>
   const storage = [{ k: { t: "vec", v: [sym("Role"), { t: "map", v: [{ k: sym("role"), v: sym("blocklister") }] }] }, v: { t: "addr", v: { kind: "account", id: "GDXX" } } }];
   assert.deepEqual(addresses(storage), [{ path: "Role(role=blocklister)", address: "GDXX", kind: "account" }]);
 });
+
+test("a code reference owned by another address is read, and storage after it still is (R2-H3)", () => {
+  const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+  const str = (t) => { const b = [...new TextEncoder().encode(t)]; while (b.length % 4) b.push(0); return [...u32(t.length), ...b]; };
+  const owner = decodeStrkey("GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER", 48);
+  const account = [...u32(0), ...u32(0), ...owner];
+  const instance = [
+    ...u32(19), ...u32(2), ...account, ...str("v1"),
+    ...u32(1), ...u32(1), ...u32(15), ...str("Admin"), ...u32(18), ...account,
+  ];
+  const entry = [...u32(6), ...u32(0), ...u32(1), ...decodeStrkey(AGG, 16), ...u32(20), ...u32(1), ...instance];
+  const inst = parseInstance(Buffer.from(entry).toString("base64"));
+  assert.deepEqual(inst.externalRef, { owner: "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER", tag: "v1" });
+  assert.equal(inst.wasm, null);
+  assert.deepEqual(addresses(inst.storage).map((a) => a.path), ["Admin"]);
+});

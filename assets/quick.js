@@ -95,10 +95,14 @@ export function scval(r) {
     case 17: { if (!r.u32()) return { t: "map", v: [] }; const n = r.u32(); return { t: "map", v: Array.from({ length: n }, () => ({ k: scval(r), v: scval(r) })) }; }
     case 18: return { t: "addr", v: address(r) };
     case 19: {
+      // ContractExecutable: Wasm hash (0), Stellar asset (1), or a code reference that
+      // another address owns and can repoint (2, protocol 28)
       const exec = r.u32();
+      if (exec > 2) throw new Error(`unknown contract executable type ${exec}`);
       const wasm = exec === 0 ? r.bytes(32) : null;
+      const externalRef = exec === 2 ? { owner: address(r).id, tag: r.text() } : null;
       const storage = r.u32() ? Array.from({ length: r.u32() }, () => ({ k: scval(r), v: scval(r) })) : [];
-      return { t: "instance", wasm, sac: exec === 1, storage };
+      return { t: "instance", wasm, sac: exec === 1, externalRef, storage };
     }
     case 20: return { t: "instance_key" };
     case 21: r.i64(); return { t: "nonce" };
@@ -180,7 +184,7 @@ export async function quickCheck(id, { rpcUrl = "https://rpc.lightsail.network",
   const inst = await rpc(rpcUrl, "getLedgerEntries", { keys: [instanceKey(raw)] });
   if (!inst.entries || !inst.entries.length) throw new Error("No contract with this address on mainnet (or it is archived).");
   const instance = parseInstance(inst.entries[0].xdr);
-  const result = { id, ledger: inst.latestLedger, sac: instance.sac, code: null, roles: [] };
+  const result = { id, ledger: inst.latestLedger, sac: instance.sac, externalRef: instance.externalRef, code: null, roles: [] };
   if (instance.wasm) {
     const code = await rpc(rpcUrl, "getLedgerEntries", { keys: [codeKey(instance.wasm)] });
     if (code.entries && code.entries.length) {

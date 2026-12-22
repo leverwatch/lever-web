@@ -163,7 +163,9 @@ async function runQuick(id, out) {
     return;
   }
   const secs = ((performance.now() - started) / 1000).toFixed(1);
-  const code = q.sac
+  const code = q.externalRef
+    ? status("danger", "Code set by its owner")
+    : q.sac
     ? status("neutral", "Stellar asset contract")
     : !q.code
       ? status("uncertain", "Code not read")
@@ -179,7 +181,9 @@ async function runQuick(id, out) {
   };
   out.replaceChildren(h("div", { class: "quick" },
     h("div", { class: "eyebrow" }, `Live quick check · ledger ${fmt(q.ledger)} · read in ${secs} s`),
-    h("div", { class: "quick-row" }, code, q.code && q.code.replaceVia.length ? h("span", { class: "muted tiny" }, `The Wasm imports ${q.code.replaceVia.join(" and ")}.`) : null),
+    h("div", { class: "quick-row" }, code,
+      q.externalRef ? h("span", { class: "muted tiny" }, `Its code is whatever ${short(q.externalRef.owner)} stores under "${q.externalRef.tag}", so that owner can change it.`) : null,
+      q.code && q.code.replaceVia.length ? h("span", { class: "muted tiny" }, `The Wasm imports ${q.code.replaceVia.join(" and ")}.`) : null),
     q.roles.length
       ? h("ul", { class: "quick-roles" }, q.roles.map((r) => h("li", {}, h("b", {}, r.path), ` · ${short(r.address)} · ${keyText(r)}`, r.pending ? h("span", { class: "muted" }, " · pending, not yet in force") : null)))
       : h("p", { class: "muted tiny" }, "No role-like address in instance storage."),
