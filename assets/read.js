@@ -1,0 +1,224 @@
+// What the pages say, decided from the data alone. No DOM here, so scripts/test-read.mjs
+// can check the wording against fixture reports.
+
+export const short = (id) => (id && id.length > 12 ? `${id.slice(0, 5)}…${id.slice(-4)}` : id || "");
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const keysText = (n, of) => `${n} of ${of} key${of === 1 ? "" : "s"}`;
+
+// older check output says "1 of 1 keys"; keep the singular right
+export const tidy = (t) => cap(String(t).replace(/\b1 of (\d+) keys\b/g, (m, n) => keysText(1, Number(n))));
+
+// Check results and unclaimed powers are labelled "<name> (<id>)"; strip that prefix for display.
+export function afterLabel(text, id) {
+  const at = text.indexOf(`(${id}): `);
+  return tidy(at < 0 ? text : text.slice(at + id.length + 4));
+}
+
+// A pending role (FutureAdmin, PendingOwner) is listed but holds no power yet.
+export const activeRoles = (r) => (r.roles || []).filter((x) => x.pending !== true);
+
+export function primaryRole(r) {
+  const roles = activeRoles(r);
+  return roles.find((x) => /admin$/i.test(x.path)) || roles[0] || null;
+}
+
+// The keys behind a holder. A contract is followed only when it is owner-controlled and
+// stores exactly one owner; any other contract holder is not reduced to one key count.
+export function finalKeys(held) {
+  if (!held) return null;
+  if (held.kind === "keys") return { n: held.needed, of: held.of, threshold: held.threshold, rewire: held.rewire_needed, other: held.other_signers || [] };
+  if (held.kind === "contract" && held.contract_kind === "ownable") {
+    const inner = held.inner || [];
+    if (inner.length === 1 && /owner$/i.test(inner[0].path)) return finalKeys(inner[0].held_by);
+  }
+  return null;
+}
+
+export function controlText(role) {
+  if (!role) return "No role-like address in instance storage";
+  const held = role.held_by || {};
+  const who = `${role.path} · ${short(role.address)}`;
+  switch (held.kind) {
+    case "keys":
+      return `${who} · ${keysText(held.needed, held.of)}`;
+    case "locked":
+      return `${who} · locked; nobody can sign`;
+    case "missing_account":
+      return `${who} · account does not exist`;
+    case "contract": {
+      const k = finalKeys(held);
+      const kind = (held.contract_kind || "unknown").replace(/_/g, " ");
+      const what = kind === "unknown" ? "a contract of unknown kind" : `${kind} contract`;
+      return `${who} · ${what}${k ? ` · its owner needs ${keysText(k.n, k.of)}` : " · see its stored addresses"}`;
+    }
+    case "unresolved":
+      return `${who} · not resolved`;
+    default:
+      return who;
+  }
+}
+
+// The big verdict on a contract page: how many keys, or why there is no number.
+export function controlVerdict(role) {
+  if (!role) return "No role found";
+  const k = finalKeys(role.held_by);
+  if (k) return `${k.n} of ${k.of}`;
+  const kind = (role.held_by || {}).kind;
+  if (kind === "locked") return "Locked";
+  if (kind === "missing_account") return "No account";
+  if (kind === "contract") return "A contract";
+  return "Not resolved";
+}
+
+export function codeLabel(r) {
+  const c = r.code || {};
+  if (c.kind === "external_ref") return { cls: "danger", text: "Set by its owner" };
+  if (c.kind === "wasm" && c.can_replace_own_code) return { cls: "danger", text: "Replaceable" };
+  return { cls: "neutral", text: "Fixed" };
+}
+
+export function pauseLabel(r) {
+  const has = (r.admin_functions || []).some((f) => f.category === "pause");
+  if (!has) return { cls: "neutral", text: "No" };
+  const roles = activeRoles(r);
+  if (roles.length && roles.every((x) => (x.held_by || {}).kind === "locked")) return { cls: "neutral", text: "Admin locked" };
+  return { cls: "danger", text: "Yes" };
+}
+
+// Issuer freeze over funds the contract actually holds; an asset that could not be read is a gap.
+export function freezeLabel(r) {
+  const powers = r.asset_powers || [];
+  const held = (a) => a.balance && Number(a.balance.amount) > 0;
+  const codes = [...new Set(powers.filter((a) => !a.unresolved && a.can_freeze_balance && held(a)).map((a) => a.asset.split(":")[0]))];
+  if (codes.length) return { cls: "danger", text: codes.join(", ") };
+  if (powers.some((a) => a.unresolved)) return { cls: "uncertain", text: "Not read" };
+  return { cls: "neutral", text: "None" };
+}
+
+export function networkFreeze(r) {
+  const f = r.network_freeze || {};
+  if (f.read === false) return { main: "Not read", text: `The CAP-77 freeze settings could not be read${f.error ? `: ${f.error}` : ""}.` };
+  if ((f.touching_this || []).length) return { main: "Frozen", text: f.touching_this.join("; ") };
+  return { main: "Not frozen", text: "No CAP-77 frozen key touches this contract or its roles." };
+}
+
+// Pause state from instance storage: a paused flag first, then any other switch, then a status note.
+export function pauseVerdict(r) {
+  const sw = r.switches || [];
+  const flag = sw.find((s) => /paused$/i.test(s.path));
+  if (flag) return { main: flag.value === "true" ? "Paused" : "Not paused", text: `${flag.path} = ${flag.value}` };
+  const note = (r.notes || []).find((x) => /^Pool status/.test(x.text));
+  if (note) return { main: `Status ${(note.text.match(/status (\d+)/i) || [])[1] ?? "noted"}`, text: note.text };
+  const em = sw.find((s) => /emergency|frozen|freeze/i.test(s.path));
+  if (em) return { main: em.value === "true" ? "Emergency on" : "Emergency off", text: sw.map((s) => `${s.path} = ${s.value}`).join(" · ") };
+  if (sw.length) return { main: "See switches", text: sw.map((s) => `${s.path} = ${s.value}`).join(" · ") };
+  return { main: "No switch read", text: "No pause or emergency flag in instance storage." };
+}
+
+const confirmed = (f) => f.simulation && f.simulation.succeeded;
+// a success that needed nobody's signature, or that an outsider also passed, is not an admin power
+const needsSomeone = (f) => confirmed(f) && f.simulation.needs_auth_from.length > 0 && f.simulation.outsider_succeeded !== true;
+
+// Who must sign, worded from the simulations and no further.
+export function callerText(f) {
+  const s = f.simulation;
+  if (!confirmed(f)) return f.who && !/^not known/.test(f.who) ? f.who : "Not known";
+  if (s.outsider_succeeded === true) return "Anyone who signs as the caller";
+  if (!s.needs_auth_from.length) return "Anyone";
+  const shorten = (a) => a.replace(/^([GC][A-Z2-7]{55})/, (m) => short(m));
+  if ((s.callers || []).length > 1) return `Any one of ${s.callers.map(shorten).join(", ")}`;
+  return s.needs_auth_from.map(shorten).join(" and ");
+}
+
+// Functions the primary role can call and that, as far as simulation showed, no other caller could.
+export function canCallAlone(r) {
+  const role = primaryRole(r);
+  if (!role) return [];
+  const tag = `(${role.path})`;
+  return (r.admin_functions || [])
+    .filter((f) => needsSomeone(f) && f.simulation.needs_auth_from.every((a) => a.endsWith(tag)))
+    .filter((f) => (f.simulation.callers || []).length <= 1)
+    .map((f) => f.name);
+}
+
+export function statsOf(reports) {
+  const rs = [...reports];
+  return {
+    contracts: rs.length,
+    replaceable: rs.filter((r) => (r.code || {}).can_replace_own_code).length,
+    oneKey: rs.filter((r) => activeRoles(r).some((x) => (x.held_by || {}).kind === "keys" && x.held_by.needed === 1)).length,
+    locked: rs.filter((r) => activeRoles(r).length && activeRoles(r).every((x) => (x.held_by || {}).kind === "locked")).length,
+    signedCalls: rs.reduce((n, r) => n + (r.admin_functions || []).filter(needsSomeone).length, 0),
+  };
+}
+
+// The strongest single fact: a code upgrade that one key can authorize, with the simulation
+// asking for exactly that role's address and nobody else able to call it.
+export function headlineFinding(contracts, reports) {
+  for (const c of contracts || []) {
+    const r = reports.get(c.id);
+    if (!r || !(r.code || {}).can_replace_own_code) continue;
+    for (const f of r.admin_functions || []) {
+      if (f.category !== "replace_code" || !needsSomeone(f)) continue;
+      const s = f.simulation;
+      if (s.needs_auth_from.length !== 1 || (s.callers || []).length > 1) continue;
+      const addr = s.needs_auth_from[0].split(" ")[0];
+      const role = activeRoles(r).find((x) => x.address === addr);
+      const k = role && finalKeys(role.held_by);
+      if (k && k.n === 1) return { id: c.id, role, k, ledger: s.ledger, fn: f.name };
+    }
+  }
+  return null;
+}
+
+// One watcher run. A run that compared nothing is a baseline; unreadable contracts are not changes.
+export function runVerdict(x) {
+  const changes = typeof x.changes === "number" ? x.changes : x.new_alerts || 0;
+  const unreadable = x.unreadable || 0;
+  const read = typeof x.read === "number" ? x.read : x.contracts;
+  const parts = [`${read} of ${x.contracts} contracts read`];
+  if (typeof x.compared === "number" && x.compared > 0) parts.push(`${x.compared} compared with the previous snapshot`);
+  if (x.events_missed_from) parts.push(`upgrade events from ledger ${x.events_missed_from} were past the RPC's retention and not read`);
+  const detail = parts.join(" · ");
+  if (changes > 0) return { headline: `${plural(changes, "change")} detected.`, badge: { cls: "danger", text: "Changed" }, detail };
+  if (x.compared === 0 || x.first_run) {
+    const lookback = x.first_run ? "upgrade events in the previous day checked" : "nothing could be compared";
+    return { headline: `First snapshot taken; ${lookback}.`, badge: { cls: "neutral", text: "Baseline" }, detail };
+  }
+  if (typeof x.compared === "number" && x.compared < x.contracts) {
+    const why = unreadable ? `${plural(unreadable, "contract")} could not be read` : "some contracts had no earlier snapshot";
+    return { headline: `No changes among the contracts compared; ${why}.`, badge: { cls: "uncertain", text: "Partial" }, detail };
+  }
+  if (x.compared === undefined) return { headline: "No changes detected.", badge: { cls: "uncertain", text: "Not recorded" }, detail };
+  return { headline: "No code, role or switch changes since the previous run.", badge: { cls: "good", text: "No change" }, detail };
+}
+
+export function runsSummary(runs) {
+  if (!runs.length) return "No watcher runs published yet.";
+  if (runs.some((x) => (typeof x.changes === "number" ? x.changes : x.new_alerts) > 0)) return "Changes found.";
+  if (runs.some((x) => x.compared > 0)) return "Nothing changed.";
+  return "Baseline only.";
+}
+
+export const CHANGE_KINDS = ["code_replaced", "role_changed", "switch_changed"];
+
+// Heading of the docs-against-chain panel, from every verdict for this contract.
+export function docsHeading(results, unclaimed) {
+  if (results.some((x) => x.verdict === "differs")) return "The docs and the chain differ.";
+  if (unclaimed.length) return "The docs stop short.";
+  if (results.some((x) => x.verdict !== "matches")) return "Partly checked.";
+  return "The docs and the chain agree.";
+}
+
+// "Declared", "not declared" or "not checked" for each contract a check covers.
+export function declarationState(check, id) {
+  const unread = (check.declarations_unread || {})[id];
+  if (unread) return { state: "unread", reason: unread };
+  const found = (check.declarations || {})[id] || [];
+  return found.length ? { state: "declared", found } : { state: "none" };
+}
+
+export function mainnetSigned(checks) {
+  return checks.some((c) => c.data.manifest.network === "mainnet" && Object.values(c.data.declarations || {}).flat().some((x) => x.matches_file));
+}

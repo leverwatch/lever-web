@@ -38,7 +38,8 @@
 .mhead{font:500 10px/1.2 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#66685F);padding:8px 0}
 
 .ident{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono)}
-.asset-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
+.asset-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
 @media(max-width:900px){
   .path{flex-direction:column;overflow:visible}
@@ -77,3 +78,8 @@
 .path.long .pedge{flex:0 0 40px}
 .path.long .pedge:before{left:50%;right:auto;top:0;bottom:0;width:1px;height:auto}
 .path.long .pedge span{top:0;left:14px;position:relative;background:#1b1c18;padding:0 6px}
+
+.panel-title{font-size:25px;letter-spacing:-.06em;margin:6px 0 15px}
+.stats4{grid-template-columns:repeat(4,1fr)}
+.mono-wrap,.verdict p,.mrow>div,.claim-src,.unclaimed li span,.event strong{overflow-wrap:anywhere}
+.mrow>div,.unclaimed li span{min-width:0}

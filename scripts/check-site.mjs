@@ -54,8 +54,9 @@ if (index) {
 }
 
 // page code: data goes in through textContent only, and the site copy has no em dashes
-const app = readFileSync(join(root, "assets/app.js"), "utf8");
-if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(app)) fail("assets/app.js writes HTML from strings");
+for (const f of ["assets/app.js", "assets/read.js"]) {
+  if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(readFileSync(join(root, f), "utf8"))) fail(`${f} writes HTML from strings`);
+}
 const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css|md)$/.test(f)).map((f) => join(dir, f));
 for (const f of [...text("."), ...text("assets"), ...text("scripts")]) {
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) fail(`${f}: contains an em dash`);

@@ -14,5 +14,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node --version
       - run: node --check assets/app.js
+      - run: node --check assets/read.js
+      - run: node --test scripts/read.test.mjs
       - run: node scripts/check-site.mjs
       - run: bash -n scripts/build-data.sh

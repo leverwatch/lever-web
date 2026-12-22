@@ -1,5 +1,13 @@
 // Renders Lever's published data (data/latest.json -> data/<version>/...) into the pages.
 // Text always goes in through textContent; only http(s) links are ever made clickable.
+// What each page says is decided in read.js; this file only builds the DOM.
+
+import {
+  short, cap, plural, keysText, tidy, afterLabel, activeRoles, primaryRole, finalKeys, controlText,
+  controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
+  canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
+  declarationState, mainnetSigned,
+} from "./read.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -9,7 +17,6 @@ function h(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
     if (k === "class") el.className = v;
-    else if (k === "text") el.textContent = v;
     else el.setAttribute(k, v);
   }
   for (const kid of kids.flat()) {
@@ -20,11 +27,11 @@ function h(tag, props = {}, ...kids) {
 }
 
 const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u) ? u : null);
-const short = (id) => (id && id.length > 12 ? `${id.slice(0, 5)}…${id.slice(-4)}` : id || "");
 const fmt = (n) => Number(n).toLocaleString("en-US");
-const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const status = (cls, text) => h("span", { class: `status ${cls}` }, text);
+const badge = (l) => status(l.cls, l.text);
 const pad2 = (n) => String(n).padStart(2, "0");
+const h2 = (text) => h("h2", { class: "panel-title" }, text);
 
 function dateOf(iso) {
   const d = new Date(iso);
@@ -63,110 +70,28 @@ async function loadChecks(d) {
   return out;
 }
 
-// ---------- shared reading of a report ----------
-
 function nameOf(d, id) {
   const c = (d.index.contracts || []).find((x) => x.id === id);
-  return c ? { protocol: c.protocol, name: c.name } : { protocol: "", name: short(id) };
-}
-
-const fullName = (n) => `${n.protocol} ${n.name}`.trim();
-
-function primaryRole(r) {
-  const roles = r.roles || [];
-  return roles.find((x) => /admin$/i.test(x.path)) || roles[0] || null;
-}
-
-function keysText(n, of) {
-  return `${n} of ${of} key${of === 1 ? "" : "s"}`;
-}
-
-// The keys that finally stand behind a holder: through an owner-controlled contract if needed.
-function finalKeys(held) {
-  if (!held) return null;
-  if (held.kind === "keys") return { n: held.needed, of: held.of, held };
-  if (held.kind === "contract") {
-    const inner = (held.inner || [])[0];
-    return inner ? finalKeys(inner.held_by) : null;
-  }
-  return null;
-}
-
-function controlText(role) {
-  if (!role) return "No admin stored";
-  const held = role.held_by || {};
-  const who = `${role.path} · ${short(role.address)}`;
-  switch (held.kind) {
-    case "keys":
-      return `${who} · ${keysText(held.needed, held.of)}`;
-    case "locked":
-      return `${who} · locked; nobody can sign`;
-    case "missing_account":
-      return `${who} · account does not exist`;
-    case "contract": {
-      const k = finalKeys(held);
-      const kind = (held.contract_kind || "unknown").replace(/_/g, " ");
-      return `${who} · ${kind === "unknown" ? "a contract of unknown kind" : `${kind} contract`}${k ? ` · its owner needs ${keysText(k.n, k.of)}` : ""}`;
-    }
-    case "unresolved":
-      return `${who} · unresolved`;
-    default:
-      return who;
-  }
-}
-
-function codeStatus(r) {
-  const c = r.code || {};
-  if (c.kind === "external_ref") return status("danger", "Set by its owner");
-  if (c.kind === "wasm" && c.can_replace_own_code) return status("danger", "Replaceable");
-  return status("neutral", "Fixed");
-}
-
-function pauseStatus(r) {
-  const has = (r.admin_functions || []).some((f) => f.category === "pause");
-  const roles = r.roles || [];
-  if (!has) return status("neutral", "No");
-  if (roles.length && roles.every((x) => (x.held_by || {}).kind === "locked")) return status("neutral", "Admin locked");
-  return status("danger", "Yes");
-}
-
-function freezable(r) {
-  const codes = (r.asset_powers || []).filter((a) => a.can_freeze_balance && a.balance).map((a) => a.asset.split(":")[0]);
-  return [...new Set(codes)];
-}
-
-function freezeStatus(r) {
-  const f = freezable(r);
-  return f.length ? status("danger", f.join(", ")) : status("neutral", "None");
-}
-
-function simulated(r) {
-  return (r.admin_functions || []).filter((f) => f.simulation && f.simulation.succeeded);
-}
-
-// The strongest single fact: a code upgrade one key can perform, confirmed by simulation.
-function headlineFinding(d) {
-  for (const c of d.index.contracts || []) {
-    const r = d.reports.get(c.id);
-    if (!r || !(r.code || {}).can_replace_own_code) continue;
-    const up = simulated(r).find((f) => f.category === "replace_code");
-    const role = primaryRole(r);
-    const k = role && finalKeys(role.held_by);
-    if (up && k && k.n === 1) return { id: c.id, r, role, k, ledger: up.simulation.ledger };
-  }
-  return null;
+  return c ? `${c.protocol} ${c.name}`.trim() : short(id);
 }
 
 function idLine(id) {
   return h("div", { class: "idline" }, h("span", { class: "trunc", title: id }, short(id)), h("button", { class: "copy", type: "button", "data-copy": id, "aria-label": "Copy full contract ID" }, "COPY"));
 }
 
+function runRow(x, number) {
+  const v = runVerdict(x);
+  return h("div", { class: "event" },
+    h("time", { datetime: x.time }, dateOf(x.time).toUpperCase(), h("br"), `RUN ${pad2(number)}`),
+    h("div", {}, h("strong", {}, v.headline), h("div", { class: "muted tiny" }, `${v.detail} · ledger ${fmt(x.ledger)}`)),
+    badge(v.badge));
+}
+
 // ---------- page chrome ----------
 
 function chrome(d) {
   const links = [["register", "index.html", "Register"], ["contract", "contract.html", "Contract"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
-  const top = document.getElementById("top");
-  top.replaceChildren(
+  document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
     h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
     h("div", { class: "net" }, `STELLAR ${(d && d.index.network) || "MAINNET"}`.toUpperCase()),
@@ -179,31 +104,14 @@ function chrome(d) {
   );
 }
 
-// A first run has no earlier snapshot, so only upgrade events were checked.
-function runHeadline(x) {
-  if (x.new_alerts) return `${x.new_alerts} change${x.new_alerts === 1 ? "" : "s"} detected.`;
-  if (x.first_run || x.compared === 0) return "First snapshot taken; no upgrade events in the previous day.";
-  if (x.compared === undefined) return "No changes detected.";
-  return "No code, role or switch changes since the previous run.";
-}
-
-function runDetail(x) {
-  const cmp = typeof x.compared === "number" && x.compared > 0 ? ` · ${x.compared} compared with the previous snapshot` : "";
-  return `${x.read} of ${x.contracts} contracts read${cmp} · ledger ${fmt(x.ledger)}`;
-}
-
 // ---------- register (home) ----------
 
 function stats(d) {
-  const rs = [...d.reports.values()];
-  const replaceable = rs.filter((r) => (r.code || {}).can_replace_own_code).length;
-  const single = rs.filter((r) => (r.roles || []).some((x) => (x.held_by || {}).kind === "keys" && x.held_by.needed === 1)).length;
-  const locked = rs.filter((r) => (r.roles || []).length && r.roles.every((x) => (x.held_by || {}).kind === "locked")).length;
-  const sims = rs.reduce((n, r) => n + simulated(r).length, 0);
-  const s = (n, label, red) => h("div", { class: "stat" }, h("b", { class: red ? "red" : "" }, pad2(n)), h("span", {}, label));
+  const s = statsOf(d.reports.values());
+  const cell = (n, label, red) => h("div", { class: "stat" }, h("b", { class: red ? "red" : "" }, pad2(n)), h("span", {}, label));
   return h("section", { class: "stats", "aria-label": "Summary" },
-    s(rs.length, "Contracts mapped"), s(replaceable, "Code can be replaced", true), s(single, "Contracts with a 1-key role"),
-    s(locked, "Admins nobody can sign for", true), s(sims, "Admin calls confirmed by simulation"));
+    cell(s.contracts, "Contracts mapped"), cell(s.replaceable, "Code can be replaced", true), cell(s.oneKey, "Contracts with a 1-key role"),
+    cell(s.locked, "Admins nobody can sign for", true), cell(s.signedCalls, "Admin calls whose signer simulation confirmed"));
 }
 
 function lookupForm(d) {
@@ -227,12 +135,12 @@ function lookupForm(d) {
 }
 
 function register(d) {
-  const f = headlineFinding(d);
+  const f = headlineFinding(d.index.contracts, d.reports);
   const right = f
     ? h("aside", { class: "hero-right" },
-        h("div", { class: "finding-kicker" }, `MAINNET FINDING · ${fullName(nameOf(d, f.id)).toUpperCase()}`),
+        h("div", { class: "finding-kicker" }, `MAINNET FINDING · ${nameOf(d, f.id).toUpperCase()}`),
         h("div", { class: "finding-number" }, `${f.k.n} `, h("span", { class: "red" }, "key.")),
-        h("div", { class: "finding-copy" }, `One signature can replace the ${fullName(nameOf(d, f.id))}'s code. The upgrade call was simulated on mainnet and needed only ${f.role.path}.`),
+        h("div", { class: "finding-copy" }, `One signature can replace the ${nameOf(d, f.id)}'s code. Its ${f.fn} call was simulated on mainnet and asked only for ${f.role.path}.`),
         h("div", { class: "evidence-line" }, h("span", {}, f.role.path.toUpperCase()), h("span", {}, keysText(f.k.n, f.k.of).toUpperCase())),
         h("div", { class: "evidence-line", style: "margin-top:0" }, h("span", {}, "SIMULATED ON MAINNET"), h("span", {}, `LEDGER ${fmt(f.ledger)}`)),
         h("a", { class: "btn outline", href: `contract.html?id=${f.id}`, style: "display:inline-block;margin-top:18px" }, "SEE THE EVIDENCE"))
@@ -242,27 +150,24 @@ function register(d) {
     const r = d.reports.get(c.id);
     const label = h("div", {}, h("div", { class: "protocol" }, r ? h("a", { class: "protocol-link", href: `contract.html?id=${c.id}` }, `${c.protocol} ${c.name} `, h("span", { "aria-hidden": "true" }, "↗")) : `${c.protocol} ${c.name}`), idLine(c.id));
     if (!r) {
-      return h("div", { class: "rrow" }, label, h("div", { "data-label": "Code" }, status("uncertain", "Unresolved")), h("div", { class: "owner", "data-label": "Control" }, c.error ? `Not read: ${c.error}` : "Not read"), h("div", {}), h("div", {}));
+      return h("div", { class: "rrow" }, label, h("div", { "data-label": "Code" }, status("uncertain", "Not read")), h("div", { class: "owner", "data-label": "Control" }, c.error ? `Not read: ${c.error}` : "Not read"), h("div", {}), h("div", {}));
     }
     const role = primaryRole(r);
-    const others = (r.roles || []).length - (role ? 1 : 0);
+    const others = activeRoles(r).length - (role ? 1 : 0);
     const control = controlText(role) + (others > 0 ? ` · +${others} more role${others === 1 ? "" : "s"}` : "");
     return h("div", { class: "rrow" }, label,
-      h("div", { "data-label": "Code" }, codeStatus(r)),
+      h("div", { "data-label": "Code" }, badge(codeLabel(r))),
       h("div", { class: "owner", "data-label": "Control" }, control),
-      h("div", { "data-label": "Pause" }, pauseStatus(r)),
-      h("div", { "data-label": "Issuer freeze" }, freezeStatus(r)));
+      h("div", { "data-label": "Pause" }, badge(pauseLabel(r))),
+      h("div", { "data-label": "Issuer freeze" }, badge(freezeLabel(r))));
   });
 
   const runs = Array.isArray(d.runs) ? d.runs : [];
   const watcher = h("section", { class: "bottomgrid" },
     h("div", {},
       h("div", { class: "eyebrow" }, "03 / Watcher log"),
-      runs.length ? h("h2", {}, `${runs.length} run${runs.length === 1 ? "" : "s"} published.`, h("br"), h("span", { class: "serif" }, runs.some((x) => x.new_alerts > 0) ? "Changes found." : runs.some((x) => x.compared > 0) ? "Nothing changed." : "Baseline only.")) : h("h2", {}, "No watcher runs published yet."),
-      runs.slice(0, 4).map((x, i) => h("div", { class: "event" },
-        h("time", { datetime: x.time }, dateOf(x.time).toUpperCase(), h("br"), `RUN ${pad2(runs.length - i)}`),
-        h("div", {}, h("strong", {}, runHeadline(x)), h("div", { class: "muted tiny" }, runDetail(x))),
-        x.new_alerts ? status("danger", "Changed") : status("good", "No change")))),
+      runs.length ? h("h2", {}, `${plural(runs.length, "run")} published.`, h("br"), h("span", { class: "serif" }, runsSummary(runs))) : h("h2", {}, "No watcher runs published yet."),
+      runs.slice(0, 4).map((x, i) => runRow(x, runs.length - i))),
     h("aside", { class: "coverage" },
       h("div", { class: "eyebrow" }, "Monitoring status"),
       h("h3", {}, "Snapshots, not surveillance."),
@@ -291,24 +196,23 @@ function register(d) {
 
 function chain(d, r) {
   const role = primaryRole(r);
-  const steps = [{ title: short(r.contract), sub: fullName(nameOf(d, r.contract)) || "Contract", cls: "root" }];
+  const steps = [{ title: short(r.contract), sub: nameOf(d, r.contract) || "Contract", cls: "root" }];
   const edges = [];
-  if (!role) return { steps, edges, text: "No admin address is stored in this contract." };
-  let held = role.held_by || {};
-  let path = role.path;
-  let addr = role.address;
-  for (let depth = 0; depth < 4; depth++) {
-    edges.push(path);
-    if (held.kind === "contract") {
-      steps.push({ title: short(addr), sub: `Contract (${(held.contract_kind || "unknown").replace(/_/g, " ")})` });
-      const inner = (held.inner || [])[0];
-      if (!inner) break;
-      path = inner.path;
-      addr = inner.address;
-      held = inner.held_by || {};
-      continue;
+  if (!role) return { steps, edges, text: "No role-like address is stored in this contract's instance storage." };
+  edges.push(role.path);
+  const held = role.held_by || {};
+  if (held.kind === "contract") {
+    steps.push({ title: short(role.address), sub: `Contract (${(held.contract_kind || "unknown").replace(/_/g, " ")})` });
+    const k = finalKeys(held);
+    if (k) {
+      const owner = held.inner[0];
+      edges.push(owner.path);
+      steps.push({ title: short(owner.address), sub: "Stellar account" });
+      edges.push("signers");
+      steps.push({ title: keysText(k.n, k.of), sub: `Medium threshold ${k.threshold}`, cls: "key" });
     }
-    steps.push({ title: short(addr), sub: held.kind === "keys" || held.kind === "locked" ? "Stellar account" : (held.kind || "").replace(/_/g, " ") });
+  } else {
+    steps.push({ title: short(role.address), sub: held.kind === "keys" || held.kind === "locked" ? "Stellar account" : (held.kind || "").replace(/_/g, " ") });
     if (held.kind === "keys") {
       edges.push("signers");
       steps.push({ title: keysText(held.needed, held.of), sub: `Medium threshold ${held.threshold}`, cls: "key" });
@@ -316,25 +220,16 @@ function chain(d, r) {
       edges.push("signers");
       steps.push({ title: "No usable signer", sub: "Locked", cls: "locked" });
     }
-    break;
   }
-  const k = finalKeys(role.held_by);
+  const k = finalKeys(held);
   const text = k
     ? `The contract stores ${role.path}; following it ends at ${keysText(k.n, k.of)}.`
-    : (role.held_by || {}).kind === "locked"
+    : held.kind === "locked"
       ? `The contract stores ${role.path}, an account nobody can sign for.`
-      : `The contract stores ${role.path}.`;
+      : held.kind === "contract"
+        ? `The contract stores ${role.path}, a contract Lever does not reduce to one set of keys.`
+        : `The contract stores ${role.path}.`;
   return { steps, edges, text };
-}
-
-// Functions whose simulation asked only for the primary role's signature.
-function canCall(r) {
-  const role = primaryRole(r);
-  if (!role) return null;
-  const tag = `(${role.path})`;
-  const names = simulated(r).filter((f) => f.simulation.needs_auth_from.length && f.simulation.needs_auth_from.every((a) => a.endsWith(tag))).map((f) => f.name);
-  if (!names.length) return null;
-  return [h("div", { class: "sub" }, `${role.path} alone can call, confirmed by simulation`), h("ul", { class: "cancall" }, names.map((n) => h("li", {}, n)))];
 }
 
 function authorityPanel(d, r) {
@@ -344,11 +239,13 @@ function authorityPanel(d, r) {
     if (i > 0) path.append(h("div", { class: "pedge", "aria-hidden": "true" }, h("span", {}, edges[i - 1] || "")));
     path.append(h("div", { class: `pnode ${s.cls || ""}` }, h("b", {}, s.title), h("small", {}, s.sub)));
   });
-  const k = finalKeys((primaryRole(r) || {}).held_by);
+  const role = primaryRole(r);
+  const k = role && finalKeys(role.held_by);
+  const alone = canCallAlone(r);
   return h("section", { class: "panel dark" },
     h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Authority path / read from the chain"), h("h2", {}, k && k.n === 1 ? "One path, one key." : "Who stands behind it.")), k ? status(k.n === 1 ? "danger" : "uncertain", k.n === 1 ? "High control" : "Multisig") : null),
     path,
-    canCall(r),
+    alone.length ? [h("div", { class: "sub" }, `${role.path} alone can call, confirmed by simulation`), h("ul", { class: "cancall" }, alone.map((n) => h("li", {}, n)))] : null,
     h("div", { class: "summary" }, text));
 }
 
@@ -357,9 +254,9 @@ function signerPanel(r) {
   const held = (role || {}).held_by || {};
   const k = finalKeys(held);
   const panel = h("section", { class: "panel" });
-  const head = (title, badge) => h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Signer anatomy"), h("h2", {}, title)), badge);
+  const head = (title, b) => h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Signer anatomy"), h("h2", {}, title)), b);
   if (!role) {
-    panel.append(head("No admin stored.", status("good", "No admin")), h("p", { class: "summary" }, "Lever found no address under a role-like name in this contract's storage."));
+    panel.append(head("No role found.", status("neutral", "Not found")), h("p", { class: "summary" }, "Lever found no address under a role-like name in this contract's instance storage. An admin kept elsewhere, such as in persistent storage, would not show here."));
     return panel;
   }
   if (held.kind === "locked") {
@@ -367,21 +264,22 @@ function signerPanel(r) {
       h("p", { class: "summary" }, "The account's own key has weight 0 and there are no other signers, so no transaction can be authorized for it."));
     return panel;
   }
-  const keysHeld = held.kind === "contract" ? ((held.inner || [])[0] || {}).held_by || {} : held;
   const meter = h("div", { class: `keyrow${k && k.n > 1 ? " ok" : ""}`, "aria-hidden": "true" });
   for (let i = 0; i < Math.min((k || {}).of || 0, 12); i++) meter.append(h("i", { class: i < k.n ? "on" : "" }));
   panel.append(
-    head(k ? (k.n === 1 ? "One key. No quorum." : `${k.n} keys of ${k.of}.`) : "Not resolved.", k ? status(k.n === 1 ? "danger" : "uncertain", keysText(k.n, k.of)) : status("uncertain", "Unresolved")),
+    head(k ? (k.n === 1 ? "One key. No quorum." : `${k.n} keys of ${k.of}.`) : "Not reduced to keys.", k ? status(k.n === 1 ? "danger" : "uncertain", keysText(k.n, k.of)) : status("uncertain", controlVerdict(role))),
     h("div", { class: "eyebrow" }, `${role.path}${held.kind === "contract" ? " (a contract)" : ""}`),
     h("p", { class: "mono", style: "font-size:12px;overflow-wrap:anywhere" }, role.address),
     meter,
     k ? h("div", { class: "facts" },
       h("span", {}, "Keys needed to authorize a contract call"), h("b", {}, keysText(k.n, k.of)),
-      h("span", {}, "Medium threshold (what contract calls use)", keysHeld.threshold === 0 ? h("small", { class: "note" }, "0 means any one key with weight can sign") : null), h("b", {}, String(keysHeld.threshold ?? "")),
-      keysHeld.rewire_needed != null ? [h("span", {}, "Keys needed to change its signers"), h("b", {}, String(keysHeld.rewire_needed))] : [],
-      (keysHeld.other_signers || []).length ? [h("span", {}, "Other signer types"), h("b", {}, String(keysHeld.other_signers.length))] : []) : null,
+      h("span", {}, "Medium threshold (what contract calls use)", k.threshold === 0 ? h("small", { class: "note" }, "0 means any one key with weight can sign") : null), h("b", {}, String(k.threshold ?? "")),
+      k.rewire != null ? [h("span", {}, "Keys needed to change its signers"), h("b", {}, String(k.rewire))] : [],
+      k.other.length ? [h("span", {}, "Other signer types"), h("b", {}, String(k.other.length))] : []) : null,
     h("p", { class: "summary" }, held.kind === "contract"
-      ? `The role is held by a contract that ${held.can_replace_own_code ? "can" : "cannot"} replace its own code; the keys shown are its owner's.`
+      ? k
+        ? `The role is held by an owner-controlled contract that ${held.can_replace_own_code ? "can" : "cannot"} replace its own code; the keys shown are its single owner's.`
+        : "The role is held by a contract whose stored addresses Lever does not reduce to one owner, so no key count is shown."
       : "Source: Horizon account signers and thresholds. This is the account's signing setup, not a claim about who the people are."));
   return panel;
 }
@@ -391,48 +289,52 @@ function functionsPanel(r) {
   const ok = fns.filter((f) => f.simulation && f.simulation.succeeded).length;
   const rows = fns.map((f) => {
     const s = f.simulation;
-    let caller = "Not known";
     let evidence = [status("neutral", "Not simulated")];
-    if (s && s.succeeded) {
-      caller = s.needs_auth_from.length ? s.needs_auth_from.map((a) => a.replace(/^([GC][A-Z2-7]{55})/, (m) => short(m))).join(" and ") : "Anyone";
-      evidence = [status("good", "Confirmed"), h("div", { class: "proof" }, `Simulation · L ${fmt(s.ledger)}`)];
-    } else if (s) {
-      evidence = [status("uncertain", "Simulation failed"), h("div", { class: "proof" }, (s.error || "").replace("HostError: ", ""))];
-    }
-    if (f.who && !/^not known/.test(f.who) && !(s && s.succeeded)) caller = f.who;
-    return h("tr", {}, h("td", { class: "mono" }, f.signature), h("td", { "data-label": "What it does" }, cap(f.meaning)), h("td", { "data-label": "Who must sign", style: "overflow-wrap:anywhere" }, caller), h("td", { "data-label": "Evidence" }, evidence));
+    if (s && s.succeeded) evidence = [status("good", "Confirmed"), h("div", { class: "proof" }, `Simulation · L ${fmt(s.ledger)}`)];
+    else if (s) evidence = [status("uncertain", "Simulation failed"), h("div", { class: "proof" }, (s.error || "").replace("HostError: ", ""))];
+    return h("tr", {}, h("td", { class: "mono" }, f.signature), h("td", { "data-label": "What it does" }, cap(f.meaning)), h("td", { "data-label": "Who must sign", style: "overflow-wrap:anywhere" }, callerText(f)), h("td", { "data-label": "Evidence" }, evidence));
   });
+  const title = !fns.length ? "No admin functions found." : activeRoles(r).length ? "What the admin can do." : "Functions that look like admin actions.";
   return h("section", { class: "panel", style: "margin:18px 0" },
-    h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Callable surface / mainnet simulation"), h("h2", {}, fns.length ? "What the admin can do." : "No admin functions found.")), fns.length ? status("good", `${ok} confirmed`) : null),
+    h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Callable surface / mainnet simulation"), h("h2", {}, title)), fns.length ? (activeRoles(r).length ? status("good", `${ok} confirmed`) : status("uncertain", "No role found")) : null),
     fns.length ? h("div", { class: "tablewrap" }, h("table", { class: "table" }, h("thead", {}, h("tr", {}, h("th", {}, "Function"), h("th", {}, "What it does"), h("th", {}, "Who must sign"), h("th", {}, "Evidence"))), h("tbody", {}, rows))) : null,
-    h("p", { class: "summary" }, "Functions are found by name and signature, then each call is simulated on mainnet to see whose signature it needs. Nothing is signed or sent. A failed simulation is not proof that a function is absent."));
+    h("p", { class: "summary" }, "Functions are found by name and signature, then each call is simulated on mainnet with every role address and with an address that holds no role, to see whose signature it needs. Nothing is signed or sent. A failed simulation is not proof that a function is absent."));
 }
 
-function docsPanel(d, r, checks) {
+function docsPanel(r, checks) {
   const hit = checks.find((c) => (c.data.manifest.contracts || []).some((x) => x.id === r.contract));
   const panel = h("section", { class: "panel" }, h("div", { class: "eyebrow" }, "Protocol description vs chain"));
   if (!hit) {
-    panel.append(h("h2", { style: "font-size:25px;letter-spacing:-.06em;margin:6px 0 15px" }, "No manifest checked."), h("p", { class: "summary" }, "Lever has not checked a powers manifest for this contract."));
+    panel.append(h2("No manifest checked."), h("p", { class: "summary" }, "Lever has not checked a powers manifest for this contract."));
     return panel;
   }
   const mc = hit.data.manifest.contracts.find((x) => x.id === r.contract);
-  const quoted = (mc.claims || []).filter((c) => c.source && c.source.quote);
+  const results = (hit.data.check.results || []).filter((x) => x.contract === `${mc.name} (${mc.id})`);
   const unclaimed = (hit.data.check.unclaimed || []).filter((u) => u.includes(`(${r.contract}): `)).map((u) => afterLabel(u, r.contract));
+  const quoted = (mc.claims || []).map((c, i) => ({ c, res: results[i] })).filter((x) => x.c.source && x.c.source.quote);
+  const verdictText = { matches: "matches the chain", differs: "differs from the chain", cannot_check: "cannot be checked from the chain" };
   panel.append(
-    h("h2", { style: "font-size:25px;letter-spacing:-.06em;margin:6px 0 15px" }, unclaimed.length ? "The docs stop short." : "The docs and the chain agree."),
+    h2(docsHeading(results, unclaimed)),
     h("div", { class: "compare" },
-      h("div", {}, h("h3", {}, "Public docs say"), quoted.length ? quoted.map((c) => h("p", {}, `“${c.source.quote}”`, safeUrl(c.source.url) ? h("span", { class: "claim-src" }, h("a", { href: c.source.url, rel: "noopener", target: "_blank" }, new URL(c.source.url).host)) : null)) : h("p", {}, "No quoted claim.")),
+      h("div", {}, h("h3", {}, "Public docs say"), quoted.length
+        ? quoted.map(({ c, res }) => h("p", {}, `“${c.source.quote}”`,
+            safeUrl(c.source.url) ? h("span", { class: "claim-src" }, h("a", { href: c.source.url, rel: "noopener", target: "_blank" }, new URL(c.source.url).host)) : null,
+            res ? h("span", { class: "claim-src" }, `This claim ${verdictText[res.verdict] || res.verdict}.`) : null))
+        : h("p", {}, "No quoted claim.")),
       h("div", {}, h("h3", {}, "Seen on chain, not in the docs"), unclaimed.length ? unclaimed.map((u) => h("p", {}, u)) : h("p", {}, "Nothing left out."))),
     h("p", { class: "summary" }, hit.data.manifest.author));
   return panel;
 }
 
 function evidencePanel(r) {
+  const nf = r.network_freeze || {};
   return h("section", { class: "panel" },
     h("div", { class: "eyebrow" }, "Evidence ledger"),
-    h("h2", { style: "font-size:25px;letter-spacing:-.06em;margin:6px 0 15px" }, "Follow the proof."),
-    h("div", { class: "evidence" }, (r.evidence || []).map((e) => h("div", {}, h("b", {}, cap(e.claim)), h("span", { style: "overflow-wrap:anywhere" }, e.source)))),
-    h("p", { class: "summary" }, `CAP-77: ${r.network_freeze.frozen_keys_on_network} keys frozen on the network; ${r.network_freeze.touching_this.length ? `this contract is touched: ${r.network_freeze.touching_this.join("; ")}` : "none touch this contract or its roles"}.`));
+    h2("Follow the proof."),
+    h("div", { class: "evidence" }, (r.evidence || []).map((e) => h("div", {}, h("b", {}, cap(e.claim)), h("span", {}, e.source)))),
+    h("p", { class: "summary" }, nf.read === false
+      ? "CAP-77: the freeze settings could not be read for this report."
+      : `CAP-77: ${nf.frozen_keys_on_network} keys frozen on the network; ${(nf.touching_this || []).length ? `this contract is touched: ${nf.touching_this.join("; ")}` : "none touch this contract or its roles"}.`));
 }
 
 function assetsPanel(r) {
@@ -440,45 +342,49 @@ function assetsPanel(r) {
   if (!a.length) return null;
   return h("section", { class: "panel", style: "margin:18px 0" },
     h("div", { class: "eyebrow" }, "Powers outside the protocol"),
-    h("h2", { style: "font-size:25px;letter-spacing:-.06em;margin:6px 0 10px" }, "Who else can freeze its funds."),
-    a.map((x) => h("div", { class: "asset-row" },
-      h("div", {}, h("b", {}, x.asset.split(":")[0]), h("div", { class: "proof" }, x.balance ? `Holds ${fmt(Number(x.balance.amount) / 1e7)} · ${x.path}` : `No balance entry · ${x.path}`), x.note ? h("div", { class: "proof" }, x.note) : null),
-      x.can_freeze_balance ? status("danger", "Issuer can freeze") : status("neutral", "Issuer cannot freeze"),
-      x.can_claw_back_balance ? status("danger", "Can claw back") : status("neutral", "No clawback"))),
+    h2("Who else can freeze its funds."),
+    a.map((x) => x.unresolved
+      ? h("div", { class: "asset-row" }, h("div", {}, h("b", {}, x.path), h("div", { class: "proof" }, `Could not be read: ${x.unresolved}`)), status("uncertain", "Not read"))
+      : h("div", { class: "asset-row" },
+          h("div", {}, h("b", {}, x.asset.split(":")[0]), h("div", { class: "proof" }, x.balance ? `Holds ${fmt(Number(x.balance.amount) / 1e7)} · ${x.path}` : `No balance entry · ${x.path}`), x.note ? h("div", { class: "proof" }, x.note) : null),
+          h("div", { class: "badges" },
+            x.can_freeze_balance ? status("danger", "Issuer can freeze") : status("neutral", "Issuer cannot freeze"),
+            x.can_claw_back_balance ? status("danger", "Can claw back") : status("neutral", "No clawback")))),
     h("p", { class: "summary" }, "Freezing needs the issuer's AUTH_REVOCABLE flag; clawback needs the clawback flag on this contract's own balance entry."));
 }
 
 async function contractPage(d) {
   const want = new URLSearchParams(location.search).get("id");
-  const f = headlineFinding(d);
+  const f = headlineFinding(d.index.contracts, d.reports);
   const id = want && STRKEY_C.test(want) ? want : f ? f.id : (d.index.contracts || [])[0]?.id;
   const r = d.reports.get(id);
   if (!r) {
     return [h("section", { class: "err" }, h("div", { class: "eyebrow" }, "Contract inspection"), h("h1", {}, "No published report for this contract."), h("p", { class: "lead" }, "Lever maps any contract on demand from the command line:"), h("p", { class: "mono", style: "overflow-wrap:anywhere;margin:0 0 22px" }, `lever scan ${want || "<contract-id>"}`), h("a", { class: "btn outline", href: "index.html" }, "BACK TO THE REGISTER"))];
   }
   const checks = await loadChecks(d).catch(() => []);
-  const n = nameOf(d, id);
+  const name = nameOf(d, id);
   const replace = (r.code || {}).can_replace_own_code;
   const role = primaryRole(r);
   const k = role && finalKeys(role.held_by);
-  const paused = Object.entries((r.switches || []).reduce((m, s) => ({ ...m, [s.path]: s.value }), {})).find(([p]) => /paused$/i.test(p));
-  const statusNote = (r.notes || []).find((x) => /^Pool status/.test(x.text));
-  document.title = `${fullName(n)} · Lever`;
+  const pause = pauseVerdict(r);
+  const freeze = networkFreeze(r);
+  const pending = (r.roles || []).filter((x) => x.pending === true);
+  document.title = `${name} · Lever`;
   return [
     h("section", { class: "pagehead" },
-      h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), ` / ${fullName(n).toUpperCase()}`), h("div", { class: "eyebrow" }, `Contract inspection · Stellar ${r.network}`),
+      h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), ` / ${name.toUpperCase()}`), h("div", { class: "eyebrow" }, `Contract inspection · Stellar ${r.network}`),
         replace ? h("h1", { class: "h1" }, "The code can", h("br"), "be ", h("span", { class: "serif red" }, "replaced.")) : h("h1", { class: "h1" }, "The code is", h("br"), h("span", { class: "serif" }, "fixed.")),
         h("p", { class: "address" }, id)),
       h("div", {}, replace ? status("danger", "Replaceable · confirmed") : status("neutral", "Cannot replace its own code"),
         h("p", { class: "muted tiny", style: "max-width:270px;margin:12px 0 0" }, replace ? `The Wasm imports ${(r.code.replace_via || []).join(" and ")}.` : r.code.kind === "wasm" ? "The Wasm imports no host function that replaces its code." : ""))),
     h("section", { class: "verdicts" },
-      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "01 / Who controls it"), h("div", { class: `vmain${k && k.n === 1 ? " red" : ""}` }, k ? `${k.n} of ${k.of}` : role ? ((role.held_by || {}).kind === "locked" ? "Locked" : "Unresolved") : "No admin"), h("p", {}, role ? controlText(role) : "No role-like address in storage.")),
-      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "02 / Pause state"), h("div", { class: "vmain" }, paused ? (paused[1] === "true" ? "Paused" : "Not paused") : statusNote ? `Status ${(statusNote.text.match(/status (\d+)/i) || [])[1] ?? "noted"}` : "No switch read"), h("p", {}, paused ? h("span", { class: "mono" }, `${paused[0]} = ${paused[1]}`) : statusNote ? statusNote.text : "No pause flag in instance storage.")),
-      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "03 / Network freeze"), h("div", { class: "vmain" }, r.network_freeze.touching_this.length ? "Frozen" : "Not frozen"), h("p", {}, r.network_freeze.touching_this.length ? r.network_freeze.touching_this.join("; ") : "No CAP-77 frozen key touches this contract or its roles."))),
+      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "01 / Who controls it"), h("div", { class: `vmain${k && k.n === 1 ? " red" : ""}` }, controlVerdict(role)), h("p", {}, controlText(role), pending.length ? ` Pending, not yet in force: ${pending.map((x) => x.path).join(", ")}.` : "")),
+      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "02 / Pause state"), h("div", { class: "vmain" }, pause.main), h("p", { class: "mono-wrap" }, pause.text)),
+      h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "03 / Network freeze"), h("div", { class: "vmain" }, freeze.main), h("p", {}, freeze.text))),
     h("div", { class: "layout2" }, authorityPanel(d, r), signerPanel(r)),
     functionsPanel(r),
     assetsPanel(r),
-    h("div", { class: "layout2" }, docsPanel(d, r, checks), evidencePanel(r)),
+    h("div", { class: "layout2" }, docsPanel(r, checks), evidencePanel(r)),
     (r.delays || []).length || (r.notes || []).length ? h("section", { class: "panel", style: "margin:18px 0" }, h("div", { class: "eyebrow" }, "Protocol facts"), [...(r.delays || []), ...(r.notes || [])].map((x) => h("div", { class: "event", style: "grid-template-columns:1fr" }, h("div", {}, h("strong", {}, x.text), safeUrl(x.source) ? h("div", { class: "claim-src" }, h("a", { href: x.source, rel: "noopener", target: "_blank" }, x.source)) : h("div", { class: "claim-src" }, x.source))))) : null,
     h("section", { class: "panel", style: "margin-bottom:55px" }, h("div", { class: "eyebrow" }, "Limits"), (r.limits || []).map((l) => h("p", { class: "summary" }, l))),
   ];
@@ -490,17 +396,8 @@ function verdictStatus(v) {
   return v === "matches" ? status("good", "Matches chain") : v === "differs" ? status("danger", "Differs") : status("uncertain", "Cannot check");
 }
 
-// Check results and unclaimed powers are labelled "<name> (<id>)"; strip that prefix for display.
-function afterLabel(text, id) {
-  const at = text.indexOf(`(${id}): `);
-  return tidy(at < 0 ? text : text.slice(at + id.length + 4));
-}
-
-// the check output says "1 of 1 keys"; keep the singular right
-const tidy = (t) => cap(String(t).replace(/\b1 of (\d+) keys\b/g, (m, n) => keysText(1, Number(n))));
-
-function manifestSection(d, c, i) {
-  const { manifest, check, declarations } = c.data;
+function manifestSection(c, i) {
+  const { manifest, check } = c.data;
   const rows = [];
   for (const mc of manifest.contracts || []) {
     const own = (check.results || []).filter((x) => x.contract === `${mc.name} (${mc.id})`);
@@ -520,16 +417,19 @@ function manifestSection(d, c, i) {
     const mc = (manifest.contracts || []).find((x) => x.id === id);
     return { who: mc ? mc.name : "", what: id ? afterLabel(u, id) : u };
   });
-  const decl = Object.values(declarations || {}).flat();
+  const states = (manifest.contracts || []).map((mc) => ({ mc, ...declarationState(c.data, mc.id) }));
+  const declared = states.flatMap((s) => (s.state === "declared" ? s.found : []));
+  const unread = states.filter((s) => s.state === "unread");
   const drafted = /^Drafted by Lever/i.test(manifest.author);
   return h("section", { class: "panel", style: "margin:18px 0" },
     h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, `${pad2(i + 1)} / Stellar ${manifest.network}`), h("h2", {}, manifest.protocol)), drafted ? status("uncertain", "Lever-drafted from docs") : status("neutral", "Written by the admin")),
     h("p", { class: "summary", style: "margin-top:0" }, manifest.author),
     rows.length ? h("div", { class: "mrows" }, h("div", { class: "mrow mhead", "aria-hidden": "true" }, h("span", {}, "Claim"), h("span", {}, "Seen on chain"), h("span", {}, "Verdict")), rows) : h("p", { class: "summary" }, "This manifest makes no claims, so every power seen on chain is listed below."),
     unclaimed.length ? h("div", { class: "unclaimed" }, h("div", { class: "eyebrow" }, "Seen on chain, not in the manifest"), h("ul", {}, unclaimed.map((u) => h("li", {}, h("span", {}, u.who ? h("b", {}, `${u.who}: `) : null, u.what), status("danger", "Not claimed"))))) : null,
-    h("div", { style: "margin-top:16px" }, decl.length
-      ? decl.map((x) => h("div", { class: "event", style: "grid-template-columns:1fr auto" }, h("div", {}, h("strong", {}, `Declared on chain by ${short(x.signer)}, which holds ${x.role}`), h("div", { class: "muted tiny" }, `Lever registry on ${c.data.registry.network} · ledger ${fmt(x.declared_ledger)}`)), x.matches_file ? status("good", "Hash matches") : status("danger", "Hash differs")))
-      : h("p", { class: "summary" }, "No address holding a role in these contracts has declared this manifest on the Lever registry.")));
+    h("div", { style: "margin-top:16px" },
+      declared.map((x) => h("div", { class: "event", style: "grid-template-columns:1fr auto" }, h("div", {}, h("strong", {}, `Declared on chain by ${short(x.signer)}, which holds ${x.role}`), h("div", { class: "muted tiny" }, `Lever registry on ${c.data.registry.network} · ledger ${fmt(x.declared_ledger)}`)), x.matches_file ? status("good", "Hash matches") : status("danger", "Hash differs"))),
+      unread.map((s) => h("div", { class: "event", style: "grid-template-columns:1fr auto" }, h("div", {}, h("strong", {}, `${s.mc.name}: declarations not checked`), h("div", { class: "muted tiny" }, s.reason)), status("uncertain", "Not checked"))),
+      !declared.length && !unread.length ? h("p", { class: "summary" }, "No address holding a role in these contracts has declared this manifest on the Lever registry.") : null));
 }
 
 async function manifestsPage(d) {
@@ -538,8 +438,8 @@ async function manifestsPage(d) {
     h("section", { class: "pagehead" },
       h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / MANIFESTS"), h("div", { class: "eyebrow" }, "Claims against observed authority"), h("h1", { class: "h1" }, "Trust, then", h("br"), h("span", { class: "serif" }, "verify.")),
         h("p", { class: "lead" }, "A manifest is a protocol's own list of its powers. Lever checks each claim against the contract and lists the powers the manifest leaves out. A protocol can also sign its manifest on chain from an address that holds a role in the contract.")),
-      h("div", {}, status("uncertain", "No mainnet protocol has signed one yet"))),
-    checks.map((c, i) => manifestSection(d, c, i)),
+      h("div", {}, mainnetSigned(checks) ? status("good", "Signed on chain by a mainnet protocol") : status("uncertain", "No mainnet protocol has signed one yet"))),
+    checks.map((c, i) => manifestSection(c, i)),
   ];
 }
 
@@ -547,30 +447,34 @@ async function manifestsPage(d) {
 
 function alertsPage(d) {
   const runs = Array.isArray(d.runs) ? d.runs : [];
-  const alerts = Array.isArray(d.alerts) ? d.alerts : [];
+  const all = Array.isArray(d.alerts) ? d.alerts : [];
+  const changes = all.filter((a) => CHANGE_KINDS.includes(a.kind));
+  const unreadable = all.filter((a) => a.kind === "unreadable");
+  const compared = runs.filter((x) => x.compared > 0).length;
   const last = runs[0];
   const stat = (n, label, red) => h("div", { class: "stat" }, h("b", { class: red ? "red" : "" }, n), h("span", {}, label));
+  const alertRow = (a, cls) => h("div", { class: "event", style: "grid-template-columns:1fr auto" }, h("div", {}, h("strong", {}, `${short(a.contract)}: ${a.detail}`), h("div", { class: "muted tiny" }, `ledger ${fmt(a.ledger)}${a.tx ? ` · transaction ${short(a.tx)}` : ""}`)), status(cls, (a.kind || "").replace(/_/g, " ")));
   return [
     h("section", { class: "pagehead" },
       h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / ALERTS"), h("div", { class: "eyebrow" }, "Watcher activity"), h("h1", { class: "h1" }, "Change leaves", h("br"), "a ", h("span", { class: "serif" }, "trace.")),
         h("p", { class: "lead" }, "The watcher reads every contract's code, roles and pause switches, and listens for code-upgrade events. It records only what it saw on the runs listed here.")),
       h("div", {}, last ? status("neutral", `Last run · ${dateOf(last.time)}`) : status("uncertain", "No runs published"))),
-    h("section", { class: "stats", style: "grid-template-columns:repeat(4,1fr)" }, stat(pad2(runs.length), "Runs published"), stat(last ? pad2(last.contracts) : "00", "Contracts in the last run"), stat(pad2(alerts.length), "Changes recorded", alerts.length > 0), stat(last ? fmt(last.ledger) : "–", "Ledger of the last run")),
+    h("section", { class: "stats stats4" }, stat(pad2(runs.length), "Runs published"), stat(last ? pad2(last.contracts) : "00", "Contracts in the last run"), stat(pad2(changes.length), "Changes recorded", changes.length > 0), stat(last ? fmt(last.ledger) : "–", "Ledger of the last run")),
     h("div", { class: "layout2", style: "margin-bottom:18px" },
       h("section", { class: "panel" },
         h("div", { class: "eyebrow" }, "Recorded changes"),
-        alerts.length
-          ? alerts.map((a) => h("div", { class: "event", style: "grid-template-columns:1fr auto" }, h("div", {}, h("strong", {}, `${short(a.contract)}: ${a.detail}`), h("div", { class: "muted tiny" }, `ledger ${fmt(a.ledger)}${a.tx ? ` · transaction ${short(a.tx)}` : ""}`)), status("danger", (a.kind || "").replace(/_/g, " "))))
-          : h("div", { class: "empty", style: "padding:28px 0" }, h("h3", {}, "No changes recorded."), h("p", { class: "muted tiny" }, runs.some((x) => x.compared > 0) ? `Across ${runs.filter((x) => x.compared > 0).length} run${runs.filter((x) => x.compared > 0).length === 1 ? "" : "s"} compared with an earlier snapshot, no code, role or switch changed.` : runs.length ? "Only a first snapshot has been taken, so nothing has been compared yet." : "No watcher run has been published yet."))),
+        changes.length
+          ? changes.map((a) => alertRow(a, "danger"))
+          : h("div", { class: "empty", style: "padding:28px 0" }, h("h3", {}, "No changes recorded."), h("p", { class: "muted tiny" }, compared ? `Across ${plural(compared, "run")} compared with an earlier snapshot, no code, role or switch changed.` : runs.length ? "Only a first snapshot has been taken, so nothing has been compared yet." : "No watcher run has been published yet.")),
+        unreadable.length ? [h("div", { class: "eyebrow", style: "margin-top:16px" }, "Could not be read"), unreadable.map((a) => alertRow(a, "uncertain"))] : null),
       h("section", { class: "panel" },
         h("div", { class: "eyebrow" }, "Example only · not observed"),
-        h("h2", { style: "font-size:22px;letter-spacing:-.05em;margin:6px 0 14px" }, "An alert will look like this."),
+        h("h2", { class: "panel-title" }, "An alert will look like this."),
         h("div", { class: "example" }, h("div", { class: "tag" }, "Example · code replaced"), h("p", { style: "margin:8px 0 0" }, "Contract C… : code changed from wasm <old hash> to wasm <new hash>, seen in an executable_update event"), h("p", { class: "muted tiny" }, "ledger and transaction hash appear here")),
         h("p", { class: "summary" }, "A format example. It does not describe anything that happened."))),
     h("section", { class: "panel", style: "margin-bottom:55px" },
       h("div", { class: "eyebrow" }, "Published runs"),
-      runs.length ? runs.map((x, i) => h("div", { class: "event" }, h("time", { datetime: x.time }, dateOf(x.time).toUpperCase(), h("br"), `RUN ${pad2(runs.length - i)}`), h("div", {}, h("strong", {}, runHeadline(x)), h("div", { class: "muted tiny" }, runDetail(x))), x.new_alerts ? status("danger", "Changed") : status("good", "No change")))
-        : h("p", { class: "summary" }, "No runs yet.")),
+      runs.length ? runs.map((x, i) => runRow(x, runs.length - i)) : h("p", { class: "summary" }, "No runs yet.")),
   ];
 }
 
