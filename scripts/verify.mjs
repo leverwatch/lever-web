@@ -1,16 +1,42 @@
-// Rechecks Lever's track record with no account and no keys. For each anchored version:
-//   1. every published file matches its line in SHA256SUMS,
-//   2. the SHA-256 of SHA256SUMS is the hash that was anchored,
-//   3. the anchor transaction on Stellar testnet succeeded, called the registry's `publish`
-//      from the listed publisher, and carried exactly that hash.
-// Usage: node scripts/verify.mjs [site-folder]    (needs network access to Horizon testnet)
-import { readFileSync, existsSync } from "node:fs";
+// Rechecks Lever's track record with no account and no keys.
+//   1. The version the site shows (data/latest.json) must be anchored and pass.
+//   2. For each anchored version: every file in its folder is listed in SHA256SUMS and matches
+//      it, and the SHA-256 of SHA256SUMS is the hash that was anchored.
+//   3. Each anchor transaction on Stellar testnet succeeded, was sent by Lever's publisher,
+//      called `publish` on Lever's registry with subject `site`, and carried exactly that hash.
+//      The registry and publisher are fixed below, not read from anchors.json.
+//   4. In a local copy, every version folder must be anchored.
+// Usage: node scripts/verify.mjs [site folder or URL]    (needs network access to Horizon testnet)
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
-const root = process.argv[2] || ".";
+// the trust root: Lever's registry on testnet and the key the track job signs with
+export const REGISTRY = "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ";
+export const PUBLISHER = "GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR";
 const HORIZON = "https://horizon-testnet.stellar.org";
+const VERSION = /^\d{8}T\d{6}Z$/;
+
+const root = process.argv[2] || ".";
+const remote = /^https?:\/\//.test(root);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
+
+async function read(path) {
+  if (remote) {
+    const r = await fetch(`${root.replace(/\/$/, "")}/${path}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    return Buffer.from(await r.arrayBuffer());
+  }
+  const p = join(root, path);
+  return existsSync(p) ? readFileSync(p) : null;
+}
+
+function filesUnder(dir, base = dir) {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? filesUnder(p, base) : [p.slice(base.length + 1)];
+  });
+}
 
 // strkey (G... or C...) to its 32 raw bytes, checking the CRC16-XModem checksum
 function strkeyBytes(key) {
@@ -35,11 +61,12 @@ function strkeyBytes(key) {
   return Buffer.from(data.slice(1)).toString("hex");
 }
 
-// An ScVal from Horizon's operation parameters: Address (18) or Bytes (13) is all we read.
+// An ScVal from Horizon's operation parameters: Bytes (13), Symbol (15) and Address (18) are read.
 function scval(b64) {
   const raw = Buffer.from(b64, "base64");
   const type = raw.readUInt32BE(0);
   if (type === 13) return { bytes: raw.subarray(8, 8 + raw.readUInt32BE(4)).toString("hex") };
+  if (type === 15) return { symbol: raw.subarray(8, 8 + raw.readUInt32BE(4)).toString("utf8") };
   if (type === 18) {
     // ScAddress: a contract is 32 bytes after its type; an account has a 4-byte key type first
     const contract = raw.readUInt32BE(4) === 1;
@@ -50,15 +77,22 @@ function scval(b64) {
 
 async function checkAnchor(a) {
   const problems = [];
-  const dir = join(root, "data", a.version);
-  const sumsPath = join(dir, "SHA256SUMS");
-  if (!existsSync(sumsPath)) return [`data/${a.version}/SHA256SUMS is not in this copy of the site`];
-  const sums = readFileSync(sumsPath);
+  if (a.registry !== REGISTRY) problems.push(`anchors.json names registry ${a.registry}, not Lever's`);
+  if (a.publisher !== PUBLISHER) problems.push(`anchors.json names publisher ${a.publisher}, not Lever's`);
+  const sums = await read(`data/${a.version}/SHA256SUMS`);
+  if (!sums) return [...problems, `data/${a.version}/SHA256SUMS is not in this copy of the site`];
+  const listed = new Set();
   for (const line of sums.toString().trim().split("\n")) {
     const [hash, rel] = line.split("  ");
-    const file = join(dir, rel);
-    if (!existsSync(file)) problems.push(`${rel} is listed but missing`);
-    else if (sha256(readFileSync(file)) !== hash) problems.push(`${rel} does not match SHA256SUMS`);
+    listed.add(rel);
+    const file = await read(`data/${a.version}/${rel}`);
+    if (!file) problems.push(`${rel} is listed but missing`);
+    else if (sha256(file) !== hash) problems.push(`${rel} does not match SHA256SUMS`);
+  }
+  if (!remote) {
+    for (const rel of filesUnder(join(root, "data", a.version))) {
+      if (rel !== "SHA256SUMS" && !listed.has(rel)) problems.push(`${rel} is in the folder but not in SHA256SUMS`);
+    }
   }
   if (sha256(sums) !== a.sha256) problems.push("SHA256SUMS does not hash to the anchored value");
   const r = await fetch(`${HORIZON}/transactions/${a.tx}/operations`);
@@ -66,37 +100,54 @@ async function checkAnchor(a) {
   const op = (await r.json())._embedded.records[0];
   if (!op.transaction_successful) problems.push("anchor transaction did not succeed");
   if (op.type !== "invoke_host_function") problems.push("anchor transaction is not a contract call");
-  const params = (op.parameters || []).map((p) => scval(p.value));
-  if (!params[0] || params[0].address !== strkeyBytes(a.registry)) problems.push("anchor did not call the registry");
-  if (!params[2] || params[2].address !== strkeyBytes(a.publisher)) problems.push("anchor publisher differs");
-  if (!params.some((p) => p.bytes === a.sha256)) problems.push("anchor transaction does not carry this hash");
-  if (op.source_account !== a.publisher) problems.push("anchor was not sent by the publisher");
+  const p = (op.parameters || []).map((x) => scval(x.value));
+  if (!p[0] || p[0].address !== strkeyBytes(REGISTRY)) problems.push("anchor did not call Lever's registry");
+  if (!p[1] || p[1].symbol !== "publish") problems.push("anchor did not call publish");
+  if (!p[2] || p[2].address !== strkeyBytes(PUBLISHER)) problems.push("anchor was not published by Lever's key");
+  if (!p[3] || p[3].symbol !== "site") problems.push("anchor subject is not site");
+  if (!p[5] || p[5].bytes !== a.sha256) problems.push("anchor transaction does not carry this hash");
+  if (op.source_account !== PUBLISHER) problems.push("anchor was not sent by Lever's key");
   return problems;
 }
 
-const anchors = JSON.parse(readFileSync(join(root, "data", "anchors.json"), "utf8"));
-let failed = 0;
+const fail = [];
+const anchorsRaw = await read("data/anchors.json");
+const latestRaw = await read("data/latest.json");
+if (!anchorsRaw || !latestRaw) {
+  console.log("FAIL data/anchors.json or data/latest.json is missing");
+  process.exit(1);
+}
+const anchors = JSON.parse(anchorsRaw).filter((a) => a.tx);
+const shown = JSON.parse(latestRaw).version;
+const byVersion = new Map(anchors.map((a) => [a.version, a]));
+
 let checked = 0;
 for (const a of anchors) {
-  if (!existsSync(join(root, "data", a.version))) continue;
-  if (!a.tx) {
-    // a run whose anchor failed is not part of the record; say so and move on
-    console.log(`--   ${a.version}  not anchored (the run's anchor transaction failed)`);
-    continue;
-  }
+  if (!(await read(`data/${a.version}/SHA256SUMS`)) && a.version !== shown) continue;
   checked++;
   const problems = await checkAnchor(a);
-  const link = a.tx ? `https://stellar.expert/explorer/testnet/tx/${a.tx}` : "no transaction";
+  const link = `https://stellar.expert/explorer/testnet/tx/${a.tx}`;
   if (problems.length) {
-    failed++;
+    fail.push(a.version);
     console.log(`FAIL ${a.version}  ${link}\n  ${problems.join("\n  ")}`);
   } else {
     console.log(`ok   ${a.version}  ${a.sha256.slice(0, 16)}…  ${link}`);
   }
 }
-if (!checked) {
-  console.log("FAIL no anchored version is present in this copy of the site");
+if (!byVersion.has(shown)) {
+  fail.push(shown);
+  console.log(`FAIL ${shown}  the version the site shows (data/latest.json) has no anchor transaction`);
+}
+if (!remote) {
+  for (const v of readdirSync(join(root, "data")).filter((n) => VERSION.test(n))) {
+    if (!byVersion.has(v)) {
+      fail.push(v);
+      console.log(`FAIL ${v}  data folder with no anchor transaction`);
+    }
+  }
+}
+if (fail.length) {
+  console.log(`FAIL ${fail.length} problem${fail.length === 1 ? "" : "s"}; the site shows ${shown}`);
   process.exit(1);
 }
-console.log(failed ? `FAIL ${failed} of ${checked} anchored versions` : `PASS ${checked} anchored version${checked === 1 ? " matches its files and its" : "s match their files and their"} testnet transaction${checked === 1 ? "" : "s"}`);
-process.exit(failed ? 1 : 0);
+console.log(`PASS the site shows ${shown}; ${checked} anchored version${checked === 1 ? " matches its files and its" : "s match their files and their"} testnet transaction${checked === 1 ? "" : "s"}`);
