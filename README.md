@@ -10,11 +10,11 @@ Before you deposit, you should know who can change the rules. Paste any Stellar 
 
 ## What it has done so far
 
-As of 22 Dec 2026 (the site's first screen shows the live count):
+Since 22 Dec 2026 (the site's first screen shows the live count):
 
 - **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex.
-- **Data versions anchored on Stellar testnet**: each version's SHA256SUMS hash is recorded in the Lever registry. The first two are [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4) and [2e70661c…6eac](https://stellar.expert/explorer/testnet/tx/2e70661c0afa25ea8eb669ed4309dee5dad40f0d689887f5fb969a5f93a66eac); the `track` workflow adds one every 6 hours.
-- **Watcher runs**, each comparing every contract with the previous snapshot: 3 by 22 Dec, 0 changes found.
+- **Data versions anchored on Stellar testnet**: every 6 hours the `track` workflow reads all 12 contracts again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
+- **Watcher runs**, each comparing every contract with the previous snapshot. None has found a change so far.
 
 ## Judges: start here
 
@@ -24,7 +24,7 @@ As of 22 Dec 2026 (the site's first screen shows the live count):
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
-| `node scripts/verify.mjs` | Every published file checked against its anchor transaction, ending in PASS or FAIL | 10 seconds | Node 18+ |
+| `node scripts/verify.mjs <site URL or folder>` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | 10 seconds | Node 18+ |
 
 ## Who it is for
 
@@ -47,7 +47,12 @@ Every number and sentence about a contract is rendered from the JSON that `lever
 
 ## The track record
 
-`.github/workflows/track.yml` runs every 6 hours: it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret. The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact. `scripts/verify.mjs` rechecks it all with no keys: every file against `SHA256SUMS`, its hash against the anchor, and the anchor against the transaction on Horizon.
+`.github/workflows/track.yml` runs every 6 hours: it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret. The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact. `scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
+
+- registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`
+- publisher: `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR`
+
+If an anchor fails, the run's new version is dropped and the site stays on the last anchored one.
 
 ## Run it
 
