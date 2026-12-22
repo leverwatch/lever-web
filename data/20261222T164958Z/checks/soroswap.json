@@ -12,12 +12,13 @@
     ],
     "unclaimed": [
       "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): code can be replaced",
-      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): role Config.admin (1 of 1 keys)"
+      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): role Config.admin (1 of 1 key)"
     ]
   },
   "declarations": {
     "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4": []
   },
+  "declarations_unread": {},
   "manifest": {
     "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs make no claim about upgrades or how many keys control the admin.",
     "contracts": [

@@ -18,7 +18,7 @@
       {
         "claim": "role Config.admin held by GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE, 1 of 1 keys",
         "contract": "demo protocol (CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z)",
-        "observed": "Config.admin held by GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE, 1 of 1 keys",
+        "observed": "Config.admin held by GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE, 1 of 1 key",
         "verdict": "matches"
       }
     ],
@@ -36,6 +36,7 @@
       }
     ]
   },
+  "declarations_unread": {},
   "manifest": {
     "author": "The demo protocol's admin, which is Lever's testnet deployer. Declared on the Lever registry by that admin.",
     "contracts": [

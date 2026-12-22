@@ -21,7 +21,8 @@
         "threshold": 0,
         "rewire_needed": 1,
         "other_signers": []
-      }
+      },
+      "pending": false
     }
   ],
   "switches": [],
@@ -37,14 +38,16 @@
       "signature": "set_new_admin(new_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66131006)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66133379)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66131006
+        "ledger": 66133379,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -52,14 +55,16 @@
       "signature": "set_defindex_receiver(new_fee_receiver: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66131006)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66133379)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66131006
+        "ledger": 66133379,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -67,14 +72,16 @@
       "signature": "set_defindex_fee(defindex_fee: u32)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66131006)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66133379)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66131006
+        "ledger": 66133379,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -82,14 +89,16 @@
       "signature": "set_vault_wasm_hash(new_vault_wasm_hash: BytesN<32>)",
       "category": "set_deploy_code",
       "meaning": "changes code for contracts it deploys",
-      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66131006)",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66133379)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
         ],
         "error": null,
-        "ledger": 66131006
+        "ledger": 66133379,
+        "callers": [],
+        "outsider_succeeded": null
       }
     }
   ],
@@ -97,7 +106,9 @@
   "network_freeze": {
     "frozen_keys_on_network": 4,
     "bypass_txs": 0,
-    "touching_this": []
+    "touching_this": [],
+    "read": true,
+    "error": null
   },
   "delays": [],
   "notes": [],
@@ -119,13 +130,13 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66131006; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66133379; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
     "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "network": "mainnet",
-  "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+  "contract": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
   "protocol": "Blend v2 lending pool",
   "code": {
     "kind": "wasm",
@@ -13,41 +13,18 @@
   "roles": [
     {
       "path": "Admin",
-      "address": "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK",
+      "address": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
       "held_by": {
-        "kind": "contract",
-        "contract_kind": "ownable",
-        "can_replace_own_code": false,
-        "functions": [
-          "accept_admin",
-          "accept_ownership",
-          "get_owner",
-          "renounce_ownership",
-          "set_status",
-          "transfer_ownership"
-        ],
-        "inner": [
-          {
-            "path": "Owner",
-            "address": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
-            "held_by": {
-              "kind": "keys",
-              "needed": 4,
-              "of": 7,
-              "threshold": 4,
-              "rewire_needed": 4,
-              "other_signers": []
-            }
-          }
-        ],
-        "truncated": false
-      }
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "pending": false
     }
   ],
   "switches": [
     {
       "path": "Config.status",
-      "value": "0"
+      "value": "3"
     }
   ],
   "dependencies": [
@@ -57,7 +34,7 @@
     },
     {
       "path": "Backstop",
-      "address": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ"
+      "address": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7"
     },
     {
       "path": "Config.oracle",
@@ -86,10 +63,12 @@
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66130996
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -99,12 +78,12 @@
       "meaning": "changes who holds control",
       "who": "the proposed admin, after propose_admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
       "simulation": {
-        "succeeded": true,
-        "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
-        ],
-        "error": null,
-        "ledger": 66130997
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1200)",
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -116,10 +95,12 @@
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66130997
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -139,10 +120,12 @@
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66130997
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -155,7 +138,9 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(WasmVm, InvalidAction)",
-        "ledger": 66130997
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -168,7 +153,9 @@
         "succeeded": true,
         "needs_auth_from": [],
         "error": null,
-        "ledger": 66130997
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -178,12 +165,12 @@
       "meaning": "pauses or restricts use",
       "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
       "simulation": {
-        "succeeded": true,
-        "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
-        ],
-        "error": null,
-        "ledger": 66130997
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #1204)",
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -195,10 +182,12 @@
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
-          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+          "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (Admin)"
         ],
         "error": null,
-        "ledger": 66130997
+        "ledger": 66133366,
+        "callers": [],
+        "outsider_succeeded": null
       }
     }
   ],
@@ -234,7 +223,8 @@
         "truncated": false
       },
       "balance": null,
-      "note": null
+      "note": null,
+      "unresolved": null
     },
     {
       "path": "ResList[0]",
@@ -247,11 +237,12 @@
       "sac_admin": null,
       "sac_admin_held_by": null,
       "balance": {
-        "amount": "6996012475315305",
+        "amount": "5850040195466",
         "authorized": true,
         "clawback": false
       },
-      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it."
+      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.",
+      "unresolved": null
     },
     {
       "path": "ResList[1]",
@@ -312,7 +303,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=admin",
@@ -324,7 +316,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=blocklister",
@@ -336,7 +329,8 @@
               "threshold": 0,
               "rewire_needed": 1,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=minter_asset_controller",
@@ -348,7 +342,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=pauser",
@@ -360,17 +355,19 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           }
         ],
         "truncated": false
       },
       "balance": {
-        "amount": "18904213614236",
+        "amount": "98008265169206",
         "authorized": true,
         "clawback": false
       },
-      "note": null
+      "note": null,
+      "unresolved": null
     },
     {
       "path": "ResList[2]",
@@ -431,7 +428,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=admin",
@@ -443,7 +441,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=blocklister",
@@ -455,7 +454,8 @@
               "threshold": 0,
               "rewire_needed": 1,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=minter_asset_controller",
@@ -467,7 +467,8 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           },
           {
             "path": "role=pauser",
@@ -479,23 +480,27 @@
               "threshold": 2,
               "rewire_needed": 2,
               "other_signers": []
-            }
+            },
+            "pending": false
           }
         ],
         "truncated": false
       },
       "balance": {
-        "amount": "68808616565",
+        "amount": "371256189698",
         "authorized": true,
         "clawback": false
       },
-      "note": null
+      "note": null,
+      "unresolved": null
     }
   ],
   "network_freeze": {
     "frozen_keys_on_network": 4,
     "bypass_txs": 0,
-    "touching_this": []
+    "touching_this": [],
+    "read": true,
+    "error": null
   },
   "delays": [
     {
@@ -509,31 +514,35 @@
       "source": "https://docs.blend.capital/pool-creators/selecting-an-oracle"
     },
     {
-      "text": "Pool status 0, Admin Active: functioning normally.",
+      "text": "Pool status 3, On Ice: borrowing disabled.",
       "source": "https://docs.blend.capital/tech-docs/core-contracts/lending-pool/pool-management"
     }
   ],
   "evidence": [
     {
-      "claim": "instance storage as of ledger entry last modified at ledger 65408539",
-      "source": "getLedgerEntries key AAAABgAAAAFAoGaESEBQaGIwYy1ZSZ7K1DEhPMq/+Bj92AqRDYNaiAAAABQAAAAB via https://rpc.lightsail.network"
+      "claim": "instance storage as of ledger entry last modified at ledger 65838181",
+      "source": "getLedgerEntries key AAAABgAAAAESnMjMYzbx/bvcwPOYNDTDzbhf2eqFaXo3gtMY2HSlgAAAABQAAAAB via https://rpc.lightsail.network"
     },
     {
       "claim": "the Wasm imports no host function that replaces the contract's code",
       "source": "import section of Wasm a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e"
     },
     {
+      "claim": "signers and thresholds of GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+      "source": "https://horizon.stellar.org/accounts/GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC (last modified at ledger 59037539)"
+    },
+    {
       "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66130997; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66133366; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
     "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }

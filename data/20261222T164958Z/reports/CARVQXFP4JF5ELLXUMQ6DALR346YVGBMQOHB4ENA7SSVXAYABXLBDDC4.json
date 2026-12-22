@@ -23,7 +23,8 @@
         "threshold": 0,
         "rewire_needed": 1,
         "other_signers": []
-      }
+      },
+      "pending": false
     }
   ],
   "switches": [
@@ -52,14 +53,16 @@
       "signature": "pause()",
       "category": "pause",
       "meaning": "pauses or restricts use",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131001)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131001
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -72,7 +75,9 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Context, InvalidAction)",
-        "ledger": 66131001
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -80,14 +85,16 @@
       "signature": "unpause()",
       "category": "pause",
       "meaning": "pauses or restricts use",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131001)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131001
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -95,14 +102,16 @@
       "signature": "upgrade(wasm_hash: BytesN<32>)",
       "category": "replace_code",
       "meaning": "replaces this contract's code",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131001)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131001
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -110,14 +119,16 @@
       "signature": "set_fees(protocol_bps: u32, min_partner_bps: u32)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131002)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131002
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -125,14 +136,16 @@
       "signature": "set_routers(soroswap_router: Address, aqua_router: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131002)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131002
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -145,7 +158,9 @@
         "succeeded": false,
         "needs_auth_from": [],
         "error": "HostError: Error(Contract, #9)",
-        "ledger": 66131002
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -153,14 +168,16 @@
       "signature": "set_treasury(treasury: Address)",
       "category": "set_parameters",
       "meaning": "changes settings",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131002)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133368)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131002
+        "ledger": 66133368,
+        "callers": [],
+        "outsider_succeeded": null
       }
     },
     {
@@ -168,14 +185,16 @@
       "signature": "transfer_admin(new_admin: Address)",
       "category": "change_control",
       "meaning": "changes who holds control",
-      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66131002)",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66133369)",
       "simulation": {
         "succeeded": true,
         "needs_auth_from": [
           "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
         ],
         "error": null,
-        "ledger": 66131002
+        "ledger": 66133369,
+        "callers": [],
+        "outsider_succeeded": null
       }
     }
   ],
@@ -183,7 +202,9 @@
   "network_freeze": {
     "frozen_keys_on_network": 4,
     "bypass_txs": 0,
-    "touching_this": []
+    "touching_this": [],
+    "read": true,
+    "error": null
   },
   "delays": [],
   "notes": [],
@@ -205,13 +226,13 @@
       "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
     },
     {
-      "claim": "callers of admin functions checked with simulateTransaction against ledger 66131002; nothing was signed or submitted",
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66133369; nothing was signed or submitted",
       "source": "simulateTransaction via https://rpc.lightsail.network"
     }
   ],
   "limits": [
     "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
-    "Roles are storage addresses under role-like names; a role stored under an unusual name is listed as a dependency.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
     "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
   ]
 }
