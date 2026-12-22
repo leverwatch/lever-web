@@ -101,3 +101,12 @@
 .record-item a:hover,.record-proof:hover{color:var(--red)}
 .record-proof{margin-left:auto;font:12px var(--mono);color:var(--green);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:560px){.record-proof{margin-left:0}}
+
+.quick{margin-top:6px;padding:14px 16px;border:1px solid var(--line);background:var(--paper);display:grid;gap:9px;max-width:680px;color:var(--ink)}
+.quick-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quick-roles{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;overflow-wrap:anywhere}
+.quick-note{margin:0;border-top:1px solid var(--line);padding-top:8px}
+.quick-wait{font:12px var(--mono);color:var(--muted)}
+.hero>div{min-width:0}
+.quick-note .mono,.quick-roles li{overflow-wrap:anywhere;word-break:break-word}
+.quick-note .mono{word-break:break-all}

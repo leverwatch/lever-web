@@ -15,7 +15,8 @@ jobs:
       - run: node --version
       - run: node --check assets/app.js
       - run: node --check assets/read.js
-      - run: node --test scripts/read.test.mjs
+      - run: node --check assets/quick.js
+      - run: node --test scripts/read.test.mjs scripts/quick.test.mjs
       - run: node scripts/check-site.mjs
       - run: node scripts/verify.mjs
       - run: bash -n scripts/build-data.sh scripts/track-run.sh

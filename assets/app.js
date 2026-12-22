@@ -8,6 +8,7 @@ import {
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx,
 } from "./read.js";
+import { quickCheck } from "./quick.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -145,9 +146,45 @@ function lookupForm(d) {
       location.href = `contract.html?id=${v}`;
       return;
     }
-    out.replaceChildren("Lever has not published a report for this contract yet. Map it yourself with ", h("span", { class: "mono" }, `lever scan ${v}`), ".");
+    runQuick(v, out);
   });
   return [form, out];
+}
+
+// Any contract, read live in the browser: can its code be replaced, and who is stored as a role.
+async function runQuick(id, out) {
+  out.replaceChildren(h("span", { class: "quick-wait" }, "Reading the contract from Stellar mainnet…"));
+  const started = performance.now();
+  let q;
+  try {
+    q = await quickCheck(id);
+  } catch (err) {
+    out.replaceChildren(h("div", { class: "quick" }, status("uncertain", "Could not read"), h("p", {}, String(err.message || err))));
+    return;
+  }
+  const secs = ((performance.now() - started) / 1000).toFixed(1);
+  const code = q.sac
+    ? status("neutral", "Stellar asset contract")
+    : !q.code
+      ? status("uncertain", "Code not read")
+      : q.code.replaceVia.length
+        ? status("danger", "Code can be replaced")
+        : status("neutral", "Code is fixed");
+  const keyText = (r) => {
+    if (r.kind === "contract") return "held by a contract (the full report follows it)";
+    if (!r.keys) return "signers not read";
+    if (r.keys.missing) return "account does not exist";
+    if (r.keys.locked) return "locked; nobody can sign";
+    return keysText(r.keys.n, r.keys.of);
+  };
+  out.replaceChildren(h("div", { class: "quick" },
+    h("div", { class: "eyebrow" }, `Live quick check · ledger ${fmt(q.ledger)} · read in ${secs} s`),
+    h("div", { class: "quick-row" }, code, q.code && q.code.replaceVia.length ? h("span", { class: "muted tiny" }, `The Wasm imports ${q.code.replaceVia.join(" and ")}.`) : null),
+    q.roles.length
+      ? h("ul", { class: "quick-roles" }, q.roles.map((r) => h("li", {}, h("b", {}, r.path), ` · ${short(r.address)} · ${keyText(r)}`, r.pending ? h("span", { class: "muted" }, " · pending, not yet in force") : null)))
+      : h("p", { class: "muted tiny" }, "No role-like address in instance storage."),
+    q.moreRoles ? h("p", { class: "muted tiny" }, `+${q.moreRoles} more role addresses not read here.`) : null,
+    h("p", { class: "muted tiny quick-note" }, "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
 }
 
 function register(d) {
