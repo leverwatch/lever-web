@@ -17,4 +17,5 @@ jobs:
       - run: node --check assets/read.js
       - run: node --test scripts/read.test.mjs
       - run: node scripts/check-site.mjs
+      - run: node scripts/verify.mjs
       - run: bash -n scripts/build-data.sh

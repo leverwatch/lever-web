@@ -53,6 +53,18 @@ if (index) {
   }
 }
 
+// the track record: every anchor names a version folder, a hash, the registry and its transaction
+if (existsSync(join(root, "data/anchors.json"))) {
+  const anchors = json("data/anchors.json");
+  if (anchors && !Array.isArray(anchors)) fail("data/anchors.json: not a list");
+  for (const a of anchors || []) {
+    if (!/^\d{8}T\d{6}Z$/.test(a.version)) fail(`anchors.json: bad version ${a.version}`);
+    if (!/^[0-9a-f]{64}$/.test(a.sha256)) fail(`anchors.json: bad hash for ${a.version}`);
+    if (a.tx !== null && !/^[0-9a-f]{64}$/.test(a.tx)) fail(`anchors.json: bad transaction for ${a.version}`);
+    if (!CID.test(a.registry) || !/^G[A-Z2-7]{55}$/.test(a.publisher)) fail(`anchors.json: bad registry or publisher for ${a.version}`);
+  }
+}
+
 // page code: data goes in through textContent only, and the site copy has no em dashes
 for (const f of ["assets/app.js", "assets/read.js"]) {
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(readFileSync(join(root, f), "utf8"))) fail(`${f} writes HTML from strings`);
