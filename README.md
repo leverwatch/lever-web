@@ -61,7 +61,7 @@ python3 -m http.server 8000                                   # then open http:/
 node scripts/check-site.mjs                                   # data and page code checks, as in CI
 node --test scripts/read.test.mjs scripts/quick.test.mjs      # page wording and quick check decoding
 node scripts/verify.mjs                                       # the track record, against testnet
-node scripts/status.mjs [site URL or folder]                  # is the demo still usable today
+node scripts/status.mjs <live site URL>                       # is the live demo usable today (a repo copy's data is not refreshed)
 ```
 
 Fonts load from Google Fonts; everything else is served from this folder. Node 18 or later.
