@@ -27,6 +27,8 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 
+// independent explorer views, so a judge can check a key count without trusting Lever
+const explorerAccount = (g) => `https://stellar.expert/explorer/public/account/${g}`;
 const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u) ? u : null);
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const status = (cls, text) => h("span", { class: `status ${cls}` }, text);
@@ -200,7 +202,9 @@ function register(d) {
         h("div", { class: "finding-copy" }, `One signature can replace the ${nameOf(d, f.id)}'s code. Its ${f.fn} call was simulated on mainnet and asked only for ${f.role.path}.`),
         h("div", { class: "evidence-line" }, h("span", {}, f.role.path.toUpperCase()), h("span", {}, keysText(f.k.n, f.k.of).toUpperCase())),
         h("div", { class: "evidence-line", style: "margin-top:0" }, h("span", {}, "SIMULATED ON MAINNET"), h("span", {}, `LEDGER ${fmt(f.ledger)}`)),
-        h("a", { class: "btn outline", href: `contract.html?id=${f.id}`, style: "display:inline-block;margin-top:18px" }, "SEE THE EVIDENCE"))
+        h("div", { class: "finding-actions" },
+          h("a", { class: "btn outline", href: `contract.html?id=${f.id}` }, "SEE THE EVIDENCE"),
+          h("a", { class: "proof-link", href: explorerAccount(f.role.address), rel: "noopener", target: "_blank" }, "Check the signer on Stellar Expert ↗")))
     : null;
 
   const rows = (d.index.contracts || []).map((c) => {
@@ -328,6 +332,7 @@ function signerPanel(r) {
     head(k ? (k.n === 1 ? "One key. No quorum." : `${k.n} keys of ${k.of}.`) : "Not reduced to keys.", k ? status(k.n === 1 ? "danger" : "uncertain", keysText(k.n, k.of)) : status("uncertain", controlVerdict(role))),
     h("div", { class: "eyebrow" }, `${role.path}${held.kind === "contract" ? " (a contract)" : ""}`),
     h("p", { class: "mono", style: "font-size:12px;overflow-wrap:anywhere" }, role.address),
+    /^G[A-Z2-7]{55}$/.test(role.address) ? h("a", { class: "proof-link", href: explorerAccount(role.address), rel: "noopener", target: "_blank" }, "See its signers and thresholds on Stellar Expert ↗") : null,
     meter,
     k ? h("div", { class: "facts" },
       h("span", {}, "Keys needed to authorize a contract call"), h("b", {}, keysText(k.n, k.of)),
