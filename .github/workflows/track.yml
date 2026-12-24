@@ -1,11 +1,13 @@
 name: track
 
-# Every 6 hours: read mainnet, publish a new data version, anchor its hash on the testnet
+# About every 6 hours: read mainnet, publish a new data version, anchor its hash on the testnet
 # registry and keep the run history. Nothing is committed: state lives in the Actions cache,
 # the built site is an artifact, and Pages deploys only when vars.PAGES_ENABLED is "true".
+# GitHub delays and skips scheduled runs, so the trigger fires every hour and each run first
+# checks whether the last anchor is older than 5.5 hours; if not, it stops there.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,43 +21,70 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      due: ${{ steps.due.outputs.due }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: site
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: leverwatch/lever
-          path: lever
-          ssh-key: ${{ secrets.LEVER_DEPLOY_KEY }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.96.0
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: lever -> target
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: lever/fixtures/wasm/cache
-          key: wasm-${{ hashFiles('lever/fixtures/wasm/SOURCES.tsv') }}
       - name: restore the track state
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: track
           key: track-${{ github.run_id }}
           restore-keys: track-
+      - name: is a new snapshot due
+        id: due
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime, json, os
+          due = True
+          if os.environ["EVENT"] == "schedule" and os.path.exists("track/anchors.json"):
+              times = [a["time"] for a in json.load(open("track/anchors.json")) if a.get("tx")]
+              if times:
+                  last = datetime.datetime.strptime(max(times), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                  age = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds()
+                  due = age > 5.5 * 3600
+                  print(f"last anchor {max(times)}, {age / 3600:.1f} h ago", file=__import__("sys").stderr)
+          print(f"due={'true' if due else 'false'}")
+          PY
+      - if: steps.due.outputs.due == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: site
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.due.outputs.due == 'true'
+        with:
+          repository: leverwatch/lever
+          path: lever
+          ssh-key: ${{ secrets.LEVER_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        if: steps.due.outputs.due == 'true'
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.due.outputs.due == 'true'
+        with:
+          workspaces: lever -> target
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.due.outputs.due == 'true'
+        with:
+          path: lever/fixtures/wasm/cache
+          key: wasm-${{ hashFiles('lever/fixtures/wasm/SOURCES.tsv') }}
       - name: install stellar cli 30.0.1
+        if: steps.due.outputs.due == 'true'
         run: |
           curl -sSfL -o cli.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
           echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
           tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
       - name: build lever
+        if: steps.due.outputs.due == 'true'
         working-directory: lever
         run: |
           cargo build --release --locked -p lever-cli
           ./target/release/lever fetch-wasm
       - name: watch and publish
+        if: steps.due.outputs.due == 'true'
         env:
           LEVER_DIR: ${{ github.workspace }}/lever
           TRACK_DIR: ${{ github.workspace }}/track
@@ -63,35 +92,39 @@ jobs:
         run: site/scripts/track-run.sh
       # the signing key exists only in this step, which runs nothing from lever
       - name: anchor on testnet
+        if: steps.due.outputs.due == 'true'
         env:
           TRACK_DIR: ${{ github.workspace }}/track
           LEVER_ANCHOR_ADDRESS: ${{ vars.LEVER_ANCHOR_ADDRESS }}
           STELLAR_ACCOUNT: ${{ secrets.LEVER_ANCHOR_SIGNER }}
         run: site/scripts/track-anchor.sh
       - run: node site/scripts/check-site.mjs site
+        if: steps.due.outputs.due == 'true'
       - name: save the track state, even after a failed anchor
-        if: always()
+        if: always() && steps.due.outputs.due == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: track
           key: track-${{ github.run_id }}
       - name: recheck the record with no keys
+        if: steps.due.outputs.due == 'true'
         run: node site/scripts/verify.mjs site
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.due.outputs.due == 'true'
         with:
           name: site
           path: |
             site
             !site/.git
           retention-days: 30
-      - if: vars.PAGES_ENABLED == 'true'
+      - if: steps.due.outputs.due == 'true' && vars.PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
   deploy:
     needs: run
-    if: vars.PAGES_ENABLED == 'true'
+    if: needs.run.outputs.due == 'true' && vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
