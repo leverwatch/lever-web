@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
+  activityOf, activityLine, historyOf, installedBy, historySplit,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -125,4 +126,56 @@ test("a run that read nothing, or missed events, is never shown as a clean resul
   assert.equal(runsSummary([{ read: 0, compared: 0, contracts: 12 }, { read: 12, compared: 12, contracts: 12 }]), "The latest run could not read the contracts.");
   const missed = runVerdict({ contracts: 12, read: 12, compared: 12, first_run: false, changes: 0, events_missed_from: 66000001 });
   assert.equal(missed.badge.text, "Partial");
+});
+
+const act = (over = {}) => ({
+  as_of: "2026-12-25T20:47:40Z", recent_days: 30, history_days: 90, sent_recent: 582, active_days_recent: 14,
+  contract_calls_recent: 542, contracts_called_recent: 22, read_back_to: "2026-09-11T16:01:38Z", complete: true,
+  last_sent: { time: "2026-12-24T12:00:55Z", kind: "invoke_host_function", tx: "d2bc" }, privileged_calls: [], ...over,
+});
+
+test("activity is worded in days, not in operation counts a single batch can inflate", () => {
+  const keysDoc = { accounts: [{ account: ADMIN, roles: [], activity: act() }] };
+  const line = activityLine(activityOf(keysDoc, ADMIN));
+  assert.equal(line, "It last sent a transaction on 24 Dec 2026 and sent transactions on 14 of the last 30 days.");
+  assert.doesNotMatch(line, /582/);
+  assert.equal(activityOf(keysDoc, OPERATOR), null);
+  assert.equal(activityLine(null), null);
+});
+
+test("an account that sent nothing, or could not be read, says so", () => {
+  assert.equal(activityLine({ activity: act({ last_sent: null, history_from_ledger: 59880241 }) }), "Horizon lists no transaction sent by it since ledger 59,880,241, the oldest Horizon keeps.");
+  assert.match(activityLine({ activity: act({ last_sent: { time: "2026-10-05T10:34:57Z", kind: "set_options", tx: "76bf" }, active_days_recent: 0 }) }), /^It last sent a transaction changing its own signers on 5 Oct 2026 and sent nothing/);
+  assert.match(activityLine({ activity: act({ active_days_recent: 0 }) }), /sent nothing in the last 30 days/);
+  assert.match(activityLine({ error: "HTTP 429" }), /could not be read: HTTP 429/);
+});
+
+test("history merges accounts, drops repeats and pending roles, newest first", () => {
+  const call = (time, tx) => ({ time, contract: "C1", function: "rescue", category: "move_funds", tx });
+  const doc = { accounts: [
+    { account: ADMIN, roles: [{ contract: "C1", path: "Admin", pending: false }, { contract: "C2", path: "FutureAdmin", pending: true }], activity: act({ privileged_calls: [call("2026-12-01T00:00:00Z", "a"), call("2026-12-21T00:00:00Z", "b")] }) },
+    { account: OPERATOR, roles: [], activity: act({ privileged_calls: [call("2026-12-21T00:00:00Z", "b"), call("2026-12-10T00:00:00Z", "c")] }) },
+    { account: "GX", roles: [], error: "down" },
+  ] };
+  const h = historyOf(doc);
+  assert.deepEqual(h.map((x) => x.tx), ["b", "c", "a"]);
+  assert.deepEqual(h[2].roles.map((r) => r.path), ["Admin"]);
+  assert.deepEqual(historyOf(null), []);
+});
+
+test("the current code is credited to an upgrade only when the call named that exact hash", () => {
+  const up = (hash, contract = "CAGG") => ({ time: "2026-11-23T10:00:21Z", contract, function: "upgrade", category: "replace_code", tx: "a63e", code_hash: hash });
+  const doc = (calls) => ({ accounts: [{ account: ADMIN, roles: [], activity: act({ privileged_calls: calls }) }] });
+  const report = { contract: "CAGG", code: { hash: "7213" } };
+  assert.equal(installedBy(doc([up("7213")]), report).tx, "a63e");
+  assert.equal(installedBy(doc([up("9999")]), report), null);
+  assert.equal(installedBy(doc([up("7213", "COTHER")]), report), null);
+  assert.equal(installedBy(doc([up("7213")]), { contract: "CAGG", code: { kind: "stellar_asset" } }), null);
+});
+
+test("pause and settings calls are grouped; code, control and fund calls stay one per row", () => {
+  const c = (fn, category, time, account = ADMIN) => ({ function: fn, category, time, tx: time, contract: "C1", account, roles: [] });
+  const s = historySplit([c("config_global_rewards", "set_parameters", "2026-12-25"), c("config_global_rewards", "set_parameters", "2026-12-24"), c("rescue", "move_funds", "2026-12-21"), c("set_fees", "set_parameters", "2026-12-01", OPERATOR), c("upgrade", "replace_code", "2026-11-23"), c("unkill_swap", "pause", "2026-12-06")]);
+  assert.deepEqual(s.power.map((x) => x.function), ["rescue", "upgrade"]);
+  assert.deepEqual(s.grouped.map((g) => [g.function, g.count, g.latest]), [["config_global_rewards", 2, "2026-12-25"], ["set_fees", 1, "2026-12-01"], ["unkill_swap", 1, "2026-12-06"]]);
 });

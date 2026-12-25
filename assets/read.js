@@ -243,3 +243,84 @@ export function trackRecord(anchors, runs) {
     list: [...anchored].reverse(),
   };
 }
+
+// ---------- role account activity (keys.json, read from Horizon history) ----------
+
+export const explorerMainnetTx = (tx) => `https://stellar.expert/explorer/public/tx/${tx}`;
+
+export const CALL_KIND = {
+  replace_code: "code change",
+  set_deploy_code: "code change",
+  change_control: "control change",
+  pause: "pause switch",
+  move_funds: "moves funds",
+  set_parameters: "settings change",
+};
+
+export function dayOf(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+export function activityOf(keys, address) {
+  return ((keys || {}).accounts || []).find((x) => x.account === address) || null;
+}
+
+// One sentence on how a role account is used. Days with activity, not operation counts:
+// one batch of hundreds of calls would make a count misleading.
+export function activityLine(entry) {
+  if (!entry) return null;
+  if (entry.error) return `Its history could not be read: ${entry.error}`;
+  const a = entry.activity;
+  if (!a.last_sent) {
+    const since = a.history_from_ledger ? ` since ledger ${Number(a.history_from_ledger).toLocaleString("en-US")}, the oldest Horizon keeps` : "";
+    return `Horizon lists no transaction sent by it${since}.`;
+  }
+  const days = a.active_days_recent
+    ? `sent transactions on ${a.active_days_recent} of the last ${a.recent_days} days`
+    : `sent nothing in the last ${a.recent_days} days`;
+  // set_options is how an account changes its own signers, which is how keys get locked
+  const what = a.last_sent.kind === "set_options" ? "a transaction changing its own signers" : "a transaction";
+  return `It last sent ${what} on ${dayOf(a.last_sent.time)} and ${days}.`;
+}
+
+// Every privileged-looking call made by an account that holds a role, newest first.
+export function historyOf(keys) {
+  const seen = new Set();
+  const out = [];
+  for (const e of (keys || {}).accounts || []) {
+    for (const c of (e.activity || {}).privileged_calls || []) {
+      const id = `${c.tx}|${c.contract}|${c.function}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ ...c, account: e.account, roles: (e.roles || []).filter((r) => !r.pending) });
+    }
+  }
+  return out.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
+}
+
+// The upgrade call that put this contract's current code in place, if a role account sent it
+// within the history read: the call names the same Wasm hash the contract runs now.
+export function installedBy(keys, report) {
+  const hash = ((report || {}).code || {}).hash;
+  if (!hash) return null;
+  return historyOf(keys).find((c) => c.contract === report.contract && c.category === "replace_code" && c.code_hash === hash) || null;
+}
+
+// Code, control and fund calls are listed one by one; pause and settings calls are grouped,
+// since a busy operator can send one every day.
+export const ONE_BY_ONE = ["replace_code", "set_deploy_code", "change_control", "move_funds"];
+
+export function historySplit(list) {
+  const power = list.filter((c) => ONE_BY_ONE.includes(c.category));
+  const groups = new Map();
+  for (const c of list.filter((x) => !ONE_BY_ONE.includes(x.category))) {
+    const k = `${c.account}|${c.function}`;
+    const g = groups.get(k) || { function: c.function, category: c.category, account: c.account, roles: c.roles, count: 0, latest: c.time };
+    g.count += 1;
+    if (c.time > g.latest) g.latest = c.time;
+    groups.set(k, g);
+  }
+  return { power, grouped: [...groups.values()].sort((a, b) => b.count - a.count) };
+}
