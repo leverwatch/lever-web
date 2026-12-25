@@ -6,7 +6,8 @@ import {
   short, cap, plural, keysText, tidy, afterLabel, activeRoles, primaryRole, finalKeys, controlText,
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
-  declarationState, mainnetSigned, trackRecord, explorerTx,
+  declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
+  activityOf, activityLine, historyOf, installedBy, historySplit,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 
@@ -20,7 +21,7 @@ function h(tag, props = {}, ...kids) {
     if (k === "class") el.className = v;
     else el.setAttribute(k, v);
   }
-  for (const kid of kids.flat()) {
+  for (const kid of kids.flat(Infinity)) {
     if (kid === null || kid === undefined || kid === false) continue;
     el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   }
@@ -63,7 +64,9 @@ async function loadData() {
   const alerts = files.includes("alerts.json") ? await getJSON(`${base}alerts.json`).catch(() => null) : null;
   // the anchor log sits beside the versions, since each run appends to it
   const anchors = await getJSON("data/anchors.json").catch(() => null);
-  return { base, index, reports, runs, alerts, anchors: Array.isArray(anchors) ? anchors : null };
+  // versions published before keys.json existed have none
+  const keys = await getJSON(`${base}keys.json`).catch(() => null);
+  return { base, index, reports, runs, alerts, keys, anchors: Array.isArray(anchors) ? anchors : null };
 }
 
 async function loadChecks(d) {
@@ -130,6 +133,7 @@ function recordBar(d) {
       item(t.anchored, `snapshot${t.anchored === 1 ? "" : "s"} anchored on Stellar testnet`, "alerts.html#record"),
       item(t.runs, `watcher run${t.runs === 1 ? "" : "s"} published`, "alerts.html#runs"),
       item(d.reports.size, "contracts mapped from mainnet", "#register"),
+      d.keys ? item(historySplit(historyOf(d.keys)).power.length, "code, control and fund calls by role accounts in 90 days", "alerts.html#history") : null,
       t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
 }
 
@@ -193,6 +197,19 @@ async function runQuick(id, out) {
     h("p", { class: "muted tiny quick-note" }, "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
 }
 
+// How the headline key is used, with its newest transaction one click away.
+function heroActivity(d, f) {
+  const e = activityOf(d.keys, f.role.address);
+  const line = activityLine(e);
+  if (!line) return null;
+  const up = installedBy(d.keys, d.reports.get(f.id));
+  const last = e.activity && e.activity.last_sent;
+  const link = (tx, text) => h("a", { class: "proof-link", href: explorerMainnetTx(tx), rel: "noopener", target: "_blank" }, text);
+  return h("div", { class: "finding-activity" },
+    up && up.account === f.role.address ? h("p", {}, `On ${dateOf(up.time)} that key used it: its ${up.function} call installed the code running now. `, link(up.tx, "See the upgrade ↗")) : null,
+    h("p", {}, line.replace(/^It /, "That key "), last ? [" ", link(last.tx, "See that transaction ↗")] : null));
+}
+
 function register(d) {
   const f = headlineFinding(d.index.contracts, d.reports);
   const right = f
@@ -200,6 +217,7 @@ function register(d) {
         h("div", { class: "finding-kicker" }, `MAINNET FINDING · ${nameOf(d, f.id).toUpperCase()}`),
         h("div", { class: "finding-number" }, `${f.k.n} `, h("span", { class: "red" }, "key.")),
         h("div", { class: "finding-copy" }, `One signature can replace the ${nameOf(d, f.id)}'s code. Its ${f.fn} call was simulated on mainnet and asked only for ${f.role.path}.`),
+        heroActivity(d, f),
         h("div", { class: "evidence-line" }, h("span", {}, f.role.path.toUpperCase()), h("span", {}, keysText(f.k.n, f.k.of).toUpperCase())),
         h("div", { class: "evidence-line", style: "margin-top:0" }, h("span", {}, "SIMULATED ON MAINNET"), h("span", {}, `LEDGER ${fmt(f.ledger)}`)),
         h("div", { class: "finding-actions" },
@@ -311,7 +329,7 @@ function authorityPanel(d, r) {
     h("div", { class: "summary" }, text));
 }
 
-function signerPanel(r) {
+function signerPanel(d, r) {
   const role = primaryRole(r);
   const held = (role || {}).held_by || {};
   const k = finalKeys(held);
@@ -339,12 +357,30 @@ function signerPanel(r) {
       h("span", {}, "Medium threshold (what contract calls use)", k.threshold === 0 ? h("small", { class: "note" }, "0 means any one key with weight can sign") : null), h("b", {}, String(k.threshold ?? "")),
       k.rewire != null ? [h("span", {}, "Keys needed to change its signers"), h("b", {}, String(k.rewire))] : [],
       k.other.length ? [h("span", {}, "Other signer types"), h("b", {}, String(k.other.length))] : []) : null,
+    roleActivity(d, held.kind === "contract" && k ? held.inner[0].address : role.address),
     h("p", { class: "summary" }, held.kind === "contract"
       ? k
         ? `The role is held by an owner-controlled contract that ${held.can_replace_own_code ? "can" : "cannot"} replace its own code; the keys shown are its single owner's.`
         : "The role is held by a contract whose stored addresses Lever does not reduce to one owner, so no key count is shown."
       : "Source: Horizon account signers and thresholds. This is the account's signing setup, not a claim about who the people are."));
   return panel;
+}
+
+// What the account behind the role has sent, from Horizon history.
+function roleActivity(d, address) {
+  const e = activityOf(d.keys, address);
+  if (!e) return null;
+  const a = e.activity;
+  if (!a) return h("p", { class: "summary" }, activityLine(e));
+  const calls = a.privileged_calls || [];
+  return h("div", { class: "activity" },
+    h("div", { class: "sub" }, `Its history · Horizon, up to ${dateOf(a.as_of)}`),
+    h("p", { style: "margin:6px 0 10px" }, activityLine(e)),
+    h("div", { class: "facts" },
+      h("span", {}, "Last transaction it sent"), a.last_sent ? h("a", { class: "proof-link", href: explorerMainnetTx(a.last_sent.tx), rel: "noopener", target: "_blank" }, `${dateOf(a.last_sent.time)} ↗`) : h("b", {}, "none read"),
+      h("span", {}, `Contract calls in ${a.recent_days} days`), h("b", {}, `${fmt(a.contract_calls_recent)} to ${plural(a.contracts_called_recent, "contract")}`),
+      h("span", {}, `Privileged-looking calls in ${a.history_days} days`), calls.length ? h("a", { class: "proof-link", href: "alerts.html#history" }, `${fmt(calls.length)} ↗`) : h("b", {}, "0")),
+    a.complete ? null : h("p", { class: "muted tiny" }, `The read stopped at its page limit, back to ${dateOf(a.read_back_to)}; the counts cover only that far.`));
 }
 
 function functionsPanel(r) {
@@ -444,7 +480,7 @@ async function contractPage(d) {
       h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "01 / Who controls it"), h("div", { class: `vmain${k && k.n === 1 ? " red" : ""}` }, controlVerdict(role)), h("p", {}, controlText(role), pending.length ? ` Pending, not yet in force: ${pending.map((x) => x.path).join(", ")}.` : "")),
       h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "02 / Pause state"), h("div", { class: "vmain" }, pause.main), h("p", { class: "mono-wrap" }, pause.text)),
       h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "03 / Network freeze"), h("div", { class: "vmain" }, freeze.main), h("p", {}, freeze.text))),
-    h("div", { class: "layout2" }, authorityPanel(d, r), signerPanel(r)),
+    h("div", { class: "layout2" }, authorityPanel(d, r), signerPanel(d, r)),
     functionsPanel(r),
     assetsPanel(r),
     h("div", { class: "layout2" }, docsPanel(r, checks), evidencePanel(r)),
@@ -519,6 +555,36 @@ function recordPanel(d) {
       h("a", { class: "status good", href: explorerTx(a.tx), rel: "noopener", target: "_blank" }, `Tx ${short(a.tx)} ↗`))));
 }
 
+// Privileged-looking calls found in the role accounts' history: past events, not watcher catches.
+function historyPanel(d) {
+  if (!d.keys) return null;
+  const { power, grouped } = historySplit(historyOf(d.keys));
+  const accounts = (d.keys.accounts || []).filter((e) => e.activity);
+  const unread = (d.keys.accounts || []).filter((e) => e.error);
+  const partial = accounts.filter((e) => !e.activity.complete);
+  const days = accounts[0] ? accounts[0].activity.history_days : 90;
+  const roleText = (x) => x.roles.length ? x.roles.map((r) => `${r.path} of ${nameOf(d, r.contract)}`).join("; ") : "a pending role";
+  const current = (x) => {
+    const r = d.reports.get(x.contract);
+    return x.code_hash && r && r.code && r.code.hash === x.code_hash;
+  };
+  return h("section", { class: "panel", id: "history", style: "margin-bottom:18px" },
+    h("div", { class: "eyebrow" }, "History / found in Horizon, not caught by the watcher"),
+    h("h2", { class: "panel-title" }, power.length ? `${plural(power.length, "code, control or fund call")} in ${days} days.` : `No code, control or fund calls in ${days} days.`),
+    h("p", { class: "summary", style: "margin-top:0" }, `Every account that holds a role in a mapped contract (${plural(accounts.length, "account")} read${unread.length ? `, ${unread.length} could not be read` : ""}), and the calls it sent whose function name looks privileged, the same test used to list admin functions. A name is a strong hint, not proof of what a call changed; each row links to its mainnet transaction. Calls an admin authorized inside someone else's transaction do not appear.${partial.length ? ` ${plural(partial.length, "account")} sent so much that the read stopped at its page limit before ${days} days.` : ""}`),
+    power.map((x) => h("div", { class: "event", style: "grid-template-columns:auto 1fr auto" },
+      h("time", { datetime: x.time }, dateOf(x.time).toUpperCase()),
+      h("div", {}, h("strong", { class: "mono" }, x.function), ` on ${nameOf(d, x.contract)}`,
+        current(x) ? h("span", { class: "status danger", style: "margin-left:8px" }, "installed the code running now") : null,
+        h("div", { class: "muted tiny" }, `${CALL_KIND[x.category] || x.category} · sent by ${short(x.account)}, which holds ${roleText(x)}`)),
+      h("a", { class: "status neutral", href: explorerMainnetTx(x.tx), rel: "noopener", target: "_blank" }, `Tx ${short(x.tx)} ↗`))),
+    grouped.length ? [
+      h("div", { class: "eyebrow", style: "margin-top:22px" }, `Pause and settings calls · ${plural(grouped.reduce((n, g) => n + g.count, 0), "call")}, grouped`),
+      grouped.map((g) => h("div", { class: "event", style: "grid-template-columns:auto 1fr" },
+        h("time", {}, `× ${g.count}`),
+        h("div", {}, h("strong", { class: "mono" }, g.function), h("div", { class: "muted tiny" }, `${CALL_KIND[g.category] || g.category} · last on ${dateOf(g.latest)} · sent by ${short(g.account)}, which holds ${roleText(g)}`))))] : null);
+}
+
 function alertsPage(d) {
   const runs = Array.isArray(d.runs) ? d.runs : [];
   const all = Array.isArray(d.alerts) ? d.alerts : [];
@@ -546,6 +612,7 @@ function alertsPage(d) {
         h("h2", { class: "panel-title" }, "An alert will look like this."),
         h("div", { class: "example" }, h("div", { class: "tag" }, "Example · code replaced"), h("p", { style: "margin:8px 0 0" }, "Contract C… : code changed from wasm <old hash> to wasm <new hash>, seen in an executable_update event"), h("p", { class: "muted tiny" }, "ledger and transaction hash appear here")),
         h("p", { class: "summary" }, "A format example. It does not describe anything that happened."))),
+    historyPanel(d),
     recordPanel(d),
     h("section", { class: "panel", id: "runs", style: "margin-bottom:55px" },
       h("div", { class: "eyebrow" }, "Published runs"),

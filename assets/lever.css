@@ -114,3 +114,9 @@
 .finding-actions{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:18px}
 .proof-link{font:12px var(--mono);color:var(--green);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .proof-link:hover{color:var(--red)}
+.finding-activity{font-size:13px;max-width:340px;color:var(--ink);margin-top:12px;padding-left:10px;border-left:2px solid var(--red)}
+.finding-activity .proof-link{display:inline;margin:0}
+.activity{margin-top:16px}
+.activity .facts a{padding:10px 0;border-top:1px solid var(--line);font:500 13px var(--mono);text-align:right}
+.finding-activity p{margin:0 0 6px}
+.finding-activity p:last-child{margin:0}
