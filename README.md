@@ -13,7 +13,7 @@ Before you deposit, you should know who can change the rules. Paste any Stellar 
 Since 22 Dec 2026 (the site's first screen shows the live count):
 
 - **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex.
-- **Data versions anchored on Stellar testnet**: every 6 hours the `track` workflow reads all 12 contracts again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
+- **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) the `track` workflow reads all 12 contracts again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
 - **Watcher runs**, each comparing every contract with the previous snapshot. None has found a change so far.
 
 ## Judges: start here
@@ -47,7 +47,7 @@ Every number and sentence about a contract is rendered from the JSON that `lever
 
 ## The track record
 
-`.github/workflows/track.yml` runs every 6 hours: it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret. The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact. `scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
+`.github/workflows/track.yml` runs several times a day (its trigger is hourly; GitHub has started it every 5 to 9 hours): it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret. The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact. `scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
 
 - registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`
 - publisher: `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR`

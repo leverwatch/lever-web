@@ -3,8 +3,9 @@ name: track
 # About every 6 hours: read mainnet, publish a new data version, anchor its hash on the testnet
 # registry and keep the run history. Nothing is committed: state lives in the Actions cache,
 # the built site is an artifact, and Pages deploys only when vars.PAGES_ENABLED is "true".
-# GitHub delays and skips scheduled runs, so the trigger fires every hour and each run first
-# checks whether the last anchor is older than 5.5 hours; if not, it stops there.
+# GitHub delays and drops scheduled runs (since 24 Dec it fired every 5 to 9 hours on an hourly
+# cron), so the trigger asks for every hour and each run first checks whether the last anchor is
+# older than 2.5 hours; if not, it stops there.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -43,7 +44,7 @@ jobs:
               if times:
                   last = datetime.datetime.strptime(max(times), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
                   age = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds()
-                  due = age > 5.5 * 3600
+                  due = age > 2.5 * 3600
                   print(f"last anchor {max(times)}, {age / 3600:.1f} h ago", file=__import__("sys").stderr)
           print(f"due={'true' if due else 'false'}")
           PY
