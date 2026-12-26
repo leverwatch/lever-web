@@ -7,9 +7,11 @@ on:
   schedule:
     - cron: "41 3 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/census.yml", "scripts/merge-census.mjs"]
+    inputs:
+      parts_from_run:
+        description: "Merge the parts an earlier run already read, instead of reading again (run ID)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -20,6 +22,7 @@ concurrency:
 
 jobs:
   part:
+    if: ${{ !inputs.parts_from_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -57,14 +60,19 @@ jobs:
 
   merge:
     needs: part
+    if: ${{ !cancelled() && (needs.part.result == 'success' || (needs.part.result == 'skipped' && inputs.parts_from_run)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to download the parts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: collect the parts
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -p 'census-part-*' -D parts
+          PARTS_RUN: ${{ inputs.parts_from_run || github.run_id }}
+        run: gh run download "$PARTS_RUN" -R "$GITHUB_REPOSITORY" -p 'census-part-*' -D parts
       - run: mkdir -p census && node scripts/merge-census.mjs census/census.json parts/*/*.json
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
