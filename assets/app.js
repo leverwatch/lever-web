@@ -255,7 +255,7 @@ function moneySection(d) {
 function lookupForm(d) {
   const out = h("p", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
   const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a contract address, or a transaction before you sign it…", autocomplete: "off", spellcheck: "false", required: "" });
-  const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "INSPECT ADDRESS ↗"));
+  const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "CHECK IT ↗"));
   // index.html?check=C... opens with the quick check of that contract
   const wanted = new URLSearchParams(location.search).get("check");
   if (wanted && STRKEY_C.test(wanted.toUpperCase())) {
