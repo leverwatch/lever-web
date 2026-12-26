@@ -537,12 +537,16 @@ export function censusSummary(c) {
     projects: projects(() => true),
     replaceable: list.filter((e) => e.replaceable === true).length,
     replaceableProjects: projects((e) => e.replaceable === true),
-    oneKey: list.filter((e) => e.one_key).length,
-    oneKeyProjects: projects((e) => e.one_key),
+    oneKey: list.filter(oneKeyAtOnce).length,
+    oneKeyProjects: projects(oneKeyAtOnce),
     withWait: list.filter((e) => e.replaceable === true && e.wait_seconds).length,
     notRead: list.filter((e) => e.replaceable == null).length,
   };
 }
+
+// One signature is enough for a call that replaced the code there and then: the account's only
+// key, or any one of several. Read from the paths, so older data is counted the same way.
+export const oneKeyAtOnce = (e) => (e.upgrade || []).some((u) => u.at_once && u.needs.length === 1 && /^1 of \d+$/.test(u.needs[0].keys)) || Boolean(e.one_key);
 
 // Matches a project name, domain or contract ID, case ignored.
 export function censusFilter(list, q) {
@@ -586,7 +590,7 @@ export function confirmedUpgrade(report) {
       const role = activeRoles(report).find((x) => x.address === addr);
       const k = role && role.held_by && role.held_by.kind === "keys" ? role.held_by : null;
       signers.set(addr, k ? keysText(k.needed, k.of) : role ? controlVerdict(role) : "");
-      if (f.simulation.replaced_code && f.simulation.needs_auth_from.length === 1 && k && k.needed === 1 && k.of === 1) oneKey = true;
+      if (f.simulation.replaced_code && f.simulation.needs_auth_from.length === 1 && k && k.needed === 1) oneKey = true;
     }
   }
   if (!signers.size) return null;

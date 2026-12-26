@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 import { checkTransaction } from "./guard.js";
@@ -802,7 +802,7 @@ function knownContract(d, id) {
   return {
     name: mapped ? nameOf(d, id) : e.name,
     mapped,
-    one_key: Boolean((full && full.one_key) || (e && e.one_key)),
+    one_key: Boolean((full && full.one_key) || (e && oneKeyAtOnce(e))),
     signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
     wait: full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "",
     calls_off: off,
@@ -902,7 +902,7 @@ function directoryPage(d) {
           h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
           h("div", { "data-label": "Code" }, badge(censusCode(e))),
           h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : signers.length ? signers.join("; ") : e.replaceable ? (e.error ? `Not confirmed: ${e.error}` : "No upgrade call could be simulated") : "Nobody: the code cannot be replaced"),
-          h("div", { "data-label": "At once" }, e.one_key ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending || (e.upgrade || []).some((u) => u.needs.some((n) => n.behind && n.behind.delay_seconds))) ? status("uncertain", "After a wait") : status("neutral", "No")),
+          h("div", { "data-label": "At once" }, oneKeyAtOnce(e) ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending || (e.upgrade || []).some((u) => u.needs.some((n) => n.behind && n.behind.delay_seconds))) ? status("uncertain", "After a wait") : status("neutral", "No")),
           h("div", { "data-label": "Look closer" }, h("a", { class: "proof-link", href: mapped ? `contract.html?id=${e.contract}` : `index.html?check=${e.contract}` }, mapped ? "Full report ↗" : "Quick check ↗")));
       }));
   };

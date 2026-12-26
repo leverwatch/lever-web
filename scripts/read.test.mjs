@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -335,4 +335,14 @@ test("a full report confirms one key only when the simulated call replaced the c
   assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`]))).one_key, false);
   assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { wait: { seconds: 259200, key: "D" } }))).wait, "3 days");
   assert.equal(confirmedUpgrade({ roles: [], admin_functions: [] }), null);
+});
+
+test("any one of several keys counts as one key, a wait or a second signature does not", () => {
+  const e = (keys, at_once = true, more = []) => ({ upgrade: [{ function: "upgrade", at_once, needs: [{ address: ADMIN, keys }, ...more] }] });
+  assert.equal(oneKeyAtOnce(e("1 of 1")), true);
+  assert.equal(oneKeyAtOnce(e("1 of 3")), true);
+  assert.equal(oneKeyAtOnce(e("2 of 3")), false);
+  assert.equal(oneKeyAtOnce(e("1 of 3", false)), false);
+  assert.equal(oneKeyAtOnce(e("1 of 1", true, [{ address: OPERATOR, keys: "1 of 1" }])), false);
+  assert.equal(oneKeyAtOnce({ upgrade: [] }), false);
 });
