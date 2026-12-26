@@ -48,6 +48,8 @@ if (index) {
     if (f === "alerts.atom") {
       const feed = existsSync(join(root, base, f)) ? readFileSync(join(root, base, f), "utf8") : "";
       if (!feed.startsWith("<?xml") || !feed.includes("<feed")) fail(`${f}: not an Atom feed`);
+      // the fixed address feed readers use must be the latest version's feed
+      if (existsSync(join(root, "alerts.atom")) && readFileSync(join(root, "alerts.atom"), "utf8") !== feed) fail("alerts.atom at the site root differs from the latest version's feed");
       continue;
     }
     if (!f.endsWith(".json")) fail(`index.json: unexpected watcher file ${f}`);

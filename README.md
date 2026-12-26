@@ -13,7 +13,7 @@ Before you deposit, you should know who can change the rules. Paste any Stellar 
 Since 22 Dec 2026 (the site's first screen shows the live count):
 
 - **22 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO (12 since 22 Dec, 10 more since 26 Dec).
-- **Every role account's history** from Horizon: its last transaction, how many of the last 30 days it was active, and its code, control and fund calls in the last 90 days, each linked to its mainnet transaction (Alerts page, "History").
+- **Every role account's history** from Horizon: its last transaction, how many of the last 30 days it was active, and the privileged calls it sent in the last 90 days, including calls made from inside a batch, each linked to its mainnet transaction (Alerts page, "History").
 - **What the mapped contracts hold**, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
 - **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) the `track` workflow reads every mapped contract again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
 - **Watcher runs**, each comparing every contract with the previous snapshot. None has found a change so far.
@@ -25,7 +25,8 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Home page: paste any mainnet contract address | Whether its code can be replaced, and each stored role with its key count, read live in your browser | under 1 minute | nothing |
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
-| Alerts page, "History" | Each code, control and fund call the role accounts sent in the last 90 days, with its mainnet transaction; the aggregator upgrade is marked as having installed the code running now | 1 minute | nothing |
+| Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
+| Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs <site URL or folder>` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | 10 seconds | Node 18+ |
 
@@ -84,6 +85,7 @@ This runs the watcher once and `lever publish` against mainnet (read only), writ
 ## Limits
 
 - The 22 mapped contracts are a chosen set from five protocols, not all of Stellar DeFi.
+- Calls inside a batch are read when the batch passes each call as a contract, a function name and its arguments; other batch shapes count as one call.
 - Role history counts only operations an account sent itself, and only as far back as public Horizon keeps (about a year); an admin can also authorize a call inside someone else's transaction. Privileged calls are picked by function name.
 - Holdings count the tokens the pricing oracle lists plus those the contract references; funds lent out or placed in another contract are not counted, and tokens the oracle has no price for are shown in units.
 - The quick check reads storage and signers only; it can miss an admin kept in persistent storage or under an unusual name, and does not confirm callers by simulation.
