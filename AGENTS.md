@@ -4,18 +4,21 @@ Instructions for working on this repository.
 
 ## Layout
 
-- `index.html`, `contract.html`, `manifests.html`, `alerts.html`: page shells. Each sets `data-page` on `<body>`; `assets/app.js` renders the page from data.
+- `index.html`, `sign.html`, `directory.html`, `contract.html`, `manifests.html`, `alerts.html`: page shells. Each sets `data-page` on `<body>`; `assets/app.js` renders the page from data.
 - `assets/read.js`: every decision about what a page says (no DOM). `scripts/read.test.mjs` tests it.
+- `assets/quick.js`: reads one contract live in the browser. `assets/guard.js`: lists every contract a transaction can run and who can change each one; wallets can import it.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
-- `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh.
+- `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh. `scripts/verify.mjs`: rechecks every published version against testnet, no keys. `scripts/live-check.mjs`: opens every page of a running site in Chrome.
+- `mirror/`: the relay behind leverwatch.pages.dev. `.github/workflows`: `census` (daily), `track` (several times a day), `live` (after each deploy), `ci`.
 
 ## Commands
 
 ```sh
 node --check assets/app.js
 node scripts/check-site.mjs
-node --test scripts/read.test.mjs
+node --test scripts/*.test.mjs
+node scripts/verify.mjs https://leverwatch.pages.dev/
 python3 -m http.server 8000
 ```
 

@@ -84,7 +84,9 @@ The anchor is appended to `data/anchors.json`. Nothing is committed: the run his
 
 If an anchor fails, the run's new version is dropped and the site stays on the last anchored one.
 
-## Run it
+## How to run
+
+The site is live at [leverwatch.pages.dev](https://leverwatch.pages.dev/). To run it from a clone (no build step, no keys):
 
 ```sh
 python3 -m http.server 8000                                   # then open http://localhost:8000
