@@ -573,3 +573,23 @@ export const utcMinute = (unix) => {
   const d = new Date(unix * 1000);
   return `${dayOf(d.toISOString())}, ${d.toISOString().slice(11, 16)} UTC`;
 };
+
+// What a full report confirmed about replacing this contract's code: who the simulated calls
+// asked for, whether one of them replaced it there and then, and any wait.
+export function confirmedUpgrade(report) {
+  const fns = ((report || {}).admin_functions || []).filter((f) => f.category === "replace_code" && !/^(revert|cancel|abort|reject|revoke|renounce)_/.test(f.name) && needsSomeone(f));
+  const signers = new Map();
+  let oneKey = false;
+  for (const f of fns) {
+    for (const a of f.simulation.needs_auth_from) {
+      const addr = a.split(" ")[0];
+      const role = activeRoles(report).find((x) => x.address === addr);
+      const k = role && role.held_by && role.held_by.kind === "keys" ? role.held_by : null;
+      signers.set(addr, k ? keysText(k.needed, k.of) : role ? controlVerdict(role) : "");
+      if (f.simulation.replaced_code && f.simulation.needs_auth_from.length === 1 && k && k.needed === 1 && k.of === 1) oneKey = true;
+    }
+  }
+  if (!signers.size) return null;
+  const w = upgradeWait(report);
+  return { one_key: oneKey, signers: [...signers.entries()].map(([a, k]) => `${short(a)}${k ? ` · ${k}` : ""}`).join("; "), wait: w ? waitText(w.seconds) : "" };
+}

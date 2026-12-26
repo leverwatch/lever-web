@@ -108,7 +108,7 @@ const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css
 for (const f of [...text("."), ...text("assets"), ...text("scripts")]) {
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) fail(`${f}: contains an em dash`);
 }
-for (const page of ["index.html", "contract.html", "directory.html", "manifests.html", "alerts.html"]) {
+for (const page of ["index.html", "contract.html", "sign.html", "directory.html", "manifests.html", "alerts.html"]) {
   if (!existsSync(join(root, page))) fail(`${page} is missing`);
 }
 

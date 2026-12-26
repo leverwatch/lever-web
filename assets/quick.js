@@ -48,7 +48,7 @@ export function encodeStrkey(bytes, version) {
 
 const VERSION = { G: 6 << 3, C: 2 << 3 };
 const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
-const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+export const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
 
 // LedgerKey CONTRACT_DATA(contract, LEDGER_KEY_CONTRACT_INSTANCE, PERSISTENT) and CONTRACT_CODE(hash)
@@ -56,7 +56,7 @@ export const instanceKey = (contractBytes) => b64([...u32(6), ...u32(1), ...cont
 export const codeKey = (hashBytes) => b64([...u32(7), ...hashBytes]);
 
 // A small XDR reader: enough of ScVal for instance storage.
-class Reader {
+export class Reader {
   constructor(bytes) { this.b = bytes; this.o = 0; this.v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); }
   u32() { const x = this.v.getUint32(this.o); this.o += 4; return x; }
   u64() { const x = this.v.getBigUint64(this.o); this.o += 8; return x; }
@@ -66,7 +66,7 @@ class Reader {
   text() { return new TextDecoder().decode(this.var()); }
 }
 
-function address(r) {
+export function address(r) {
   const t = r.u32();
   if (t === 0) { r.u32(); return { kind: "account", id: encodeStrkey(r.bytes(32), VERSION.G) }; }
   if (t === 1) return { kind: "contract", id: encodeStrkey(r.bytes(32), VERSION.C) };
@@ -150,6 +150,14 @@ export function addresses(storage) {
   return out;
 }
 
+// A Stellar asset contract keeps its name in METADATA: "native", or "USDC:G...".
+export function assetName(storage) {
+  const m = storage.find((e) => keyText(e.k) === "METADATA");
+  const n = m && m.v.t === "map" && m.v.v.find((e) => keyText(e.k) === "name");
+  const name = n && n.v.t === "str" ? n.v.v : "";
+  return name === "native" ? "XLM" : name.split(":")[0];
+}
+
 // same word list as Lever's report.rs ROLE_WORDS, and the same pending rule
 const ROLE_WORDS = ["admin", "owner", "manager", "operator", "controller", "guardian", "govern", "keeper", "upgrader", "dao", "multisig", "timelock", "council", "emergency", "pause", "setter", "authority", "privileged", "signer", "role"];
 const last = (p) => p.split(/[.[]/).pop().toLowerCase();
@@ -169,6 +177,23 @@ export function keysNeeded(account) {
   return weights.length ? { locked: true, of: weights.length, threshold: th } : { locked: true, of: 0, threshold: th };
 }
 
+// An upgrade already scheduled, by the same rule as Lever's pending.rs: a stored upgrade deadline
+// ahead of now, or one that has passed while different code is still waiting.
+export function pendingUpgrade(storage, running, now) {
+  let ready = null, code = null;
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const walk = (path, v) => {
+    const p = path.toLowerCase();
+    if (v.t === "map") return v.v.forEach((e) => walk(`${path}.${keyText(e.k)}`, e.v));
+    if (v.t === "int" && p.includes("upgrade") && /deadline|time|eta|ready|unlock/.test(p) && Number(v.v) > 1577836800 && Number(v.v) < 1e10) ready = ready || Number(v.v);
+    if (v.t === "bytes" && v.v.length === 32 && /future|pending|proposed|next|new/.test(p) && /wasm|hash|code/.test(p)) code = code || hex(v.v);
+    return undefined;
+  };
+  storage.forEach((e) => walk(keyText(e.k), e.v));
+  if (!ready || code === running) return null;
+  return (ready > now && ready <= now + 400 * 86400) || (ready <= now && code) ? { ready_at: ready, code } : null;
+}
+
 export const replaceVia = (imports) => imports.filter((i) => i.module === "l" && (i.name === "6" || i.name === "j")).map((i) => (i.name === "6" ? "update_current_contract_wasm" : "update_current_contract_executable_ref"));
 
 async function rpc(url, method, params) {
@@ -184,7 +209,7 @@ export async function quickCheck(id, { rpcUrl = "https://rpc.lightsail.network",
   const inst = await rpc(rpcUrl, "getLedgerEntries", { keys: [instanceKey(raw)] });
   if (!inst.entries || !inst.entries.length) throw new Error("No contract with this address on mainnet (or it is archived).");
   const instance = parseInstance(inst.entries[0].xdr);
-  const result = { id, ledger: inst.latestLedger, sac: instance.sac, externalRef: instance.externalRef, code: null, roles: [] };
+  const result = { id, ledger: inst.latestLedger, sac: instance.sac, asset: instance.sac ? assetName(instance.storage) : "", externalRef: instance.externalRef, code: null, roles: [] };
   if (instance.wasm) {
     const code = await rpc(rpcUrl, "getLedgerEntries", { keys: [codeKey(instance.wasm)] });
     if (code.entries && code.entries.length) {
@@ -201,6 +226,7 @@ export async function quickCheck(id, { rpcUrl = "https://rpc.lightsail.network",
     }
     result.roles.push(entry);
   }
+  result.pending = result.code && result.code.replaceVia.length ? pendingUpgrade(instance.storage, result.code.hash, Date.now() / 1000) : null;
   result.moreRoles = Math.max(0, roles.length - 8);
   return result;
 }

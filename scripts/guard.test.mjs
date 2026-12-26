@@ -1,0 +1,65 @@
+// Check before you sign, offline: four real mainnet transactions (envelopes from Horizon, 26 Dec
+// 2026). The contract lists were confirmed with the Stellar CLI's own decoder.
+// Run: node --test scripts/guard.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseEnvelope, verdict, summarize, checkTransaction } from "../assets/guard.js";
+import { pendingUpgrade } from "../assets/quick.js";
+
+const tx = Object.fromEntries(JSON.parse(readFileSync(new URL("./guard.fixtures.json", import.meta.url))).map((t) => [t.hash.slice(0, 8), t.xdr]));
+
+test("one swap through the Soroswap aggregator can run 17 contracts", () => {
+  const t = parseEnvelope(tx["8d42e849"]);
+  assert.equal(t.call.contract, "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4");
+  assert.equal(t.call.function, "swap_exact_in");
+  assert.equal(t.contracts.length, 17);
+  assert.ok(t.contracts.includes(t.call.contract));
+  assert.equal(new Set(t.contracts).size, 17);
+});
+
+test("other real transactions give their call and every contract in the footprint", () => {
+  const n = (h) => { const t = parseEnvelope(tx[h]); return [t.call.function, t.contracts.length]; };
+  assert.deepEqual(n("4d351f5f"), ["swap_chained", 6]);
+  assert.deepEqual(n("920ccb0c"), ["withdraw", 3]);
+  assert.deepEqual(n("0291d74b"), ["exec", 16]);
+});
+
+test("text that is not a transaction is refused in plain words", async () => {
+  assert.throws(() => parseEnvelope("hello world!"), /not a transaction|Could not read|cut short/);
+  assert.throws(() => parseEnvelope(tx["920ccb0c"].slice(0, 200)), /cut short|Could not read/);
+  await assert.rejects(() => checkTransaction("AAAA"), /cut short|Could not read/);
+});
+
+const fixed = { code: { replaceVia: [] } };
+const open = { code: { replaceVia: ["update_current_contract_wasm"] } };
+const v = (c) => ({ ...c, verdict: verdict({ now: 100, ...c }) });
+
+test("one key is said only when Lever confirmed it; otherwise the signer is left open", () => {
+  assert.equal(v(fixed).verdict.level, "fixed");
+  assert.equal(v({ sac: true }).verdict.level, "asset");
+  assert.match(v(open).verdict.text, /who must sign was not confirmed/);
+  assert.equal(v({ ...open, known: { one_key: true } }).verdict.level, "danger");
+  assert.equal(v({ ...open, known: { one_key: false, signers: "2 of 3 keys", wait: "3 days" } }).verdict.text, "Its code can be replaced after 3 days");
+  assert.equal(v({ ...open, pending: { ready_at: 1798304604 } }).verdict.text, "New code is scheduled, ready from 2026-12-26 17:03 UTC");
+  assert.equal(v({ error: "x" }).verdict.level, "unknown");
+});
+
+test("the summary counts each kind once and never calls an unread contract safe", () => {
+  const list = [v({ ...open, pending: { ready_at: 200 } }), v({ ...open, known: { one_key: true } }), v(open), v(fixed)];
+  assert.equal(summarize(list), "This transaction can run 4 contracts. One already has new code scheduled. One can have its code replaced at once by a single key. One more can have its code replaced.");
+  assert.equal(summarize([v(fixed), v({ sac: true })]), "This transaction can run 2 contracts. None of them can have its code replaced.");
+  assert.match(summarize([v(fixed), v({ error: "x" })]), /One could not be read\.$/);
+  assert.equal(summarize([]), "This transaction calls no contracts.");
+});
+
+test("a scheduled upgrade is read from storage by the same rule as the engine", () => {
+  const sym = (s) => ({ t: "vec", v: [{ t: "sym", v: s }] });
+  const waiting = new Uint8Array(32).fill(0xbb);
+  const st = (deadline) => [{ k: sym("UpgradeDeadline"), v: { t: "int", v: String(deadline) } }, { k: sym("FutureWASM"), v: { t: "bytes", v: waiting } }];
+  const now = 1798295700;
+  assert.deepEqual(pendingUpgrade(st(1798304604), "aa", now), { ready_at: 1798304604, code: "bb".repeat(32) });
+  assert.equal(pendingUpgrade(st(0), "aa", now), null);
+  assert.equal(pendingUpgrade(st(1798304604), "bb".repeat(32), now), null);
+  assert.ok(pendingUpgrade(st(now - 60), "aa", now));
+});

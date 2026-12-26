@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -327,4 +327,12 @@ test("a timelock or multisig behind an upgrade is told as its wait and its ways 
     { role: "Owner", address: OPERATOR, keys: "1 of 1", skips_delay: false }] };
   assert.equal(behindText(xoxno), "a timelock with a 1 minute wait; Admin and Owner: GCXYK…JH3X (1 of 1 key)");
   assert.deepEqual(censusSigners({ upgrade: [{ needs: [{ address: "CNFT", keys: "contract", behind: { kind: "contract", delay_seconds: null, signers: null, roles: [{ role: "Owner", address: "CTL", keys: "contract", behind: xoxno }] } }] }] }), ["CNFT · a contract; Owner: a timelock with a 1 minute wait; Admin and Owner: GCXYK…JH3X (1 of 1 key)"]);
+});
+
+test("a full report confirms one key only when the simulated call replaced the code", () => {
+  const r = (simulation) => ({ roles: [{ path: "Config.admin", address: ADMIN, held_by: keys(1, 1), pending: false }], admin_functions: [{ name: "upgrade", category: "replace_code", simulation }] });
+  assert.deepEqual(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { replaced_code: true }))), { one_key: true, signers: "GAV5F…J6VS · 1 of 1 key", wait: "" });
+  assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`]))).one_key, false);
+  assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { wait: { seconds: 259200, key: "D" } }))).wait, "3 days");
+  assert.equal(confirmedUpgrade({ roles: [], admin_functions: [] }), null);
 });

@@ -7,9 +7,10 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
+import { checkTransaction } from "./guard.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -101,7 +102,7 @@ function runRow(x, number) {
 // ---------- page chrome ----------
 
 function chrome(d) {
-  const links = [["register", "index.html", "Register"], ["contract", "contract.html", "Contract"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
+  const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
   document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
     h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
@@ -253,7 +254,7 @@ function moneySection(d) {
 
 function lookupForm(d) {
   const out = h("p", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
-  const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a Stellar contract address…", maxlength: "56", autocomplete: "off", spellcheck: "false", required: "" });
+  const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a contract address, or a transaction before you sign it…", autocomplete: "off", spellcheck: "false", required: "" });
   const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "INSPECT ADDRESS ↗"));
   // index.html?check=C... opens with the quick check of that contract
   const wanted = new URLSearchParams(location.search).get("check");
@@ -263,9 +264,15 @@ function lookupForm(d) {
   }
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const v = input.value.trim().toUpperCase();
+    const pasted = input.value.replace(/\s+/g, "");
+    // anything long and base64 is a transaction; it goes in the fragment, which is never sent to a server
+    if (pasted.length > 100 && /^[A-Za-z0-9+/=]+$/.test(pasted)) {
+      location.href = `sign.html#tx=${encodeURIComponent(pasted)}`;
+      return;
+    }
+    const v = pasted.toUpperCase();
     if (!STRKEY_C.test(v)) {
-      out.textContent = "Enter a 56-character Stellar contract address starting with C.";
+      out.textContent = "Enter a contract address (56 characters, starting with C) or a whole transaction (XDR).";
       return;
     }
     if (d.reports.has(v)) {
@@ -783,6 +790,95 @@ function alertsPage(d) {
   ];
 }
 
+// ---------- check before you sign ----------
+
+// What Lever already confirmed about a contract, from the full report or the directory census.
+function knownContract(d, id) {
+  const e = ((d.census || {}).contracts || []).find((x) => x.contract === id);
+  const mapped = d.reports.has(id);
+  if (!e && !mapped) return null;
+  const full = mapped ? confirmedUpgrade(d.reports.get(id)) : null;
+  const off = e && e.pending ? (e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") : "";
+  return {
+    name: mapped ? nameOf(d, id) : e.name,
+    mapped,
+    one_key: Boolean((full && full.one_key) || (e && e.one_key)),
+    signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
+    wait: full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "",
+    calls_off: off,
+  };
+}
+
+const LEVEL = { danger: ["danger", "Can change now"], warn: ["uncertain", "Can change"], unknown: ["uncertain", "Not read"], fixed: ["good", "Fixed"], asset: ["neutral", "Stellar asset"] };
+
+function signResult(d, r) {
+  const roleLine = (c) => {
+    if (c.sac) return null;
+    if (c.pending && c.known && c.known.calls_off) return `Can call it off: ${c.known.calls_off}`;
+    if (c.known && c.known.signers) return `Upgrade signer, confirmed by simulation: ${c.known.signers}`;
+    if (c.verdict.level !== "warn" && c.verdict.level !== "danger") return null;
+    const stored = (c.roles || []).filter((x) => !x.pending).slice(0, 3).map((x) => `${x.path} ${short(x.address)}${x.keys && x.keys.n ? ` · ${keysText(x.keys.n, x.keys.of)}` : ""}`);
+    return stored.length ? `Stored roles, not confirmed as the upgrade signer: ${stored.join("; ")}` : "No role-like address in its instance storage";
+  };
+  return [
+    h("section", { class: `panel sign-summary${r.contracts.some((c) => ["danger", "warn", "unknown"].includes(c.verdict.level)) ? "" : " calm"}`, "aria-live": "polite" },
+      h("div", { class: "eyebrow" }, r.tx.call && r.tx.call.function ? `Calls ${r.tx.call.function} on ${(knownContract(d, r.tx.call.contract) || {}).name || short(r.tx.call.contract)}` : "Transaction"),
+      h("h2", { class: "panel-title" }, r.summary),
+      h("p", { class: "summary" }, r.tx.prepared
+        ? "The contracts come from the transaction's own list of what it may touch, including contracts called by other contracts. Each was read live just now; nothing was signed or sent."
+        : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Each was read live just now; nothing was signed or sent."),
+      r.more ? h("p", { class: "tiny muted" }, `${r.more} more contracts were not read.`) : null),
+    h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
+      h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
+      h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null),
+      h("div", {}, status(LEVEL[c.verdict.level][0], LEVEL[c.verdict.level][1])),
+      h("div", {}, h("a", { class: "proof-link", href: c.known && c.known.mapped ? `contract.html?id=${c.id}` : `index.html?check=${c.id}` }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"))))),
+    h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe or honest. A contract that cannot be changed can still have bugs."),
+  ];
+}
+
+async function signPage(d) {
+  const box = h("textarea", { id: "tx", rows: "5", "aria-label": "Transaction XDR", placeholder: "Paste the transaction your wallet or app shows you (XDR, a long block of text)…", spellcheck: "false", autocomplete: "off" });
+  const out = h("div", { id: "sign-out" });
+  const button = h("button", { class: "btn", type: "submit" }, "CHECK IT");
+  let turn = 0;
+  const run = async () => {
+    const xdr = box.value.trim();
+    if (!xdr) return;
+    const mine = ++turn;
+    button.disabled = true;
+    out.replaceChildren(h("p", { class: "quick-wait" }, "Reading every contract this transaction can run…"));
+    try {
+      const r = await checkTransaction(xdr, { known: (id) => knownContract(d, id) });
+      if (mine === turn) out.replaceChildren(...signResult(d, r));
+    } catch (e) {
+      if (mine === turn) out.replaceChildren(h("div", { class: "quick" }, status("uncertain", "Could not check"), h("p", {}, String(e.message || e))));
+    } finally {
+      if (mine === turn) button.disabled = false;
+    }
+  };
+  const form = h("form", { class: "sign-form" }, box, button);
+  form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+  const examples = await getJSON("assets/examples.json").catch(() => []);
+  const row = h("div", { class: "sign-examples" }, h("span", { class: "muted tiny" }, "No transaction at hand? Try one:"), examples.map((x) => {
+    const b = h("button", { type: "button", class: "btn outline small", title: x.note }, x.label);
+    b.addEventListener("click", () => { box.value = x.xdr; run(); });
+    return b;
+  }));
+  const given = new URLSearchParams(location.hash.slice(1)).get("tx");
+  if (given) { box.value = given; setTimeout(run, 0); }
+  return [
+    h("section", { class: "pagehead" },
+      h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / CHECK A TRANSACTION"), h("div", { class: "eyebrow" }, "Live, in your browser"), h("h1", { class: "h1" }, "Check before", h("br"), h("span", { class: "serif" }, "you sign.")),
+        h("p", { class: "lead" }, "One transaction can run many contracts you never see. Paste it here to find every contract it calls, who can change each one, and whether new code is already scheduled. No wallet needed, and nothing is signed or sent."))),
+    h("section", { style: "margin-bottom:55px" }, form, row, out,
+      h("div", { class: "panel", style: "margin-top:26px" },
+        h("div", { class: "eyebrow" }, "For wallets and apps"),
+        h("p", {}, "The same check is a small module with no dependencies:"),
+        h("pre", { class: "mono codebox" }, `import { checkTransaction } from "${new URL("assets/guard.js", location.href).href}";\n\nconst { summary, contracts } = await checkTransaction(envelopeXdr);\n// contracts: [{ id, verdict: { level: "danger" | "warn" | "fixed" | "asset" | "unknown", text }, … }]`))),
+  ];
+}
+
 // ---------- directory ----------
 
 function directoryPage(d) {
@@ -849,7 +945,7 @@ document.addEventListener("click", async (e) => {
   try {
     const d = await loadData();
     chrome(d);
-    const render = { register, contract: contractPage, directory: directoryPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
+    const render = { register, contract: contractPage, sign: signPage, directory: directoryPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
     main.replaceChildren(...[await render(d)].flat(Infinity).filter(Boolean));
   } catch (err) {
     main.replaceChildren(h("section", { class: "err" }, h("div", { class: "eyebrow" }, "Unresolved"), h("h1", {}, "The published data could not be read."), h("p", { class: "lead" }, String(err.message || err))));

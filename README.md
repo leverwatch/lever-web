@@ -26,6 +26,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
+| Check page: press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled; read live, nothing signed or sent | 1 minute | nothing |
 | Directory page: search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
 | Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match | 1 minute | nothing |
@@ -42,11 +43,26 @@ Depositors and wallets deciding where money goes; integrators choosing which con
 | --- | --- |
 | `index.html` | The live quick check for any contract, the headline finding computed from the data, the track record counter, and the register: one row per contract (code, who controls it, pause, issuer freeze). |
 | `contract.html?id=C...` | One contract: the authority path down to the keys behind it, signer thresholds, every admin function with its mainnet simulation (where a function names its caller, every role and an outsider are tried), asset powers, docs against chain, evidence and limits. |
+| `sign.html` | Check before you sign: paste a transaction (XDR) and see every contract it can run and who can change each one. The contracts come from the transaction's own footprint, or from a simulation when it has none. |
 | `directory.html` | The census: every contract in StellarExpert's public directory, searchable by project, domain or address, each linked to its full report or the live quick check. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait. Made once a day by `.github/workflows/census.yml` with `lever census`. |
 | `manifests.html` | Each powers manifest checked claim by claim, the powers it leaves out, and any declaration on the Lever registry by an address that holds a role. |
 | `alerts.html` | The anchored track record, the watcher runs and any recorded changes. An example alert is shown and labelled as an example. |
 
 Every number and sentence about a contract is rendered from the JSON that `lever publish` writes into `data/`, or, for the quick check, read live from public endpoints. Nothing about a contract is typed into the pages. `assets/read.js` decides what each page says and is tested in `scripts/read.test.mjs`.
+
+## Check before you sign, in your own wallet or app
+
+`assets/guard.js` is the same check as one browser module with no dependencies:
+
+```js
+import { checkTransaction } from "./guard.js"; // needs quick.js beside it
+
+const { summary, contracts } = await checkTransaction(envelopeXdr);
+// summary:   "This transaction can run 17 contracts. One can have its code replaced at once by a single key. ..."
+// contracts: [{ id, called, pending, code, roles, verdict: { level: "danger" | "warn" | "fixed" | "asset" | "unknown", text } }]
+```
+
+It reads each contract live from public RPC and Horizon. It says one key can replace the code only when the caller passes `known(id)` with what Lever confirmed by simulation, as the site does; otherwise it says the signer was not confirmed. `scripts/guard.test.mjs` runs it on four real mainnet transactions.
 
 ## The live quick check
 
