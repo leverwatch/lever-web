@@ -2,7 +2,7 @@
 
 **Who can change, pause or drain a Stellar contract: a live register, read from the chain.**
 
-Before you deposit, you should know who can change the rules. Paste any Stellar mainnet contract address and, in a few seconds, this site tells you whether its code can be replaced and who is stored as its admin, with how many keys. For the 12 contracts it maps in full, every answer links to its evidence: on Stellar mainnet today, one key can replace the code of the Soroswap aggregator v3.
+Before you deposit, you should know who can change the rules. Paste any Stellar mainnet contract address and, in a few seconds, this site tells you whether its code can be replaced and who is stored as its admin, with how many keys. For the 22 contracts it maps in full, every answer links to its evidence: on Stellar mainnet today, one key can replace the code of the Soroswap aggregator v3, and on 23 Nov 2026 that key did, installing the code the aggregator runs now ([transaction a63e8e58…ad33](https://stellar.expert/explorer/public/tx/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33)).
 
 [![ci](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml) [![track](https://github.com/leverwatch/lever-web/actions/workflows/track.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/track.yml)
 
@@ -12,8 +12,10 @@ Before you deposit, you should know who can change the rules. Paste any Stellar 
 
 Since 22 Dec 2026 (the site's first screen shows the live count):
 
-- **12 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius and DeFindex.
-- **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) the `track` workflow reads all 12 contracts again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
+- **22 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO (12 since 22 Dec, 10 more since 26 Dec).
+- **Every role account's history** from Horizon: its last transaction, how many of the last 30 days it was active, and its code, control and fund calls in the last 90 days, each linked to its mainnet transaction (Alerts page, "History").
+- **What the mapped contracts hold**, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
+- **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) the `track` workflow reads every mapped contract again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs <site URL or folder>` rechecks them with no keys.
 - **Watcher runs**, each comparing every contract with the previous snapshot. None has found a change so far.
 
 ## Judges: start here
@@ -23,6 +25,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Home page: paste any mainnet contract address | Whether its code can be replaced, and each stored role with its key count, read live in your browser | under 1 minute | nothing |
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
+| Alerts page, "History" | Each code, control and fund call the role accounts sent in the last 90 days, with its mainnet transaction; the aggregator upgrade is marked as having installed the code running now | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs <site URL or folder>` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | 10 seconds | Node 18+ |
 
@@ -43,7 +46,7 @@ Every number and sentence about a contract is rendered from the JSON that `lever
 
 ## The live quick check
 
-`assets/quick.js` runs in the browser against public mainnet RPC (`rpc.lightsail.network`) and Horizon. It reads the contract instance, fetches the Wasm and asks the browser (`WebAssembly.Module.imports`) whether it imports `update_current_contract_wasm` or `update_current_contract_executable_ref`; it lists addresses stored under role-like names and counts the keys each account needs at its medium threshold. It does not simulate calls or follow contracts that hold roles; the full report does both. On 22 Dec 2026 its answers matched the full reports for all 12 published contracts.
+`assets/quick.js` runs in the browser against public mainnet RPC (`rpc.lightsail.network`) and Horizon. It reads the contract instance, fetches the Wasm and asks the browser (`WebAssembly.Module.imports`) whether it imports `update_current_contract_wasm` or `update_current_contract_executable_ref`; it lists addresses stored under role-like names and counts the keys each account needs at its medium threshold. It does not simulate calls or follow contracts that hold roles; the full report does both. On 22 Dec 2026 its answers matched the full reports for all 12 contracts then published, and on 26 Dec for all 22.
 
 ## The track record
 
@@ -76,11 +79,13 @@ This runs the watcher once and `lever publish` against mainnet (read only), writ
 
 ## Data format
 
-`data/latest.json` points at `data/<version>/index.json`, which lists the contracts (with `ok: false` and the reason when one could not be read), the manifest checks and the watcher files. Reports are under `reports/<contract>.json`, checks under `checks/<name>.json`, and `SHA256SUMS` lists every file of the version. `data/anchors.json` lists each anchored version with its hash and transaction. The report schema is defined in the lever repository, `crates/graph/src/report.rs`.
+`data/latest.json` points at `data/<version>/index.json`, which lists the contracts (with `ok: false` and the reason when one could not be read), the manifest checks and the watcher files. Reports are under `reports/<contract>.json`, checks under `checks/<name>.json`, each role account's Horizon history in `keys.json`, priced holdings in `values.json`, and `SHA256SUMS` lists every file of the version. `data/anchors.json` lists each anchored version with its hash and transaction. The report schema is defined in the lever repository, `crates/graph/src/report.rs`.
 
 ## Limits
 
-- The 12 mapped contracts are a chosen set from four protocols, not all of Stellar DeFi.
+- The 22 mapped contracts are a chosen set from five protocols, not all of Stellar DeFi.
+- Role history counts only operations an account sent itself, and only as far back as public Horizon keeps (about a year); an admin can also authorize a call inside someone else's transaction. Privileged calls are picked by function name.
+- Holdings count the tokens the pricing oracle lists plus those the contract references; funds lent out or placed in another contract are not counted, and tokens the oracle has no price for are shown in units.
 - The quick check reads storage and signers only; it can miss an admin kept in persistent storage or under an unusual name, and does not confirm callers by simulation.
 - Watcher runs cover the times they ran; between runs, changes are caught by the next snapshot comparison and by code-upgrade events, which public RPC keeps for about 7 days.
 - Anchors are on testnet. They prove when a version's hash was recorded, not that the data is right; `lever`'s `scripts/validate.py` re-checks the reports independently.

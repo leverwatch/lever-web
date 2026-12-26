@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit,
+  activityOf, activityLine, historyOf, installedBy, historySplit, money, priced, holdingsOf, moneyRows, heldElsewhere,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 
@@ -66,7 +66,8 @@ async function loadData() {
   const anchors = await getJSON("data/anchors.json").catch(() => null);
   // versions published before keys.json existed have none
   const keys = await getJSON(`${base}keys.json`).catch(() => null);
-  return { base, index, reports, runs, alerts, keys, anchors: Array.isArray(anchors) ? anchors : null };
+  const values = await getJSON(`${base}values.json`).catch(() => null);
+  return { base, index, reports, runs, alerts, keys, values, anchors: Array.isArray(anchors) ? anchors : null };
 }
 
 async function loadChecks(d) {
@@ -135,6 +136,35 @@ function recordBar(d) {
       item(d.reports.size, "contracts mapped from mainnet", "#register"),
       d.keys ? item(historySplit(historyOf(d.keys)).power.length, "code, control and fund calls by role accounts in 90 days", "alerts.html#history") : null,
       t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
+}
+
+// The contracts that hold money, and who could change, pause or replace them.
+function moneySection(d) {
+  const rows = moneyRows(d.values);
+  if (!rows.length) return null;
+  const o = d.values.oracle || {};
+  const total = rows.reduce((n, r) => n + r.total, 0);
+  const priceTime = rows.flatMap((r) => r.priced).map((x) => x.price && x.price.timestamp).filter(Boolean).sort().pop();
+  const oracleReport = d.reports.get(o.contract);
+  return h("section", { id: "money", style: "margin-bottom:56px" },
+    h("div", { class: "sectiontop" },
+      h("div", {}, h("div", { class: "eyebrow" }, "Where the money is"), h("h2", {}, `${priced(total, o)} held, and who holds the switch.`)),
+      h("p", {}, `Token balances each contract holds itself (every token the oracle prices, plus the tokens the contract references), priced by the oracle ${short(o.contract)} that the mapped Blend pools use${priceTime ? `, at ${new Date(priceTime * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC` : ""}. Tokens it has no price for are shown in units. Funds a contract has lent out or placed elsewhere are not counted.`)),
+    h("div", { class: "register" },
+      h("div", { class: "thead", "aria-hidden": "true" }, h("span", {}, "Contract"), h("span", {}, "Code"), h("span", {}, "Who controls it"), h("span", {}, "Pause"), h("span", {}, "Holds")),
+      rows.map((m) => {
+        const r = d.reports.get(m.id);
+        const label = h("div", {}, h("div", { class: "protocol" }, h("a", { class: "protocol-link", href: `contract.html?id=${m.id}` }, `${nameOf(d, m.id)} `, h("span", { "aria-hidden": "true" }, "↗"))), idLine(m.id));
+        const held = h("div", { "data-label": "Holds" },
+          m.total ? h("b", { class: "money" }, priced(m.total, o)) : null,
+          h("div", { class: "muted tiny" }, [...m.priced.map((x) => x.asset.split(":")[0] === "native" ? "XLM" : x.asset.split(":")[0]), ...m.unpriced.map((x) => `${fmt(Math.round(x.amount))} ${x.asset === "native" ? "XLM" : x.asset} (not priced)`)].join(" · ")));
+        return h("div", { class: "rrow" }, label,
+          h("div", { "data-label": "Code" }, r ? badge(codeLabel(r)) : null),
+          h("div", { class: "owner", "data-label": "Control" }, r ? controlText(primaryRole(r)) : ""),
+          h("div", { "data-label": "Pause" }, r ? badge(pauseLabel(r)) : null),
+          held);
+      })),
+    oracleReport ? null : h("p", { class: "muted tiny", style: "overflow-wrap:anywhere" }, `The oracle itself is not in the register; run lever scan ${o.contract} to see who controls it.`));
 }
 
 function lookupForm(d) {
@@ -263,6 +293,7 @@ function register(d) {
       right),
     recordBar(d),
     stats(d),
+    moneySection(d),
     h("section", { id: "register" },
       h("div", { class: "sectiontop" },
         h("div", {}, h("div", { class: "eyebrow" }, "02 / Contract register"), h("h2", {}, "Authority, at a glance.")),
@@ -326,7 +357,14 @@ function authorityPanel(d, r) {
     h("div", { class: "panelhead" }, h("div", {}, h("div", { class: "eyebrow" }, "Authority path / read from the chain"), h("h2", {}, k && k.n === 1 ? "One path, one key." : "Who stands behind it.")), k ? status(k.n === 1 ? "danger" : "uncertain", k.n === 1 ? "High control" : "Multisig") : null),
     path,
     alone.length ? [h("div", { class: "sub" }, `${role.path} alone can call, confirmed by simulation`), h("ul", { class: "cancall" }, alone.map((n) => h("li", {}, n)))] : null,
-    h("div", { class: "summary" }, text));
+    h("div", { class: "summary" }, text),
+    elsewhere(d, r));
+}
+
+function elsewhere(d, r) {
+  const list = heldElsewhere(d.reports, r.contract);
+  if (!list.length) return null;
+  return [h("div", { class: "sub" }, "This contract also holds"), h("ul", { class: "cancall" }, list.map((x) => h("li", {}, h("a", { href: `contract.html?id=${x.contract}` }, `${x.path} of ${nameOf(d, x.contract)}`))))];
 }
 
 function signerPanel(d, r) {
@@ -436,7 +474,12 @@ function evidencePanel(r) {
       : `CAP-77: ${nf.frozen_keys_on_network} keys frozen on the network; ${(nf.touching_this || []).length ? `this contract is touched: ${nf.touching_this.join("; ")}` : "none touch this contract or its roles"}.`));
 }
 
-function assetsPanel(r) {
+function heldValue(d, r, x) {
+  const hh = ((holdingsOf(d.values, r.contract) || {}).holdings || []).find((y) => y.token === x.token);
+  return hh && typeof hh.value === "number" ? `, worth ${priced(hh.value, d.values.oracle)}` : "";
+}
+
+function assetsPanel(d, r) {
   const a = r.asset_powers || [];
   if (!a.length) return null;
   return h("section", { class: "panel", style: "margin:18px 0" },
@@ -445,7 +488,7 @@ function assetsPanel(r) {
     a.map((x) => x.unresolved
       ? h("div", { class: "asset-row" }, h("div", {}, h("b", {}, x.path), h("div", { class: "proof" }, `Could not be read: ${x.unresolved}`)), status("uncertain", "Not read"))
       : h("div", { class: "asset-row" },
-          h("div", {}, h("b", {}, x.asset.split(":")[0]), h("div", { class: "proof" }, x.balance ? `Holds ${fmt(Number(x.balance.amount) / 1e7)} · ${x.path}` : `No balance entry · ${x.path}`), x.note ? h("div", { class: "proof" }, x.note) : null),
+          h("div", {}, h("b", {}, x.asset.split(":")[0]), h("div", { class: "proof" }, x.balance ? `Holds ${fmt(Number(x.balance.amount) / 1e7)}${heldValue(d, r, x)} · ${x.path}` : `No balance entry · ${x.path}`), x.note ? h("div", { class: "proof" }, x.note) : null),
           h("div", { class: "badges" },
             x.can_freeze_balance ? status("danger", "Issuer can freeze") : status("neutral", "Issuer cannot freeze"),
             x.can_claw_back_balance ? status("danger", "Can claw back") : status("neutral", "No clawback")))),
@@ -482,7 +525,7 @@ async function contractPage(d) {
       h("div", { class: "verdict" }, h("div", { class: "vlabel" }, "03 / Network freeze"), h("div", { class: "vmain" }, freeze.main), h("p", {}, freeze.text))),
     h("div", { class: "layout2" }, authorityPanel(d, r), signerPanel(d, r)),
     functionsPanel(r),
-    assetsPanel(r),
+    assetsPanel(d, r),
     h("div", { class: "layout2" }, docsPanel(r, checks), evidencePanel(r)),
     (r.delays || []).length || (r.notes || []).length ? h("section", { class: "panel", style: "margin:18px 0" }, h("div", { class: "eyebrow" }, "Protocol facts"), [...(r.delays || []), ...(r.notes || [])].map((x) => h("div", { class: "event", style: "grid-template-columns:1fr" }, h("div", {}, h("strong", {}, x.text), safeUrl(x.source) ? h("div", { class: "claim-src" }, h("a", { href: x.source, rel: "noopener", target: "_blank" }, x.source)) : h("div", { class: "claim-src" }, x.source))))) : null,
     h("section", { class: "panel", style: "margin-bottom:55px" }, h("div", { class: "eyebrow" }, "Limits"), (r.limits || []).map((l) => h("p", { class: "summary" }, l))),
