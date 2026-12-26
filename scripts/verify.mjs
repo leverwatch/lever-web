@@ -21,11 +21,39 @@ const root = process.argv[2] || ".";
 const remote = /^https?:\/\//.test(root);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
+// At most 16 requests at once. A dropped connection or a busy server is tried again; when it
+// still cannot be read the check stops and says so, since that is not a verdict on the record.
+class Unread extends Error {}
+let open = 0;
+const queue = [];
+async function get(url) {
+  if (open >= 16) await new Promise((go) => queue.push(go));
+  open++;
+  try {
+    for (let attempt = 1; ; attempt++) {
+      let why;
+      try {
+        const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+        if (r.status !== 429 && r.status < 500) return { ok: r.ok, status: r.status, body: Buffer.from(await r.arrayBuffer()) };
+        why = `answered ${r.status}`;
+      } catch (e) {
+        why = (e.cause && e.cause.code) || e.name;
+      }
+      if (attempt === 5) throw new Unread(`${url} could not be read (${why})`);
+      await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+    }
+  } finally {
+    open--;
+    const next = queue.shift();
+    if (next) next();
+  }
+}
+
 async function read(path) {
   if (remote) {
-    const r = await fetch(`${root.replace(/\/$/, "")}/${path}`, { cache: "no-store" });
-    if (!r.ok) return null;
-    return Buffer.from(await r.arrayBuffer());
+    const r = await get(`${root.replace(/\/$/, "")}/${path}`);
+    if (!r.ok && r.status !== 404) throw new Unread(`${path} answered ${r.status}`);
+    return r.ok ? r.body : null;
   }
   const p = join(root, path);
   return existsSync(p) ? readFileSync(p) : null;
@@ -82,22 +110,22 @@ async function checkAnchor(a) {
   const sums = await read(`data/${a.version}/SHA256SUMS`);
   if (!sums) return [...problems, `data/${a.version}/SHA256SUMS is not in this copy of the site`];
   const listed = new Set();
-  for (const line of sums.toString().trim().split("\n")) {
+  problems.push(...(await Promise.all(sums.toString().trim().split("\n").map(async (line) => {
     const [hash, rel] = line.split("  ");
     listed.add(rel);
     const file = await read(`data/${a.version}/${rel}`);
-    if (!file) problems.push(`${rel} is listed but missing`);
-    else if (sha256(file) !== hash) problems.push(`${rel} does not match SHA256SUMS`);
-  }
+    if (!file) return `${rel} is listed but missing`;
+    return sha256(file) === hash ? null : `${rel} does not match SHA256SUMS`;
+  }))).filter(Boolean));
   if (!remote) {
     for (const rel of filesUnder(join(root, "data", a.version))) {
       if (rel !== "SHA256SUMS" && !listed.has(rel)) problems.push(`${rel} is in the folder but not in SHA256SUMS`);
     }
   }
   if (sha256(sums) !== a.sha256) problems.push("SHA256SUMS does not hash to the anchored value");
-  const r = await fetch(`${HORIZON}/transactions/${a.tx}/operations`);
+  const r = await get(`${HORIZON}/transactions/${a.tx}/operations`);
   if (!r.ok) return [...problems, `Horizon answered ${r.status} for the anchor transaction`];
-  const op = (await r.json())._embedded.records[0];
+  const op = JSON.parse(r.body)._embedded.records[0];
   if (!op.transaction_successful) problems.push("anchor transaction did not succeed");
   if (op.type !== "invoke_host_function") problems.push("anchor transaction is not a contract call");
   const p = (op.parameters || []).map((x) => scval(x.value));
@@ -110,6 +138,11 @@ async function checkAnchor(a) {
   return problems;
 }
 
+process.on("uncaughtException", (e) => {
+  console.log(e instanceof Unread ? `NOT CHECKED ${e.message}. This says nothing about the record; try again.` : e.stack);
+  process.exit(2);
+});
+
 const fail = [];
 const anchorsRaw = await read("data/anchors.json");
 const latestRaw = await read("data/latest.json");
@@ -121,11 +154,14 @@ const anchors = JSON.parse(anchorsRaw).filter((a) => a.tx);
 const shown = JSON.parse(latestRaw).version;
 const byVersion = new Map(anchors.map((a) => [a.version, a]));
 
+// all versions are read side by side and reported in order
+const results = await Promise.all(anchors.map(async (a) => {
+  if (!(await read(`data/${a.version}/SHA256SUMS`)) && a.version !== shown) return null;
+  return { a, problems: await checkAnchor(a) };
+}));
 let checked = 0;
-for (const a of anchors) {
-  if (!(await read(`data/${a.version}/SHA256SUMS`)) && a.version !== shown) continue;
+for (const { a, problems } of results.filter(Boolean)) {
   checked++;
-  const problems = await checkAnchor(a);
   const link = `https://stellar.expert/explorer/testnet/tx/${a.tx}`;
   if (problems.length) {
     fail.push(a.version);
