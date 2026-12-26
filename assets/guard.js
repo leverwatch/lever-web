@@ -116,9 +116,11 @@ export function parseEnvelope(xdr) {
     r.u32(); r.i64();
     preconditions(r); memo(r);
     const n = r.u32();
+    if (n < 1 || n > 100) throw new Error(`it says it holds ${n} operations`);
     const opSource = maybe(r, muxed);
     const op = r.u32();
     if (op !== 24) return { source, call: null, contracts: null, operations: n, prepared: false };
+    if (n !== 1) throw new Error("a contract call must be the only operation");
     const call = hostFunction(r);
     const auth = many(r, (x) => ({ by: credentials(x), root: authorized(x) }));
     const contracts = r.u32() === 1 ? footprintContracts(r) : null;
@@ -136,6 +138,9 @@ async function simulatedContracts(xdr, rpcUrl) {
   return footprintContracts(new Reader(unb64(out.transactionData)));
 }
 
+// What Lever confirmed earlier still counts only while the contract runs the code it was confirmed on.
+export const stillKnown = (c) => (c.known && !(c.known.wasm && c.code && c.code.hash && c.known.wasm !== c.code.hash) ? c.known : null);
+
 // How much a contract can change under you. `known` is what Lever confirmed by simulation.
 export function verdict(c) {
   if (c.error) return { level: "unknown", text: `Could not be read: ${c.error}` };
@@ -144,9 +149,10 @@ export function verdict(c) {
   if (c.externalRef) return { level: "warn", text: "Its code is set by another contract, which can change it" };
   if (!c.code) return { level: "unknown", text: "Its code could not be read" };
   if (!c.code.replaceVia.length) return { level: "fixed", text: "Its code cannot be replaced" };
-  const k = c.known;
+  const k = stillKnown(c);
+  if (c.known && !k) return { level: "warn", text: "Its code can be replaced, and was since Lever last confirmed who must sign" };
   if (k && k.one_key) return { level: "danger", text: "One key can replace its code at once" };
-  if (k && k.signers) return { level: "warn", text: `Its code can be replaced${k.wait ? ` after ${k.wait}` : ""}` };
+  if (k && k.signers) return { level: "warn", text: `Its code can be replaced${k.wait ? `, normally after ${k.wait}` : ""}` };
   return { level: "warn", text: "Its code can be replaced; who must sign was not confirmed" };
 }
 
@@ -172,7 +178,8 @@ export function summarize(contracts, total = contracts.length) {
   return out.join(" ");
 }
 
-// `known(id)` may return { name, one_key, signers, wait } from Lever's published data.
+// `known(id)` may return { name, one_key, signers, wait, wasm } from Lever's published data; wasm is
+// the code hash it was confirmed on.
 export async function checkTransaction(xdr, { rpcUrl = RPC, horizon, known = () => null } = {}) {
   const clean = String(xdr).replace(/\s+/g, "");
   const tx = parseEnvelope(clean);
@@ -185,7 +192,9 @@ export async function checkTransaction(xdr, { rpcUrl = RPC, horizon, known = () 
     for (let id = queue.shift(); id; id = queue.shift()) {
       const base = { id, now, called: id === tx.call.contract, known: known(id) };
       try {
-        Object.assign(base, await quickCheck(id, { rpcUrl, ...(horizon ? { horizon } : {}) }));
+        const opts = { rpcUrl, ...(horizon ? { horizon } : {}) };
+        // one dropped connection should not leave a contract unread
+        Object.assign(base, await quickCheck(id, opts).catch(() => new Promise((r) => setTimeout(r, 700)).then(() => quickCheck(id, opts))));
       } catch (e) {
         base.error = String(e.message || e);
       }

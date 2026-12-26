@@ -40,7 +40,7 @@ test("one key is said only when Lever confirmed it; otherwise the signer is left
   assert.equal(v({ sac: true }).verdict.level, "asset");
   assert.match(v(open).verdict.text, /who must sign was not confirmed/);
   assert.equal(v({ ...open, known: { one_key: true } }).verdict.level, "danger");
-  assert.equal(v({ ...open, known: { one_key: false, signers: "2 of 3 keys", wait: "3 days" } }).verdict.text, "Its code can be replaced after 3 days");
+  assert.equal(v({ ...open, known: { one_key: false, signers: "2 of 3 keys", wait: "3 days" } }).verdict.text, "Its code can be replaced, normally after 3 days");
   assert.equal(v({ ...open, pending: { ready_at: 1798304604 } }).verdict.text, "New code is scheduled, ready from 2026-12-26 17:03 UTC");
   assert.equal(v({ error: "x" }).verdict.level, "unknown");
 });
@@ -62,4 +62,21 @@ test("a scheduled upgrade is read from storage by the same rule as the engine", 
   assert.equal(pendingUpgrade(st(0), "aa", now), null);
   assert.equal(pendingUpgrade(st(1798304604), "bb".repeat(32), now), null);
   assert.ok(pendingUpgrade(st(now - 60), "aa", now));
+});
+
+test("a confirmed signer is dropped once the contract runs other code", () => {
+  const known = { one_key: true, signers: "G", wasm: "old" };
+  assert.equal(v({ code: { ...open.code, hash: "old" }, known }).verdict.level, "danger");
+  assert.match(v({ code: { ...open.code, hash: "new" }, known }).verdict.text, /was since Lever last confirmed/);
+});
+
+test("an impossible operation count is an error, not a transaction without contracts", () => {
+  const raw = Buffer.from(tx["8d42e849"], "base64");
+  // the count sits before the operation: no source (0), then type 24
+  const at = raw.indexOf(Buffer.from([0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 24]));
+  assert.ok(at > 0);
+  for (const n of [0, 2, 4000000000]) {
+    raw.writeUInt32BE(n, at);
+    assert.throws(() => parseEnvelope(raw.toString("base64")), /Could not read this transaction/);
+  }
 });

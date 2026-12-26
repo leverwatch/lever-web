@@ -79,7 +79,7 @@ await shot("desktop-real-swap");
 // the home page's first example, in one click
 await send("Page.navigate", { url: site });
 await until(`document.querySelectorAll(".sign-examples.try button").length === 3`, 20);
-for (const [n, wants] of [[0, "at once"], [1, "after 3 days"], [2, "cannot be replaced"]]) {
+for (const [n, wants] of [[0, "at once"], [1, "normally after 3 days"], [2, "cannot be replaced"]]) {
   await evaluate(`document.querySelector("#lookup-result").replaceChildren(), document.querySelectorAll(".sign-examples.try button")[${n}].click()`);
   await until(`Boolean(document.querySelector(".quick-says, #lookup-result .quick"))`, 30);
   const answer = await evaluate(`document.querySelector(".quick-says")?.innerText || ""`);

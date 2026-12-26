@@ -76,7 +76,7 @@ export function codeLabel(r) {
   if (c.kind === "external_ref") return { cls: "danger", text: "Set by its owner" };
   if (c.kind === "wasm" && c.can_replace_own_code) {
     const w = upgradeWait(r);
-    return { cls: "danger", text: w ? `Replaceable after ${waitText(w.seconds)}` : "Replaceable" };
+    return { cls: "danger", text: w ? `Replaceable, normally after ${waitText(w.seconds)}` : "Replaceable" };
   }
   return { cls: "neutral", text: "Fixed" };
 }
@@ -337,6 +337,8 @@ export function installedBy(keys, report) {
 export function switchAround(keys, contract, time) {
   const flips = historyOf(keys).filter((c) => c.contract === contract && c.category === "pause" && /emergency/.test(c.function) && typeof c.flag === "boolean");
   const on = flips.filter((c) => c.flag && c.time <= time).sort((a, b) => (a.time < b.time ? 1 : -1))[0];
+  // a switch already turned off before the install had nothing to do with it
+  if (on && flips.some((c) => !c.flag && c.time > on.time && c.time < time)) return null;
   const off = flips.filter((c) => !c.flag && c.time >= time).sort((a, b) => (a.time < b.time ? -1 : 1))[0];
   return on ? { on, off: off || null } : null;
 }
@@ -481,6 +483,9 @@ export function upgradeSummary(u) {
   return {
     total: list.length,
     contracts: new Set(list.map((x) => x.contract)).size,
+    named: by("named_authorized"),
+    through: by("through_named"),
+    self: by("self_authorized"),
     checked: list.length - by("not_checked"),
     consistent,
     mismatched: by("not_named"),
@@ -492,10 +497,17 @@ export function upgradeSummary(u) {
 
 // ---------- the directory census (census.json) ----------
 
+// How an upgrade summary splits: only the first kind is a named key seen signing.
+export const matchSplit = (s) => [
+  s.named && `${s.named} signed by the key Lever names`,
+  s.through && `${s.through} through the contract it names`,
+  s.self && `${s.self} smart wallets upgrading themselves`,
+].filter(Boolean).join(", ");
+
 export function censusCode(e) {
   if (e.code === "stellar_asset") return { cls: "neutral", text: "Stellar asset" };
   if (e.pending) return { cls: "danger", text: "Upgrade scheduled" };
-  if (e.replaceable === true) return { cls: "danger", text: e.wait_seconds ? `Replaceable after ${waitText(e.wait_seconds)}` : "Replaceable" };
+  if (e.replaceable === true) return { cls: "danger", text: e.wait_seconds ? `Replaceable, normally after ${waitText(e.wait_seconds)}` : "Replaceable" };
   if (e.replaceable === false) return { cls: "neutral", text: "Fixed" };
   return { cls: "uncertain", text: "Not read" };
 }
@@ -548,6 +560,42 @@ export function censusSummary(c) {
 // key, or any one of several. Read from the paths, so older data is counted the same way.
 export const oneKeyAtOnce = (e) => (e.upgrade || []).some((u) => u.at_once && u.needs.length === 1 && /^1 of \d+$/.test(u.needs[0].keys)) || Boolean(e.one_key);
 
+// A timelock's wait, however deep it sits behind the contract that signs.
+const delayBehind = (b, depth = 0) => (!b || depth > 6 ? 0 : b.delay_seconds || Math.max(0, ...(b.roles || []).map((r) => delayBehind(r.behind, depth + 1))));
+
+// Can the code be replaced there and then? "No" only when it cannot be replaced at all.
+export function atOnce(e) {
+  if (e.replaceable === false || e.code === "stellar_asset") return { cls: "neutral", text: "No" };
+  if (e.replaceable !== true) return { cls: "uncertain", text: "Not read" };
+  if (oneKeyAtOnce(e)) return { cls: "danger", text: "One key" };
+  const paths = e.upgrade || [];
+  if (e.pending || e.wait_seconds || paths.some((u) => u.needs.some((n) => delayBehind(n.behind)))) return { cls: "uncertain", text: "Normally after a wait" };
+  const now = paths.find((u) => u.at_once);
+  if (!now) return { cls: "uncertain", text: "Not confirmed" };
+  const [n] = now.needs;
+  if (now.needs.length !== 1) return { cls: "danger", text: now.needs.length ? `Yes, ${now.needs.length} signers` : "Yes" };
+  if (/^\d+ of \d+$/.test(n.keys)) return { cls: "danger", text: `Yes, ${n.keys} keys` };
+  return { cls: "danger", text: n.behind && n.behind.signers ? `Yes, ${n.behind.signers[0]} of ${n.behind.signers[1]} signers` : "Yes, by a contract" };
+}
+
+// Who signs, in words; a contract that was not read is never called fixed.
+export function upgradeSigner(e) {
+  const signers = censusSigners(e);
+  if (signers.length) return signers.join("; ");
+  if (e.replaceable === false || e.code === "stellar_asset") return "Nobody: the code cannot be replaced";
+  if (e.replaceable !== true) return `Not read${e.error ? `: ${e.error}` : ""}`;
+  return e.error ? `Not confirmed: ${e.error}` : "No upgrade call could be simulated";
+}
+
+// Signers seen replacing code without the usual wait, from the installs behind an emergency switch.
+export function waitSkippers(index, reports, keys) {
+  const out = new Map();
+  for (const g of installFindings(index, reports, keys)) {
+    if (g.switch && g.sameTx) out.set(g.account, { day: g.day, protocol: g.protocol, contracts: g.contracts.length });
+  }
+  return out;
+}
+
 // Matches a project name, domain or contract ID, case ignored.
 export function censusFilter(list, q) {
   const t = String(q || "").trim().toLowerCase();
@@ -595,5 +643,5 @@ export function confirmedUpgrade(report) {
   }
   if (!signers.size) return null;
   const w = upgradeWait(report);
-  return { one_key: oneKey, signers: [...signers.entries()].map(([a, k]) => `${short(a)}${k ? ` · ${k}` : ""}`).join("; "), wait: w ? waitText(w.seconds) : "" };
+  return { one_key: oneKey, addresses: [...signers.keys()], signers: [...signers.entries()].map(([a, k]) => `${short(a)}${k ? ` · ${k}` : ""}`).join("; "), wait: w ? waitText(w.seconds) : "" };
 }

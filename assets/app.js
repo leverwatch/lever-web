@@ -7,10 +7,10 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
-import { checkTransaction, verdict } from "./guard.js";
+import { checkTransaction, verdict, stillKnown } from "./guard.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -138,7 +138,7 @@ function recordBar(d) {
       item(t.runs, `watcher run${t.runs === 1 ? "" : "s"} published`, "alerts.html#runs"),
       item(d.reports.size, "contracts mapped from mainnet", "#register"),
       d.census ? item(censusSummary(d.census).contracts, `directory contracts from ${censusSummary(d.census).projects} projects checked for upgrade powers`, "directory.html") : null,
-      d.upgrades && upgradeSummary(d.upgrades).checked ? item(`${upgradeSummary(d.upgrades).consistent}/${upgradeSummary(d.upgrades).checked}`, "mainnet upgrades Lever could check in the last 7 days matched who it names", "alerts.html#upgrades") : null,
+      d.upgrades && upgradeSummary(d.upgrades).checked ? item(`${upgradeSummary(d.upgrades).consistent}/${upgradeSummary(d.upgrades).checked}`, `mainnet upgrades Lever could check in the last 7 days matched: ${matchSplit(upgradeSummary(d.upgrades))}`, "alerts.html#upgrades") : null,
       d.keys ? item(historySplit(historyOf(d.keys)).power.length, "code, control and fund calls on mapped contracts by their role accounts in 90 days", "alerts.html#history") : null,
       t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
 }
@@ -313,7 +313,8 @@ async function runQuick(d, id, out) {
   if (mine !== quickTurn) return; // a newer check was started while this one was reading
   const secs = ((performance.now() - started) / 1000).toFixed(1);
   const known = knownContract(d, id);
-  const signers = known && known.signers && q.code && q.code.replaceVia.length ? known.signers : "";
+  const fresh = stillKnown({ ...q, known });
+  const signers = fresh && fresh.signers && q.code && q.code.replaceVia.length ? signerLine(fresh) : "";
   const code = q.externalRef
     ? status("danger", "Code set by its owner")
     : q.sac
@@ -333,7 +334,7 @@ async function runQuick(d, id, out) {
   out.replaceChildren(h("div", { class: "quick" },
     h("div", { class: "eyebrow" }, `Live quick check · ledger ${fmt(q.ledger)} · read in ${secs} s`),
     h("p", { class: "quick-says" }, known ? h("b", {}, `${known.name}. `) : null, `${verdict({ ...q, known, now: Date.now() / 1000 }).text}.`),
-    signers ? h("p", { class: "quick-signer" }, `Upgrade signer, confirmed by simulation: ${signers}`) : null,
+    signers ? h("p", { class: "quick-signer" }, signers) : null,
     h("div", { class: "quick-row" }, code,
       q.externalRef ? h("span", { class: "muted tiny" }, `Its code is whatever ${short(q.externalRef.owner)} stores under "${q.externalRef.tag}", so that owner can change it.`) : null,
       q.code && q.code.replaceVia.length ? h("span", { class: "muted tiny" }, `The Wasm imports ${q.code.replaceVia.join(" and ")}.`) : null),
@@ -341,7 +342,7 @@ async function runQuick(d, id, out) {
       ? h("ul", { class: "quick-roles" }, q.roles.map((r) => h("li", {}, h("b", {}, r.path), ` · ${short(r.address)} · ${keyText(r)}`, r.pending ? h("span", { class: "muted" }, " · pending, not yet in force") : null)))
       : h("p", { class: "muted tiny" }, "No role-like address in instance storage."),
     q.moreRoles ? h("p", { class: "muted tiny" }, `+${q.moreRoles} more role addresses not read here.`) : null,
-    h("p", { class: "muted tiny quick-note" }, signers ? "The code, storage and keys were read just now. The upgrade signer comes from Lever's daily directory check, which simulates the upgrade. For the full report run " : "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
+    h("p", { class: "muted tiny quick-note" }, signers ? "The code, storage and keys were read just now. The upgrade signer comes from Lever's last published pass, which simulates the upgrade. For the full report run " : "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
 }
 
 // How the headline key is used, with its newest transaction one click away.
@@ -764,7 +765,7 @@ function upgradesPanel(d) {
   return h("section", { class: "panel", id: "upgrades", style: "margin-bottom:18px" },
     h("div", { class: "eyebrow" }, "Checked against real upgrades / every code replacement on mainnet the RPC keeps"),
     h("h2", { class: "panel-title" }, s.checked ? `${s.consistent} of ${s.checked} upgrades matched who Lever names.` : "No upgrade could be checked."),
-    h("p", { class: "summary", style: "margin-top:0" }, `${plural(s.total, "code upgrade")} in ${plural(s.contracts, "contract")}, ledgers ${fmt(s.from)} to ${fmt(s.to)} (public RPC keeps about 7 days). For each one Lever read the transaction's own authorization entries and compared them with the signer its simulation names for that contract's upgrade function today: the named key signed it, the contract (a smart wallet) authorized itself, or the transaction went through the contract Lever names, such as a governance vote. ${s.notChecked ? `${plural(s.notChecked, "upgrade")} could not be checked because Lever named no signer. ` : ""}An admin changed since an upgrade would show as a mismatch.`),
+    h("p", { class: "summary", style: "margin-top:0" }, `${plural(s.total, "code upgrade")} in ${plural(s.contracts, "contract")}, ledgers ${fmt(s.from)} to ${fmt(s.to)} (public RPC keeps about 7 days). For each one Lever read the transaction's own authorization entries and compared them with the signer its simulation names for that contract's upgrade function today: the named key signed it, the contract (a smart wallet) authorized itself, or the transaction went through the contract Lever names, such as a governance vote. ${s.consistent ? `The matches: ${matchSplit(s)}. ` : ""}${s.notChecked ? `${plural(s.notChecked, "upgrade")} could not be checked because Lever named no signer. ` : ""}An admin changed since an upgrade would show as a mismatch.`),
     list.map((x) => h("div", { class: "event", style: "grid-template-columns:auto 1fr auto auto" },
       h("time", {}, `L ${fmt(x.ledger)}`),
       h("div", {}, h("span", { class: "mono" }, d.reports.has(x.contract) ? nameOf(d, x.contract) : short(x.contract)),
@@ -818,16 +819,29 @@ function knownContract(d, id) {
   const mapped = d.reports.has(id);
   if (!e && !mapped) return null;
   const full = mapped ? confirmedUpgrade(d.reports.get(id)) : null;
+  const wait = full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "";
   const off = e && e.pending ? (e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") : "";
   return {
     name: mapped ? nameOf(d, id) : e.name,
     mapped,
     one_key: Boolean((full && full.one_key) || (e && oneKeyAtOnce(e))),
     signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
-    wait: full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "",
+    wait,
+    skipped: wait ? skippedLine(d, full ? full.addresses : e.upgrade.flatMap((u) => u.needs.map((n) => n.address))) : "",
+    wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
+    on: dateOf(full ? d.index.generated : d.census.generated),
     calls_off: off,
   };
 }
+
+// "This signer skipped that wait ...", when the history Lever read shows it did.
+function skippedLine(d, addresses) {
+  d.skippers = d.skippers || waitSkippers(d.index, d.reports, d.keys);
+  const s = addresses.map((a) => d.skippers.get(a)).find(Boolean);
+  return s ? `On ${dateOf(s.day)} this signer skipped the wait, in emergency mode, on ${s.contracts === 1 ? "a" : s.contracts} mapped ${s.protocol} contract${s.contracts === 1 ? "" : "s"}` : "";
+}
+
+const signerLine = (k) => `Upgrade signer, confirmed by simulation on ${k.on}: ${k.signers}${k.skipped ? `. ${k.skipped}` : ""}`;
 
 const LEVEL = { danger: ["danger", "Can change now"], warn: ["uncertain", "Can change"], unknown: ["uncertain", "Not read"], fixed: ["good", "Fixed"], asset: ["neutral", "Stellar asset"] };
 
@@ -835,7 +849,8 @@ function signResult(d, r) {
   const roleLine = (c) => {
     if (c.sac) return null;
     if (c.pending && c.known && c.known.calls_off) return `Can call it off: ${c.known.calls_off}`;
-    if (c.known && c.known.signers) return `Upgrade signer, confirmed by simulation: ${c.known.signers}`;
+    const k = stillKnown(c);
+    if (k && k.signers && ["warn", "danger"].includes(c.verdict.level)) return signerLine(k);
     if (c.verdict.level !== "warn" && c.verdict.level !== "danger") return null;
     const stored = (c.roles || []).filter((x) => !x.pending).slice(0, 3).map((x) => `${x.path} ${short(x.address)}${x.keys && x.keys.n ? ` · ${keysText(x.keys.n, x.keys.of)}` : ""}`);
     return stored.length ? `Stored roles, not confirmed as the upgrade signer: ${stored.join("; ")}` : "No role-like address in its instance storage";
@@ -845,8 +860,8 @@ function signResult(d, r) {
       h("div", { class: "eyebrow" }, r.tx.call && r.tx.call.function ? `Calls ${r.tx.call.function} on ${(knownContract(d, r.tx.call.contract) || {}).name || short(r.tx.call.contract)}` : "Transaction"),
       h("h2", { class: "panel-title" }, r.summary),
       h("p", { class: "summary" }, r.tx.prepared
-        ? "The contracts come from the transaction's own list of what it may touch, including contracts called by other contracts. Each was read live just now; nothing was signed or sent."
-        : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Each was read live just now; nothing was signed or sent."),
+        ? "The contracts come from the transaction's own list of what it may touch, including contracts called by other contracts. Code, storage and keys were read live just now; nothing was signed or sent."
+        : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Code, storage and keys were read live just now; nothing was signed or sent."),
       r.more ? h("p", { class: "tiny muted" }, `${r.more} more contracts were not read.`) : null),
     h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
       h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
@@ -917,12 +932,12 @@ function directoryPage(d) {
       h("div", { class: "thead", "aria-hidden": "true" }, h("span", {}, "Project / contract"), h("span", {}, "Code"), h("span", {}, "Who must sign an upgrade"), h("span", {}, "At once"), h("span", {}, "Look closer")),
       ...rows.slice(0, 600).map((e) => {
         const mapped = d.reports.has(e.contract);
-        const signers = censusSigners(e);
+        const skipped = e.wait_seconds && !e.pending ? skippedLine(d, (e.upgrade || []).flatMap((u) => u.needs.map((n) => n.address))) : "";
         return h("div", { class: "rrow" },
           h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
           h("div", { "data-label": "Code" }, badge(censusCode(e))),
-          h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : signers.length ? signers.join("; ") : e.replaceable ? (e.error ? `Not confirmed: ${e.error}` : "No upgrade call could be simulated") : "Nobody: the code cannot be replaced"),
-          h("div", { "data-label": "At once" }, oneKeyAtOnce(e) ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending || (e.upgrade || []).some((u) => u.needs.some((n) => n.behind && n.behind.delay_seconds))) ? status("uncertain", "After a wait") : status("neutral", "No")),
+          h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : upgradeSigner(e), skipped ? h("div", { class: "muted tiny" }, skipped) : null),
+          h("div", { "data-label": "At once" }, badge(atOnce(e))),
           h("div", { "data-label": "Look closer" }, h("a", { class: "proof-link", href: mapped ? `contract.html?id=${e.contract}` : `index.html?check=${e.contract}` }, mapped ? "Full report ↗" : "Quick check ↗")));
       }));
   };
@@ -933,9 +948,10 @@ function directoryPage(d) {
   return [
     h("section", { class: "pagehead" },
       h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / DIRECTORY"), h("div", { class: "eyebrow" }, "Every contract in StellarExpert's public directory"), h("h1", { class: "h1" }, "The whole", h("br"), h("span", { class: "serif" }, "directory.")),
-        h("p", { class: "lead" }, `A wider, lighter pass than the register: for each of the ${fmt(s.contracts)} contracts listed in StellarExpert's public directory, whether its code can be replaced and whose signature an upgrade takes, confirmed by simulating the upgrade call on mainnet. Published ${dateOf(d.census.generated)}.`)),
+        h("p", { class: "lead" }, `A wider, lighter pass than the register: for each of the ${fmt(s.contracts)} contracts listed in StellarExpert's public directory, whether its code can be replaced and whose signature an upgrade takes, confirmed by simulating the upgrade call on mainnet. Published ${dateOf(d.census.generated)}.`),
+        Date.now() - Date.parse(d.census.generated) > 3 * 86400e3 ? h("p", { class: "summary" }, `This pass is ${Math.floor((Date.now() - Date.parse(d.census.generated)) / 86400e3)} days old: newer ones failed or did not run.`) : null),
       h("div", {}, status("neutral", `${fmt(s.projects)} projects`))),
-    h("section", { class: "stats stats4" }, stat(s.contracts, "Contracts read"), stat(s.replaceable, `Can replace their code (${s.replaceableProjects} projects)`, true), stat(s.oneKey, `One key can replace it at once (${s.oneKeyProjects} projects)`, true), stat(s.withWait, "Replaceable only after a wait")),
+    h("section", { class: "stats stats4" }, stat(s.contracts, "Contracts read"), stat(s.replaceable, `Can replace their code (${s.replaceableProjects} projects)`, true), stat(s.oneKey, `One key can replace it at once (${s.oneKeyProjects} projects)`, true), stat(s.withWait, "Replaceable, normally after a wait")),
     h("section", { style: "margin-bottom:55px" },
       h("div", { class: "search", style: "margin:0 0 6px" }, input), count,
       h("p", { class: "summary" }, (d.census.limits || []).join(" ")),

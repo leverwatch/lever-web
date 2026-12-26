@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -241,6 +241,10 @@ test("an emergency switch is reported only when it was on before the install", (
   assert.equal(f.length, 1);
   assert.equal(f[0].sameTx, true);
   assert.equal(f[0].switch.on.account, OPERATOR);
+  assert.deepEqual([...waitSkippers({ contracts: [{ id: "CPOOL", protocol: "Aquarius", name: "pool" }] }, reports, aqDoc(admin, em))], [[ADMIN, { day: "2026-12-06", protocol: "Aquarius", contracts: 1 }]]);
+  // on and off again days earlier: not tied to this install
+  const early = [aq("set_emergency_mode", "2026-12-01T09:00:00Z", "on1", { flag: true }), aq("set_emergency_mode", "2026-12-01T11:00:00Z", "off1", { flag: false })];
+  assert.equal(switchAround(aqDoc(admin, early), "CPOOL", "2026-12-06T19:57:27Z"), null);
 });
 
 test("engine groups come back with the account that sent them", () => {
@@ -275,7 +279,7 @@ test("waits read from a simulated first step are rounded to hours or days", () =
 
 test("the code label carries the upgrade wait when one was read", () => {
   const r = { code: { kind: "wasm", can_replace_own_code: true }, admin_functions: [{ name: "commit_upgrade", category: "replace_code", simulation: { wait: { seconds: 259200, key: "UpgradeDeadline" } } }] };
-  assert.equal(codeLabel(r).text, "Replaceable after 3 days");
+  assert.equal(codeLabel(r).text, "Replaceable, normally after 3 days");
   assert.equal(codeLabel({ code: { kind: "wasm", can_replace_own_code: true }, admin_functions: [] }).text, "Replaceable");
 });
 
@@ -294,7 +298,7 @@ test("the census reads each contract's code verdict, signers and summary", () =>
   const agg = { contract: "CARVQ", name: "Soroswap aggregator", domain: "soroswap.finance", code: "wasm", replaceable: true, one_key: true, upgrade: [{ function: "upgrade", needs: [{ address: OPERATOR, keys: "1 of 1" }] }] };
   const usdc = { contract: "CCW67", name: "USDC", domain: "circle.com", code: "stellar_asset", replaceable: false, upgrade: [] };
   const lost = { contract: "CX", name: "Gone", domain: "x.io", code: "", replaceable: null, upgrade: [], error: "no instance" };
-  assert.equal(censusCode(aq).text, "Replaceable after 3 days");
+  assert.equal(censusCode(aq).text, "Replaceable, normally after 3 days");
   assert.equal(censusCode(usdc).text, "Stellar asset");
   assert.equal(censusCode(lost).text, "Not read");
   assert.deepEqual(censusSigners(aq), ["GAV5F…J6VS · 2 of 3 keys"]);
@@ -331,7 +335,7 @@ test("a timelock or multisig behind an upgrade is told as its wait and its ways 
 
 test("a full report confirms one key only when the simulated call replaced the code", () => {
   const r = (simulation) => ({ roles: [{ path: "Config.admin", address: ADMIN, held_by: keys(1, 1), pending: false }], admin_functions: [{ name: "upgrade", category: "replace_code", simulation }] });
-  assert.deepEqual(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { replaced_code: true }))), { one_key: true, signers: "GAV5F…J6VS · 1 of 1 key", wait: "" });
+  assert.deepEqual(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { replaced_code: true }))), { one_key: true, addresses: [ADMIN], signers: "GAV5F…J6VS · 1 of 1 key", wait: "" });
   assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`]))).one_key, false);
   assert.equal(confirmedUpgrade(r(sim([`${ADMIN} (Config.admin)`], { wait: { seconds: 259200, key: "D" } }))).wait, "3 days");
   assert.equal(confirmedUpgrade({ roles: [], admin_functions: [] }), null);
@@ -345,4 +349,25 @@ test("any one of several keys counts as one key, a wait or a second signature do
   assert.equal(oneKeyAtOnce(e("1 of 3", false)), false);
   assert.equal(oneKeyAtOnce(e("1 of 1", true, [{ address: OPERATOR, keys: "1 of 1" }])), false);
   assert.equal(oneKeyAtOnce({ upgrade: [] }), false);
+});
+
+test("at once is No only for fixed code, and says how many keys otherwise", () => {
+  const e = (over) => ({ code: "wasm", replaceable: true, upgrade: [], ...over });
+  const up = (keys, at_once, behind) => [{ function: "upgrade", at_once, needs: [{ address: ADMIN, keys, behind }] }];
+  assert.equal(atOnce(e({ replaceable: false })).text, "No");
+  assert.equal(atOnce(e({ replaceable: null })).text, "Not read");
+  assert.equal(atOnce(e({})).text, "Not confirmed");
+  assert.equal(atOnce(e({ upgrade: up("1 of 3", true) })).text, "One key");
+  assert.equal(atOnce(e({ upgrade: up("4 of 7", true) })).text, "Yes, 4 of 7 keys");
+  assert.equal(atOnce(e({ upgrade: up("2 of 3", false) })).text, "Not confirmed");
+  assert.equal(atOnce(e({ upgrade: up("2 of 3", false), wait_seconds: 259200 })).text, "Normally after a wait");
+  const deep = { kind: "contract", roles: [{ role: "OWNER", keys: "contract", behind: { kind: "timelock", delay_seconds: 60, roles: [] } }] };
+  assert.equal(atOnce(e({ upgrade: up("contract", true, deep) })).text, "Normally after a wait");
+  assert.equal(atOnce(e({ upgrade: up("contract", true) })).text, "Yes, by a contract");
+});
+
+test("an unread contract is never described as one that cannot be replaced", () => {
+  assert.equal(upgradeSigner({ replaceable: null, error: "http 503", upgrade: [] }), "Not read: http 503");
+  assert.match(upgradeSigner({ replaceable: false, upgrade: [] }), /cannot be replaced/);
+  assert.equal(matchSplit({ named: 8, through: 7, self: 15 }), "8 signed by the key Lever names, 7 through the contract it names, 15 smart wallets upgrading themselves");
 });
