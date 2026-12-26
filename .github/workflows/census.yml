@@ -12,6 +12,11 @@ on:
         description: "Merge the parts an earlier run already read, instead of reading again (run ID)"
         required: false
         type: string
+      accept_drop:
+        description: "Publish even if counts fell by more than 10% since the last census (only after checking that the drop is real)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -79,7 +84,9 @@ jobs:
           path: census
           key: census-none
           restore-keys: census-
-      - run: |
+      - env:
+          ACCEPT_DROP: ${{ inputs.accept_drop }}
+        run: |
           mkdir -p census
           if [ -f census/census.json ]; then mv census/census.json previous.json; fi
           PREVIOUS_CENSUS=previous.json node scripts/merge-census.mjs census/census.json parts/*/*.json

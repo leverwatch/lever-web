@@ -3,7 +3,7 @@ name: track
 # About every 6 hours: read mainnet, publish a new data version, anchor its hash on the testnet
 # registry and keep the run history. Nothing is committed: state lives in the Actions cache,
 # the built site is an artifact, and Pages deploys only when vars.PAGES_ENABLED is "true".
-# GitHub delays and drops scheduled runs (since 24 Dec it fired every 5 to 9 hours on an hourly
+# GitHub delays and drops scheduled runs (since 24 Dec it fired every 4 to 9 hours on an hourly
 # cron), so the trigger asks for every hour and each run first checks whether the last anchor is
 # older than 2.5 hours; if not, it stops there.
 on:

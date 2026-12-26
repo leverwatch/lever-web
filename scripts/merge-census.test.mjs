@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { merge, problems } from "./merge-census.mjs";
 
 const c = (contract, error = null) => ({ contract, error, replaceable: false, upgrade: [] });
@@ -24,4 +29,20 @@ test("unread contracts and sudden drops are refused, whatever the error says", (
   assert.match(problems(list(470, (i) => (i % 2 ? { replaceable: null, error: "timeout" } : {})))[0], /235 of 470/);
   assert.match(problems(list(120), list(470))[0], /contracts fell from 470 to 120/);
   assert.deepEqual(problems(list(470, () => ({ wait_seconds: null })), list(470)), ["contracts with a wait fell from 470 to 0"]);
+});
+
+test("a real drop is published only when it is accepted by hand, and a bad read never is", () => {
+  const dir = mkdtempSync(join(tmpdir(), "census-"));
+  const file = (name, n, over = {}) => {
+    writeFileSync(join(dir, name), JSON.stringify({ generated: "2026-12-26T04:00:00Z", contracts: Array.from({ length: n }, (_, i) => ({ ...c(`C${i}`), ...over })) }));
+    return join(dir, name);
+  };
+  const script = fileURLToPath(new URL("./merge-census.mjs", import.meta.url));
+  const run = (part, ACCEPT_DROP) => spawnSync(process.execPath, [script, join(dir, "out.json"), part], { env: { ...process.env, PREVIOUS_CENSUS: join(dir, "before.json"), ACCEPT_DROP } }).status;
+  file("before.json", 470);
+  const smaller = file("smaller.json", 300);
+  assert.equal(run(smaller, "false"), 1);
+  assert.equal(run(smaller, "true"), 0);
+  assert.equal(run(file("unread.json", 300, { replaceable: null }), "true"), 1);
+  rmSync(dir, { recursive: true });
 });

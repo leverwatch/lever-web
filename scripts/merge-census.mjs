@@ -1,6 +1,7 @@
 // Joins the parts of a census into one file and refuses a poor one: a contract that could not
 // be read, or an upgrade whose signer hit a rate limit, must stay rare.
-// PREVIOUS_CENSUS, when it names a file, is the last accepted one: a sudden drop against it is refused.
+// PREVIOUS_CENSUS, when it names a file, is the last accepted one: a sudden drop against it is refused,
+// unless ACCEPT_DROP=true says someone looked and the drop is real. The other rules always hold.
 // Usage: node scripts/merge-census.mjs <out.json> <part.json>...
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -42,7 +43,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [out, ...files] = process.argv.slice(2);
   const census = merge(files.map((f) => JSON.parse(readFileSync(f, "utf8"))));
   const prev = process.env.PREVIOUS_CENSUS;
-  const bad = problems(census, prev && existsSync(prev) ? JSON.parse(readFileSync(prev, "utf8")) : null);
+  const compare = prev && process.env.ACCEPT_DROP !== "true" && existsSync(prev);
+  const bad = problems(census, compare ? JSON.parse(readFileSync(prev, "utf8")) : null);
   if (bad.length) {
     console.error(bad.map((b) => `FAIL ${b}`).join("\n"));
     process.exit(1);
