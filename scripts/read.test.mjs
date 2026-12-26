@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit,
+  activityOf, activityLine, historyOf, installedBy, historySplit, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -178,4 +178,36 @@ test("pause and settings calls are grouped; code, control and fund calls stay on
   const s = historySplit([c("config_global_rewards", "set_parameters", "2026-12-25"), c("config_global_rewards", "set_parameters", "2026-12-24"), c("rescue", "move_funds", "2026-12-21"), c("set_fees", "set_parameters", "2026-12-01", OPERATOR), c("upgrade", "replace_code", "2026-11-23"), c("unkill_swap", "pause", "2026-12-06")]);
   assert.deepEqual(s.power.map((x) => x.function), ["rescue", "upgrade"]);
   assert.deepEqual(s.grouped.map((g) => [g.function, g.count, g.latest]), [["config_global_rewards", 2, "2026-12-25"], ["set_fees", 1, "2026-12-01"], ["unkill_swap", 1, "2026-12-06"]]);
+});
+
+test("money is shown in dollars only when the oracle says its base is USD", () => {
+  assert.equal(money(86012345), "86.0M");
+  assert.equal(money(412345), "412k");
+  assert.equal(priced(8700000, { base: "USD" }), "$8.7M");
+  assert.equal(priced(8700000, { base: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75" }), "8.7M CCW67…MI75");
+  assert.equal(priced(5, null), "5 (no base read)");
+});
+
+test("money rows sort by priced total and keep unpriced tokens in units", () => {
+  const values = { oracle: { base: "USD" }, contracts: [
+    { contract: "CA", total: 0.2, holdings: [{ asset: "AQUA:GBNZ", amount: "3278094294807131", value: null, unpriced: "no price" }, { asset: "USDC:GA5Z", amount: "2000000", value: 0.2 }] },
+    { contract: "CB", total: 86e6, holdings: [{ asset: "native", amount: "1", value: 86e6 }] },
+    { contract: "CC", total: 0, holdings: [] },
+    { contract: "CD", total: 0.4, holdings: [{ asset: "USDC:GA5Z", amount: "4000000", value: 0.4 }] },
+  ] };
+  const rows = moneyRows(values);
+  assert.deepEqual(rows.map((r) => r.id), ["CB", "CA"]);
+  assert.equal(rows[1].unpriced[0].asset, "AQUA");
+  assert.equal(Math.round(rows[1].unpriced[0].amount), 327809429);
+  // dust is dropped from the total too, so an unpriced-only contract never shows "$0"
+  assert.equal(rows[1].total, 0);
+});
+
+test("a contract that holds a role elsewhere is found by address, pending roles left out", () => {
+  const reports = new Map([
+    ["CV", { contract: "CV", roles: [] }],
+    ["CU", { contract: "CU", roles: [{ path: "Admin", address: "CV", pending: false }, { path: "PendingAdmin", address: "CV", pending: true }] }],
+  ]);
+  assert.deepEqual(heldElsewhere(reports, "CV"), [{ contract: "CU", path: "Admin" }]);
+  assert.deepEqual(heldElsewhere(reports, "CU"), []);
 });

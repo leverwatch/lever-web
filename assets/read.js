@@ -324,3 +324,52 @@ export function historySplit(list) {
   }
   return { power, grouped: [...groups.values()].sort((a, b) => b.count - a.count) };
 }
+
+// ---------- what contracts hold (values.json, priced by an on-chain oracle) ----------
+
+export function money(n) {
+  if (typeof n !== "number" || !Number.isFinite(n)) return "";
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)}k`;
+  return n.toFixed(0);
+}
+
+// "$" only when the oracle's own base() says USD; otherwise the base is named.
+export function priced(n, oracle) {
+  const base = (oracle || {}).base;
+  return base === "USD" ? `$${money(n)}` : `${money(n)} ${base ? short(base) : "(no base read)"}`;
+}
+
+export function holdingsOf(values, id) {
+  return ((values || {}).contracts || []).find((x) => x.contract === id) || null;
+}
+
+const units = (amount) => Number(amount) / 1e7;
+
+// Contracts holding anything, largest priced total first; unpriced tokens are listed in units.
+// Priced dust under 1 unit of the base is left out, and so is a contract left with nothing.
+export function moneyRows(values) {
+  return ((values || {}).contracts || [])
+    .map((x) => {
+      const priced = (x.holdings || []).filter((hh) => typeof hh.value === "number" && hh.value >= 1);
+      return {
+        id: x.contract,
+        total: priced.reduce((n, hh) => n + hh.value, 0),
+        priced,
+        unpriced: (x.holdings || []).filter((hh) => typeof hh.value !== "number").map((hh) => ({ asset: hh.asset.split(":")[0], amount: units(hh.amount) })),
+      };
+    })
+    .filter((x) => x.priced.length || x.unpriced.length)
+    .sort((a, b) => b.total - a.total);
+}
+
+// Roles this contract holds in other mapped contracts: an upgrade here reaches them too.
+export function heldElsewhere(reports, id) {
+  const out = [];
+  for (const r of reports.values()) {
+    if (r.contract === id) continue;
+    for (const role of activeRoles(r)) if (role.address === id) out.push({ contract: r.contract, path: role.path });
+  }
+  return out;
+}
