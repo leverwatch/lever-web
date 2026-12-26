@@ -27,6 +27,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
+| Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs <site URL or folder>` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | 10 seconds | Node 18+ |
 
