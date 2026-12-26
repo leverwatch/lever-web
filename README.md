@@ -1,24 +1,25 @@
 # lever-web
 
-**Who can change, pause or drain a Stellar contract: a live register, read from the chain.**
+**The site: see who can change a Stellar contract before you trust it with money.**
 
-Before you deposit, you should know who can change the rules. Paste any Stellar mainnet contract address and, in a few seconds, this site tells you whether its code can be replaced and who is stored as its admin, with how many keys. For the 22 contracts it maps in full, every answer links to its evidence: on Stellar mainnet today, one key can replace the code of the Soroswap aggregator v3, and on 23 Nov 2026 that key did, installing the code the aggregator runs now ([transaction a63e8e58…ad33](https://stellar.expert/explorer/public/tx/a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33)).
+Paste a contract address or a transaction. In a few seconds you see whether the code can be replaced, by whom, and how many keys that takes. No wallet needed, and nothing is signed or sent.
 
-[![ci](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml) [![track](https://github.com/leverwatch/lever-web/actions/workflows/track.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/track.yml)
+[![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](https://raw.githubusercontent.com/leverwatch/lever/main/docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
 
-**Live:** [leverwatch.pages.dev](https://leverwatch.pages.dev/) · the same site on GitHub Pages: [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/)
+**[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · [Engine and CLI (lever, start there)](https://github.com/leverwatch/lever) · [Contracts](https://github.com/leverwatch/lever-contracts) · [Open data](https://leverwatch.pages.dev/data/latest.json)
 
-**Links:** [engine and CLI (lever)](https://github.com/leverwatch/lever) · [contracts (lever-contracts)](https://github.com/leverwatch/lever-contracts) · [verify script](scripts/verify.mjs) · [open data](data/) · [anchor log](data/anchors.json)
+[![ci](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml) [![track](https://github.com/leverwatch/lever-web/actions/workflows/track.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/track.yml) Same site on GitHub Pages: [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/).
 
 ## What it has done so far
 
 Since 22 Dec 2026 (the site's first screen shows the live count):
 
-- **22 mainnet contracts mapped** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO (12 since 22 Dec, 10 more since 26 Dec).
-- **Every role account's history** from Horizon: its last transaction, how many of the last 30 days it was active, and the privileged calls it sent in the last 90 days, including calls made from inside a batch, each linked to its mainnet transaction (Alerts page, "History").
-- **What the mapped contracts hold**, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
-- **Data versions anchored on Stellar testnet**: several times a day (GitHub has run it every 5 to 9 hours) the `track` workflow reads every mapped contract again, publishes a new version and records the SHA-256 of its `SHA256SUMS` in the Lever registry. The first is [a08b2afb…18e4](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). Every anchored version is listed with its transaction in [`data/anchors.json`](data/anchors.json) on the published site, and `node scripts/verify.mjs https://leverwatch.pages.dev/` rechecks them with no keys.
-- **Watcher runs**, each comparing every contract with the previous snapshot. None has found a change so far.
+- **470 contracts from 57 projects checked**: the whole of StellarExpert's public directory. One signature can replace the code of 51 of them at once, across 24 projects (26 Dec 2026).
+- **22 contracts mapped in full** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO, with the evidence for each answer.
+- **The last 90 days of admin calls** by every role account, each linked to its mainnet transaction (Alerts page, "History").
+- **About $98M held** by the mapped contracts, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
+- **Every published version recorded on Stellar testnet**, starting with [this one](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). [`data/anchors.json`](https://leverwatch.pages.dev/data/anchors.json) lists them all, and `node scripts/verify.mjs https://leverwatch.pages.dev/` rechecks them with no keys.
+- **Watcher runs** that compare every mapped contract with its previous snapshot. None has found a change so far.
 
 ## Judges: start here
 
@@ -72,7 +73,11 @@ It reads each contract live from public RPC and Horizon. It says one key can rep
 
 ## The track record
 
-`.github/workflows/track.yml` runs several times a day (its trigger is hourly; GitHub has started it every 5 to 9 hours): it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret. The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact. `scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
+`.github/workflows/track.yml` runs several times a day (its trigger is hourly; GitHub has started it every 5 to 9 hours): it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret.
+
+The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact.
+
+`scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
 
 - registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`
 - publisher: `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR`
