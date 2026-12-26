@@ -573,9 +573,10 @@ export function atOnce(e) {
   const now = paths.find((u) => u.at_once);
   if (!now) return { cls: "uncertain", text: "Not confirmed" };
   const [n] = now.needs;
+  if (now.needs.some((x) => x.keys === "missing account")) return { cls: "uncertain", text: "Not now: the signer account does not exist" };
   if (now.needs.length !== 1) return { cls: "danger", text: now.needs.length ? `Yes, ${now.needs.length} signers` : "Yes" };
   if (/^\d+ of \d+$/.test(n.keys)) return { cls: "danger", text: `Yes, ${n.keys} keys` };
-  return { cls: "danger", text: n.behind && n.behind.signers ? `Yes, ${n.behind.signers[0]} of ${n.behind.signers[1]} signers` : "Yes, by a contract" };
+  return { cls: "danger", text: n.behind && n.behind.signers ? `Yes, ${n.behind.signers[0]} of ${n.behind.signers[1]} signers` : n.address.startsWith("C") ? "Yes, by a contract" : "Not confirmed" };
 }
 
 // Who signs, in words; a contract that was not read is never called fixed.
@@ -644,4 +645,43 @@ export function confirmedUpgrade(report) {
   if (!signers.size) return null;
   const w = upgradeWait(report);
   return { one_key: oneKey, addresses: [...signers.keys()], signers: [...signers.entries()].map(([a, k]) => `${short(a)}${k ? ` · ${k}` : ""}`).join("; "), wait: w ? waitText(w.seconds) : "" };
+}
+
+export function dateOf(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+export function nameOf(d, id) {
+  const c = (d.index.contracts || []).find((x) => x.id === id);
+  return c ? `${c.protocol} ${c.name}`.trim() : short(id);
+}
+
+// What Lever already confirmed about a contract, from the full report or the directory census.
+export function knownContract(d, id) {
+  const e = ((d.census || {}).contracts || []).find((x) => x.contract === id);
+  const mapped = d.reports.has(id);
+  if (!e && !mapped) return null;
+  const full = mapped ? confirmedUpgrade(d.reports.get(id)) : null;
+  const wait = full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "";
+  const off = e && e.pending ? (e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") : "";
+  return {
+    name: mapped ? nameOf(d, id) : e.name,
+    mapped,
+    one_key: Boolean((full && full.one_key) || (e && oneKeyAtOnce(e))),
+    signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
+    wait,
+    skipped: wait ? skippedLine(d, full ? full.addresses : e.upgrade.flatMap((u) => u.needs.map((n) => n.address))) : "",
+    wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
+    on: dateOf(e && !full ? d.census.generated : d.index.generated),
+    calls_off: off,
+  };
+}
+
+// "This signer skipped that wait ...", when the history Lever read shows it did.
+export function skippedLine(d, addresses) {
+  d.skippers = d.skippers || waitSkippers(d.index, d.reports, d.keys);
+  const s = addresses.map((a) => d.skippers.get(a)).find(Boolean);
+  return s ? `On ${dateOf(s.day)} this signer skipped the wait, in emergency mode, on ${s.contracts === 1 ? "a" : s.contracts} mapped ${s.protocol} contract${s.contracts === 1 ? "" : "s"}` : "";
 }

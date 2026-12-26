@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, dateOf, nameOf, knownContract, skippedLine,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 import { checkTransaction, verdict, stillKnown } from "./guard.js";
@@ -37,12 +37,6 @@ const status = (cls, text) => h("span", { class: `status ${cls}` }, text);
 const badge = (l) => status(l.cls, l.text);
 const pad2 = (n) => String(n).padStart(2, "0");
 const h2 = (text) => h("h2", { class: "panel-title" }, text);
-
-function dateOf(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
 
 async function getJSON(path) {
   const r = await fetch(path, { cache: "no-store" });
@@ -80,11 +74,6 @@ async function loadChecks(d) {
     out.push({ name: c.name, data: await getJSON(`${d.base}checks/${c.name}.json`) });
   }
   return out;
-}
-
-function nameOf(d, id) {
-  const c = (d.index.contracts || []).find((x) => x.id === id);
-  return c ? `${c.protocol} ${c.name}`.trim() : short(id);
 }
 
 function idLine(id) {
@@ -219,7 +208,7 @@ function findingsSection(d) {
   return h("section", { id: "findings", style: "margin-bottom:56px" },
     h("div", { class: "sectiontop" },
       h("div", {}, h("div", { class: "eyebrow" }, "What Lever found on mainnet"), h("h2", {}, "Keys that were used, and keys that could be.")),
-      h("p", {}, "Computed from the published data on every run: role accounts' history from Horizon, matched to the code each contract runs now. Every claim links to its transaction.")),
+      h("p", {}, "Computed from the published data on every run: role accounts' history from Horizon, matched to the code each contract runs now. Each finding links to its evidence.")),
     h("div", { class: "finding-grid" }, cards));
 }
 
@@ -271,6 +260,7 @@ function lookupForm(d) {
   }
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    quickTurn++; // a check still running must not replace what this one shows
     const pasted = input.value.replace(/\s+/g, "");
     // anything long and base64 is a transaction; it goes in the fragment, which is never sent to a server
     if (pasted.length > 100 && /^[A-Za-z0-9+/=]+$/.test(pasted)) {
@@ -812,34 +802,6 @@ function alertsPage(d) {
 }
 
 // ---------- check before you sign ----------
-
-// What Lever already confirmed about a contract, from the full report or the directory census.
-function knownContract(d, id) {
-  const e = ((d.census || {}).contracts || []).find((x) => x.contract === id);
-  const mapped = d.reports.has(id);
-  if (!e && !mapped) return null;
-  const full = mapped ? confirmedUpgrade(d.reports.get(id)) : null;
-  const wait = full && full.wait ? full.wait : e && e.wait_seconds ? waitText(e.wait_seconds) : "";
-  const off = e && e.pending ? (e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") : "";
-  return {
-    name: mapped ? nameOf(d, id) : e.name,
-    mapped,
-    one_key: Boolean((full && full.one_key) || (e && oneKeyAtOnce(e))),
-    signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
-    wait,
-    skipped: wait ? skippedLine(d, full ? full.addresses : e.upgrade.flatMap((u) => u.needs.map((n) => n.address))) : "",
-    wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
-    on: dateOf(full ? d.index.generated : d.census.generated),
-    calls_off: off,
-  };
-}
-
-// "This signer skipped that wait ...", when the history Lever read shows it did.
-function skippedLine(d, addresses) {
-  d.skippers = d.skippers || waitSkippers(d.index, d.reports, d.keys);
-  const s = addresses.map((a) => d.skippers.get(a)).find(Boolean);
-  return s ? `On ${dateOf(s.day)} this signer skipped the wait, in emergency mode, on ${s.contracts === 1 ? "a" : s.contracts} mapped ${s.protocol} contract${s.contracts === 1 ? "" : "s"}` : "";
-}
 
 const signerLine = (k) => `Upgrade signer, confirmed by simulation on ${k.on}: ${k.signers}${k.skipped ? `. ${k.skipped}` : ""}`;
 

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -363,7 +363,21 @@ test("at once is No only for fixed code, and says how many keys otherwise", () =
   assert.equal(atOnce(e({ upgrade: up("2 of 3", false), wait_seconds: 259200 })).text, "Normally after a wait");
   const deep = { kind: "contract", roles: [{ role: "OWNER", keys: "contract", behind: { kind: "timelock", delay_seconds: 60, roles: [] } }] };
   assert.equal(atOnce(e({ upgrade: up("contract", true, deep) })).text, "Normally after a wait");
-  assert.equal(atOnce(e({ upgrade: up("contract", true) })).text, "Yes, by a contract");
+  const by = (address, keys) => e({ upgrade: [{ function: "upgrade", at_once: true, needs: [{ address, keys }] }] });
+  assert.equal(atOnce(by("CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4", "contract")).text, "Yes, by a contract");
+  assert.equal(atOnce(by(ADMIN, "missing account")).text, "Not now: the signer account does not exist");
+  assert.equal(atOnce(by(ADMIN, "not read")).text, "Not confirmed");
+});
+
+test("what is known about a contract still reads when no census was published", () => {
+  const simulated = { roles: [{ path: "Config.admin", address: ADMIN, held_by: keys(1, 1), pending: false }], code: { hash: "aa" }, admin_functions: [{ name: "upgrade", category: "replace_code", simulation: sim([`${ADMIN} (Config.admin)`], { replaced_code: true }) }] };
+  const fixed = { roles: [], code: { hash: "bb" }, admin_functions: [] };
+  const d = { index: { generated: "2026-12-22T23:11:46Z", contracts: [] }, reports: new Map([["CA", simulated], ["CB", fixed]]), keys: null, census: null };
+  assert.equal(knownContract(d, "CA").one_key, true);
+  assert.equal(knownContract(d, "CB").on, "22 Dec 2026");
+  assert.equal(knownContract(d, "CC"), null);
+  const census = { generated: "2026-12-26T21:00:00Z", contracts: [{ contract: "CB", name: "B", wasm: "bb", upgrade: [] }] };
+  assert.equal(knownContract({ ...d, census }, "CB").on, "26 Dec 2026");
 });
 
 test("an unread contract is never described as one that cannot be replaced", () => {
