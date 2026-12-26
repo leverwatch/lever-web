@@ -76,6 +76,17 @@ const said = await evaluate(`(document.querySelector("#sign-out h2") || document
 console.log(`real swap: ${said}`);
 if (!done) problems.push("the real swap was not checked");
 await shot("desktop-real-swap");
+// the home page's first example, in one click
+await send("Page.navigate", { url: site });
+await until(`document.querySelectorAll(".sign-examples.try button").length === 3`, 20);
+for (const [n, wants] of [[0, "at once"], [1, "after 3 days"], [2, "cannot be replaced"]]) {
+  await evaluate(`document.querySelector("#lookup-result").replaceChildren(), document.querySelectorAll(".sign-examples.try button")[${n}].click()`);
+  await until(`Boolean(document.querySelector(".quick-says, #lookup-result .quick"))`, 30);
+  const answer = await evaluate(`document.querySelector(".quick-says")?.innerText || ""`);
+  console.log(`home example ${n + 1}: ${answer}`);
+  if (!answer.includes(wants)) problems.push(`home example ${n + 1} did not say "${wants}"`);
+  await shot(`desktop-example-${n + 1}`);
+}
 ws.close();
 chrome.kill();
 if (problems.length) { console.error(problems.map((p) => `FAIL ${p}`).join("\n")); process.exit(1); }

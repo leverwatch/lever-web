@@ -10,7 +10,7 @@ import {
   activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
-import { checkTransaction } from "./guard.js";
+import { checkTransaction, verdict } from "./guard.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -252,8 +252,15 @@ function moneySection(d) {
     oracleReport ? null : h("p", { class: "muted tiny", style: "overflow-wrap:anywhere" }, `The oracle itself is not in the register; run lever scan ${o.contract} to see who controls it.`));
 }
 
+// One-click examples with three different answers: at once by one key, after a wait, never.
+const TRY = [
+  ["AllBridge", "CAWGFKEL4XSE7JHVZLFIXSDVK7HNI57VFU4OPVRV7NHECRXCZ3ZNDNTR"],
+  ["An Aquarius pool", "CAB6MICC2WKRT372U3FRPKGGVB5R3FDJSMWSLPF2UJNJPYMBZ76RQVYE"],
+  ["Blend's pool factory", "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU"],
+];
+
 function lookupForm(d) {
-  const out = h("p", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
+  const out = h("div", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
   const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a contract address, or a transaction before you sign it…", autocomplete: "off", spellcheck: "false", required: "" });
   const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "CHECK IT ↗"));
   // index.html?check=C... opens with the quick check of that contract
@@ -279,23 +286,34 @@ function lookupForm(d) {
       location.href = `contract.html?id=${v}`;
       return;
     }
-    runQuick(v, out);
+    runQuick(d, v, out);
   });
-  return [form, out];
+  const examples = h("div", { class: "sign-examples try" }, h("span", { class: "muted tiny" }, "Or try a sample address on mainnet:"), TRY.map(([label, id]) => {
+    const b = h("button", { type: "button", class: "btn outline small" }, label);
+    b.addEventListener("click", () => { input.value = id; form.requestSubmit(); });
+    return b;
+  }));
+  return [form, examples, out];
 }
 
 // Any contract, read live in the browser: can its code be replaced, and who is stored as a role.
-async function runQuick(id, out) {
+let quickTurn = 0;
+async function runQuick(d, id, out) {
+  const mine = ++quickTurn;
   out.replaceChildren(h("span", { class: "quick-wait" }, "Reading the contract from Stellar mainnet…"));
   const started = performance.now();
   let q;
   try {
     q = await quickCheck(id);
   } catch (err) {
+    if (mine !== quickTurn) return;
     out.replaceChildren(h("div", { class: "quick" }, status("uncertain", "Could not read"), h("p", {}, String(err.message || err))));
     return;
   }
+  if (mine !== quickTurn) return; // a newer check was started while this one was reading
   const secs = ((performance.now() - started) / 1000).toFixed(1);
+  const known = knownContract(d, id);
+  const signers = known && known.signers && q.code && q.code.replaceVia.length ? known.signers : "";
   const code = q.externalRef
     ? status("danger", "Code set by its owner")
     : q.sac
@@ -314,6 +332,8 @@ async function runQuick(id, out) {
   };
   out.replaceChildren(h("div", { class: "quick" },
     h("div", { class: "eyebrow" }, `Live quick check · ledger ${fmt(q.ledger)} · read in ${secs} s`),
+    h("p", { class: "quick-says" }, known ? h("b", {}, `${known.name}. `) : null, `${verdict({ ...q, known, now: Date.now() / 1000 }).text}.`),
+    signers ? h("p", { class: "quick-signer" }, `Upgrade signer, confirmed by simulation: ${signers}`) : null,
     h("div", { class: "quick-row" }, code,
       q.externalRef ? h("span", { class: "muted tiny" }, `Its code is whatever ${short(q.externalRef.owner)} stores under "${q.externalRef.tag}", so that owner can change it.`) : null,
       q.code && q.code.replaceVia.length ? h("span", { class: "muted tiny" }, `The Wasm imports ${q.code.replaceVia.join(" and ")}.`) : null),
@@ -321,7 +341,7 @@ async function runQuick(id, out) {
       ? h("ul", { class: "quick-roles" }, q.roles.map((r) => h("li", {}, h("b", {}, r.path), ` · ${short(r.address)} · ${keyText(r)}`, r.pending ? h("span", { class: "muted" }, " · pending, not yet in force") : null)))
       : h("p", { class: "muted tiny" }, "No role-like address in instance storage."),
     q.moreRoles ? h("p", { class: "muted tiny" }, `+${q.moreRoles} more role addresses not read here.`) : null,
-    h("p", { class: "muted tiny quick-note" }, "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
+    h("p", { class: "muted tiny quick-note" }, signers ? "The code, storage and keys were read just now. The upgrade signer comes from Lever's daily directory check, which simulates the upgrade. For the full report run " : "A quick check reads the code, instance storage and account signers only. It does not simulate calls or follow contract holders. For the full report run ", h("span", { class: "mono" }, `lever scan ${id}`), ".")));
 }
 
 // How the headline key is used, with its newest transaction one click away.
@@ -385,7 +405,7 @@ function register(d) {
       h("div", {},
         h("div", { class: "eyebrow" }, `01 / Stellar authority register · ${d.reports.size} contracts mapped`),
         h("h1", { class: "h1" }, "Who holds the", h("br"), h("span", { class: "serif" }, "switch?")),
-        h("p", { class: "lead" }, "Lever reads the powers built into Stellar contracts: who can replace their code, pause them, hand over control, or freeze the funds they hold. Every answer comes from the chain, with the evidence attached."),
+        h("p", { class: "lead" }, "See who can change, pause or drain a Stellar contract, or freeze the funds it holds, before you trust it with money. Every answer comes from the chain, with the evidence attached."),
         lookupForm(d)),
       right),
     recordBar(d),

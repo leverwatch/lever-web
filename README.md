@@ -1,6 +1,6 @@
 # lever-web
 
-**The site: see who can change a Stellar contract before you trust it with money.**
+**The site: see who can change, pause or drain a Stellar contract before you trust it with money.**
 
 Paste a contract address or a transaction. In a few seconds you see whether the code can be replaced, by whom, and how many keys that takes. No wallet needed, and nothing is signed or sent.
 
@@ -25,7 +25,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 
 | Path | What you will see | Time | What you need |
 | --- | --- | --- | --- |
-| Home page: paste any mainnet contract address | Whether its code can be replaced, and each stored role with its key count, read live in your browser | under 1 minute | nothing |
+| [Home page](https://leverwatch.pages.dev/): paste any mainnet contract address, or press one of three sample addresses | Whether its code can be replaced, and each stored role with its key count, read live in your browser | under 1 minute | nothing |
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
