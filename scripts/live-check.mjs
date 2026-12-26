@@ -1,0 +1,83 @@
+// Opens every page of the live site in Chrome, at desktop and phone width, and fails on a page
+// that shows an error, throws in the console or scrolls sideways. Then it checks a real swap on
+// the Check page, end to end against mainnet. Usage: node scripts/live-check.mjs <site URL> [shots folder]
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const site = (process.argv[2] || "").replace(/\/?$/, "/");
+const shots = process.argv[3];
+if (!/^https?:\/\//.test(site)) throw new Error("usage: node scripts/live-check.mjs <site URL> [shots folder]");
+if (shots) mkdirSync(shots, { recursive: true });
+
+const AGG = "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4";
+const pages = [
+  ["home", "", "What it has done so far"],
+  ["check", "sign.html", "Check before"],
+  ["directory", "directory.html", "The whole"],
+  ["contract", `contract.html?id=${AGG}`, "What the admin can do"],
+  ["manifests", "manifests.html", "Trust, then"],
+  ["alerts", "alerts.html", "Track record"],
+];
+const chrome = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 60 && !ws; i++) {
+  await sleep(250);
+  try {
+    const page = (await (await fetch("http://127.0.0.1:9335/json")).json()).find((t) => t.type === "page");
+    if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
+  } catch { /* chrome is still starting */ }
+}
+if (!ws) throw new Error("Chrome did not start");
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0;
+let errors = [];
+const waiting = new Map();
+ws.addEventListener("message", (m) => {
+  const d = JSON.parse(m.data);
+  if (waiting.has(d.id)) { waiting.get(d.id)(d.result || {}); waiting.delete(d.id); }
+  if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+});
+const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
+const until = async (expression, seconds) => {
+  for (let i = 0; i < seconds * 4; i++) { if (await evaluate(expression)) return true; await sleep(250); }
+  return false;
+};
+const shot = async (name) => { if (shots) writeFileSync(join(shots, `${name}.png`), Buffer.from((await send("Page.captureScreenshot", { captureBeyondViewport: false })).data, "base64")); };
+
+await send("Runtime.enable");
+await send("Page.enable");
+const problems = [];
+for (const [width, kind] of [[1440, "desktop"], [360, "phone"]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 500 });
+  for (const [name, path, text] of pages) {
+    errors = [];
+    await send("Page.navigate", { url: site + path });
+    const ready = await until(`!document.querySelector("main")?.hasAttribute("aria-busy") && document.body.innerText.replace(/\\s+/g," ").toLowerCase().includes(${JSON.stringify(text.toLowerCase())})`, 25);
+    const broken = await evaluate(`Boolean(document.querySelector("main .err")) || document.body.innerText.includes("[object HTML")`);
+    const wide = await evaluate("document.documentElement.scrollWidth");
+    if (!ready) problems.push(`${kind} ${name}: "${text}" did not appear`);
+    if (broken) problems.push(`${kind} ${name}: shows an error`);
+    if (wide > width) problems.push(`${kind} ${name}: scrolls sideways (${wide}px)`);
+    if (errors.length) problems.push(`${kind} ${name}: ${errors[0].split("\n")[0]}`);
+    await shot(`${kind}-${name}`);
+    console.log(`${kind} ${name}: ${ready && !broken && wide <= width && !errors.length ? "ok" : "PROBLEM"}`);
+  }
+}
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1400, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: `${site}sign.html` });
+await until(`document.querySelectorAll(".sign-examples button").length > 0`, 20);
+await evaluate(`document.querySelector(".sign-examples button").click()`);
+const done = await until(`/This transaction can run \\d+ contracts/.test(document.querySelector("#sign-out")?.innerText || "")`, 60);
+const said = await evaluate(`(document.querySelector("#sign-out h2") || document.querySelector("#sign-out"))?.innerText || ""`);
+console.log(`real swap: ${said}`);
+if (!done) problems.push("the real swap was not checked");
+await shot("desktop-real-swap");
+ws.close();
+chrome.kill();
+if (problems.length) { console.error(problems.map((p) => `FAIL ${p}`).join("\n")); process.exit(1); }
+console.log("PASS every page of the live site works");
+process.exit(0);
