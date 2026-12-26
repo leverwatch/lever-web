@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -145,7 +145,7 @@ test("activity is worded in days, not in operation counts a single batch can inf
 
 test("an account that sent nothing, or could not be read, says so", () => {
   assert.equal(activityLine({ activity: act({ last_sent: null, history_from_ledger: 59880241 }) }), "Horizon lists no transaction sent by it since ledger 59,880,241, the oldest Horizon keeps.");
-  assert.match(activityLine({ activity: act({ last_sent: { time: "2026-10-05T10:34:57Z", kind: "set_options", tx: "76bf" }, active_days_recent: 0 }) }), /^It last sent a transaction changing its own signers on 5 Oct 2026 and sent nothing/);
+  assert.match(activityLine({ activity: act({ last_sent: { time: "2026-10-05T10:34:57Z", kind: "set_options", tx: "76bf" }, active_days_recent: 0 }) }), /^It last sent a transaction changing its account settings on 5 Oct 2026 and sent nothing/);
   assert.match(activityLine({ activity: act({ active_days_recent: 0 }) }), /sent nothing in the last 30 days/);
   assert.match(activityLine({ error: "HTTP 429" }), /could not be read: HTTP 429/);
 });
@@ -174,10 +174,11 @@ test("the current code is credited to an upgrade only when the call named that e
 });
 
 test("pause and settings calls are grouped; code, control and fund calls stay one per row", () => {
-  const c = (fn, category, time, account = ADMIN) => ({ function: fn, category, time, tx: time, contract: "C1", account, roles: [] });
-  const s = historySplit([c("config_global_rewards", "set_parameters", "2026-12-25"), c("config_global_rewards", "set_parameters", "2026-12-24"), c("rescue", "move_funds", "2026-12-21"), c("set_fees", "set_parameters", "2026-12-01", OPERATOR), c("upgrade", "replace_code", "2026-11-23"), c("unkill_swap", "pause", "2026-12-06")]);
-  assert.deepEqual(s.power.map((x) => x.function), ["rescue", "upgrade"]);
-  assert.deepEqual(s.grouped.map((g) => [g.function, g.count, g.latest]), [["config_global_rewards", 2, "2026-12-25"], ["set_fees", 1, "2026-12-01"], ["unkill_swap", 1, "2026-12-06"]]);
+  const c = (fn, category, time, account = ADMIN, contract = "C1") => ({ function: fn, category, time, tx: time, contract, account, roles: [] });
+  const s = historySplit([c("config_global_rewards", "set_parameters", "2026-12-25"), c("config_global_rewards", "set_parameters", "2026-12-24"), c("rescue", "move_funds", "2026-12-21"), c("set_fees", "set_parameters", "2026-12-01", OPERATOR), c("upgrade", "replace_code", "2026-11-23"), c("unkill_swap", "pause", "2026-12-06", ADMIN, "C2")],
+    [{ function: "commit_upgrade", category: "replace_code", account: ADMIN, roles: [], via: "batch", count: 787, contracts: 405, latest_time: "2026-12-06" }]);
+  assert.deepEqual(s.power.map((x) => x.function), ["upgrade", "rescue"]);
+  assert.deepEqual(s.grouped.map((g) => [g.function, g.count, g.contracts, g.latest]), [["commit_upgrade", 787, 405, "2026-12-06"], ["config_global_rewards", 2, 1, "2026-12-25"], ["set_fees", 1, 1, "2026-12-01"], ["unkill_swap", 1, 1, "2026-12-06"]]);
 });
 
 test("money is shown in dollars only when the oracle says its base is USD", () => {
@@ -210,4 +211,53 @@ test("a contract that holds a role elsewhere is found by address, pending roles 
   ]);
   assert.deepEqual(heldElsewhere(reports, "CV"), [{ contract: "CU", path: "Admin" }]);
   assert.deepEqual(heldElsewhere(reports, "CU"), []);
+});
+
+const aq = (fn, time, tx, extra = {}) => ({ time, contract: "CPOOL", function: fn, category: fn.includes("emergency") ? "pause" : "replace_code", tx, code_hash: null, via: "batch", flag: null, ...extra });
+const aqDoc = (adminCalls, emergencyCalls = []) => ({ accounts: [
+  { account: ADMIN, roles: [{ contract: "CPOOL", path: "Admin", pending: false }], activity: act({ privileged_calls: adminCalls }) },
+  { account: OPERATOR, roles: [{ contract: "CPOOL", path: "EmergencyAdmin", pending: false }], activity: act({ privileged_calls: emergencyCalls }) },
+] });
+
+test("a two-step upgrade is credited to the apply that followed a commit naming the running hash", () => {
+  const doc = aqDoc([aq("apply_upgrade", "2026-12-06T19:57:27Z", "t1"), aq("commit_upgrade", "2026-12-06T19:57:27Z", "t1", { code_hash: "ea1b" })]);
+  const up = installedBy(doc, { contract: "CPOOL", code: { hash: "ea1b" } });
+  assert.equal(up.function, "commit_upgrade and apply_upgrade");
+  assert.equal(up.sameTx, true);
+  assert.equal(up.tx, "t1");
+  // a commit alone installs nothing
+  assert.equal(installedBy(aqDoc([aq("commit_upgrade", "2026-12-06T19:57:27Z", "t1", { code_hash: "ea1b" })]), { contract: "CPOOL", code: { hash: "ea1b" } }), null);
+});
+
+test("an emergency switch is reported only when it was on before the install", () => {
+  const admin = [aq("apply_upgrade", "2026-12-06T19:57:27Z", "t1"), aq("commit_upgrade", "2026-12-06T19:57:27Z", "t1", { code_hash: "ea1b" })];
+  const em = [aq("set_emergency_mode", "2026-12-06T20:00:00Z", "off", { flag: false }), aq("set_emergency_mode", "2026-12-06T18:01:34Z", "on", { flag: true })];
+  const sw = switchAround(aqDoc(admin, em), "CPOOL", "2026-12-06T19:57:27Z");
+  assert.equal(sw.on.tx, "on");
+  assert.equal(sw.off.tx, "off");
+  assert.equal(switchAround(aqDoc(admin, [em[0]]), "CPOOL", "2026-12-06T19:57:27Z"), null);
+  const reports = new Map([["CPOOL", { contract: "CPOOL", code: { hash: "ea1b" } }]]);
+  const f = installFindings({ contracts: [{ id: "CPOOL", protocol: "Aquarius", name: "pool" }] }, reports, aqDoc(admin, em));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].sameTx, true);
+  assert.equal(f[0].switch.on.account, OPERATOR);
+});
+
+test("engine groups come back with the account that sent them", () => {
+  const doc = { accounts: [{ account: ADMIN, roles: [], activity: act({ grouped_calls: [{ function: "commit_upgrade", count: 3, contracts: 2 }] }) }] };
+  assert.deepEqual(groupedOf(doc).map((g) => [g.account, g.count]), [[ADMIN, 3]]);
+});
+
+test("routine repeats are grouped, and code changes come first", () => {
+  const c = (fn, category, time) => ({ function: fn, category, time, tx: time, contract: "C1", account: ADMIN, roles: [] });
+  const claims = Array.from({ length: 6 }, (_, i) => c("claim_protocol_fees", "move_funds", `2026-12-2${i}`));
+  const s = historySplit([...claims, c("apply_upgrade", "replace_code", "2026-12-06"), c("rescue", "move_funds", "2026-12-21")]);
+  assert.deepEqual(s.power.map((x) => x.function), ["apply_upgrade", "rescue"]);
+  assert.deepEqual(s.grouped.map((g) => [g.function, g.count]), [["claim_protocol_fees", 6]]);
+});
+
+test("one role across several contracts is summarised", () => {
+  const roles = [1, 2, 3].map((n) => ({ contract: `C${n}`, path: "SystemFeeAdmin" })).concat([{ contract: "C9", path: "Admin" }]);
+  assert.equal(rolesSummary(roles, (id) => `pool ${id}`), "SystemFeeAdmin of 3 mapped contracts; Admin of pool C9");
+  assert.equal(rolesSummary([], String), "a pending role");
 });

@@ -280,9 +280,17 @@ export function activityLine(entry) {
   const days = a.active_days_recent
     ? `sent transactions on ${a.active_days_recent} of the last ${a.recent_days} days`
     : `sent nothing in the last ${a.recent_days} days`;
-  // set_options is how an account changes its own signers, which is how keys get locked
-  const what = a.last_sent.kind === "set_options" ? "a transaction changing its own signers" : "a transaction";
+  // set_options changes signers, thresholds, flags or home domain; which one is not recorded
+  const what = a.last_sent.kind === "set_options" ? "a transaction changing its account settings" : "a transaction";
   return `It last sent ${what} on ${dayOf(a.last_sent.time)} and ${days}.`;
+}
+
+// "Admin of the Aquarius AMM router", or "SystemFeeAdmin of 5 mapped contracts" when one role repeats.
+export function rolesSummary(roles, nameOf) {
+  if (!roles.length) return "a pending role";
+  const byPath = new Map();
+  for (const r of roles) byPath.set(r.path, [...(byPath.get(r.path) || []), r.contract]);
+  return [...byPath.entries()].map(([path, ids]) => (ids.length === 1 ? `${path} of ${nameOf(ids[0])}` : `${path} of ${ids.length} mapped contracts`)).join("; ");
 }
 
 // Every privileged-looking call made by an account that holds a role, newest first.
@@ -300,29 +308,92 @@ export function historyOf(keys) {
   return out.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
 }
 
-// The upgrade call that put this contract's current code in place, if a role account sent it
-// within the history read: the call names the same Wasm hash the contract runs now.
+// The upgrade that put this contract's current code in place, if a role account sent it within
+// the history read. Direct: an upgrade call naming the running hash. Two steps: a commit naming
+// it, then an apply on the same contract at or after it (Aquarius's commit_upgrade/apply_upgrade).
+const STEP_ONE = /^(commit|propose|schedule|queue|prepare)_/;
+const STEP_TWO = /^(apply|execute|finali[sz]e|complete)_/;
+
 export function installedBy(keys, report) {
   const hash = ((report || {}).code || {}).hash;
   if (!hash) return null;
-  return historyOf(keys).find((c) => c.contract === report.contract && c.category === "replace_code" && c.code_hash === hash) || null;
+  const calls = historyOf(keys).filter((c) => c.contract === report.contract && c.category === "replace_code");
+  const found = [];
+  const direct = calls.find((c) => c.code_hash === hash && !STEP_ONE.test(c.function) && !STEP_TWO.test(c.function) && !/^revert_/.test(c.function));
+  if (direct) found.push({ ...direct, steps: 1 });
+  for (const commit of calls.filter((c) => c.code_hash === hash && STEP_ONE.test(c.function))) {
+    const applies = calls.filter((c) => STEP_TWO.test(c.function) && c.time >= commit.time).sort((a, b) => (a.time < b.time ? -1 : 1));
+    const apply = applies.find((c) => c.tx === commit.tx) || applies[0];
+    if (apply) found.push({ ...apply, function: `${commit.function} and ${apply.function}`, steps: 2, committedBy: commit.account, commitTx: commit.tx, sameTx: apply.tx === commit.tx });
+  }
+  // the newest install is the one whose code is running
+  return found.sort((a, b) => (a.time < b.time ? 1 : -1))[0] || null;
 }
 
-// Code, control and fund calls are listed one by one; pause and settings calls are grouped,
-// since a busy operator can send one every day.
-export const ONE_BY_ONE = ["replace_code", "set_deploy_code", "change_control", "move_funds"];
+// An emergency switch turned on before an install and off after it, on the same contract.
+export function switchAround(keys, contract, time) {
+  const flips = historyOf(keys).filter((c) => c.contract === contract && c.category === "pause" && /emergency/.test(c.function) && typeof c.flag === "boolean");
+  const on = flips.filter((c) => c.flag && c.time <= time).sort((a, b) => (a.time < b.time ? 1 : -1))[0];
+  const off = flips.filter((c) => !c.flag && c.time >= time).sort((a, b) => (a.time < b.time ? -1 : 1))[0];
+  return on ? { on, off: off || null } : null;
+}
 
-export function historySplit(list) {
-  const power = list.filter((c) => ONE_BY_ONE.includes(c.category));
+// Calls folded by the engine into one line per function, with the account that sent them.
+export function groupedOf(keys) {
+  const out = [];
+  for (const e of (keys || {}).accounts || []) {
+    for (const g of (e.activity || {}).grouped_calls || []) out.push({ ...g, account: e.account, roles: (e.roles || []).filter((r) => !r.pending) });
+  }
+  return out.sort((a, b) => b.count - a.count);
+}
+
+// Installs of the running code, grouped by protocol and day, with any emergency switch around them.
+export function installFindings(index, reports, keys) {
   const groups = new Map();
-  for (const c of list.filter((x) => !ONE_BY_ONE.includes(x.category))) {
-    const k = `${c.account}|${c.function}`;
-    const g = groups.get(k) || { function: c.function, category: c.category, account: c.account, roles: c.roles, count: 0, latest: c.time };
-    g.count += 1;
-    if (c.time > g.latest) g.latest = c.time;
+  for (const c of (index || {}).contracts || []) {
+    const r = reports.get(c.id);
+    const up = r && installedBy(keys, r);
+    if (!up) continue;
+    const sw = switchAround(keys, c.id, up.time);
+    const k = `${c.protocol}|${up.time.slice(0, 10)}|${up.account}|${sw ? sw.on.account : ""}`;
+    const g = groups.get(k) || { protocol: c.protocol, day: up.time.slice(0, 10), account: up.account, function: up.function, sameTx: true, switch: sw, contracts: [] };
+    g.contracts.push({ id: c.id, name: c.name, tx: up.tx, time: up.time, switch: sw });
+    g.sameTx = g.sameTx && up.steps === 2 && up.sameTx;
     groups.set(k, g);
   }
-  return { power, grouped: [...groups.values()].sort((a, b) => b.count - a.count) };
+  return [...groups.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
+}
+
+// Code, control and fund calls on mapped contracts are listed one by one; everything else is
+// grouped by account and function, since a busy operator can send hundreds.
+export const ONE_BY_ONE = ["replace_code", "set_deploy_code", "change_control", "move_funds"];
+
+const RANK = { replace_code: 0, change_control: 1, set_deploy_code: 2, move_funds: 3 };
+
+export function historySplit(list, grouped = []) {
+  // code and control changes always get their own row; a fund or deploy-code call repeated
+  // more than 5 times by one account is routine and joins the grouped list
+  const repeats = new Map();
+  for (const c of list) repeats.set(`${c.account}|${c.function}`, (repeats.get(`${c.account}|${c.function}`) || 0) + 1);
+  const routine = (c) => RANK[c.category] >= 2 && repeats.get(`${c.account}|${c.function}`) > 5;
+  const power = list
+    .filter((c) => ONE_BY_ONE.includes(c.category) && !routine(c))
+    .sort((a, b) => RANK[a.category] - RANK[b.category] || (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
+  const groups = new Map();
+  const add = (g, contract) => {
+    const k = `${g.account}|${g.function}|${g.via || ""}`;
+    const x = groups.get(k) || { function: g.function, category: g.category, account: g.account, roles: g.roles, via: g.via || null, count: 0, contracts: 0, seen: new Set(), latest: g.latest };
+    x.count += g.count;
+    // engine groups already count distinct contracts; single rows are counted once per contract
+    if (contract) x.seen.add(contract);
+    else x.contracts += g.contracts;
+    if (g.latest > x.latest) x.latest = g.latest;
+    groups.set(k, x);
+  };
+  for (const c of list.filter((x) => !ONE_BY_ONE.includes(x.category) || routine(x))) add({ ...c, count: 1, latest: c.time }, c.contract);
+  for (const g of grouped) add({ ...g, latest: g.latest_time });
+  const out = [...groups.values()].map(({ seen, ...x }) => ({ ...x, contracts: x.contracts + seen.size }));
+  return { power, grouped: out.sort((a, b) => b.count - a.count) };
 }
 
 // ---------- what contracts hold (values.json, priced by an on-chain oracle) ----------
