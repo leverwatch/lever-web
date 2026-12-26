@@ -10,6 +10,10 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+  # a finished census is published right away
+  workflow_run:
+    workflows: [census]
+    types: [completed]
 
 permissions:
   contents: read
@@ -20,6 +24,7 @@ concurrency:
 
 jobs:
   run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     outputs:
