@@ -74,7 +74,10 @@ export function controlVerdict(role) {
 export function codeLabel(r) {
   const c = r.code || {};
   if (c.kind === "external_ref") return { cls: "danger", text: "Set by its owner" };
-  if (c.kind === "wasm" && c.can_replace_own_code) return { cls: "danger", text: "Replaceable" };
+  if (c.kind === "wasm" && c.can_replace_own_code) {
+    const w = upgradeWait(r);
+    return { cls: "danger", text: w ? `Replaceable after ${waitText(w.seconds)}` : "Replaceable" };
+  }
   return { cls: "neutral", text: "Fixed" };
 }
 
@@ -443,4 +446,46 @@ export function heldElsewhere(reports, id) {
     for (const role of activeRoles(r)) if (role.address === id) out.push({ contract: r.contract, path: role.path });
   }
   return out;
+}
+
+// ---------- waiting times written by a simulated first step (commit_upgrade and the like) ----------
+
+export function waitText(seconds) {
+  if (typeof seconds !== "number" || seconds <= 0) return "";
+  const hours = Math.round(seconds / 3600);
+  if (hours >= 48) return `${Math.round(hours / 24)} days`;
+  if (hours >= 1) return plural(hours, "hour");
+  return plural(Math.max(1, Math.round(seconds / 60)), "minute");
+}
+
+// The wait before this contract's code can be replaced, from simulating its first step.
+export function upgradeWait(report) {
+  const f = ((report || {}).admin_functions || []).find((x) => x.category === "replace_code" && x.simulation && x.simulation.wait);
+  return f ? { function: f.name, seconds: f.simulation.wait.seconds, key: f.simulation.wait.key } : null;
+}
+
+// ---------- Lever checked against real upgrades (upgrade-check.json) ----------
+
+export const UPGRADE_VERDICT = {
+  named_authorized: { cls: "good", text: "Named key signed" },
+  self_authorized: { cls: "good", text: "Wallet signed itself" },
+  through_named: { cls: "good", text: "Through named contract" },
+  not_named: { cls: "danger", text: "Someone else" },
+  not_checked: { cls: "uncertain", text: "Not checked" },
+};
+
+export function upgradeSummary(u) {
+  const list = (u && u.upgrades) || [];
+  const by = (v) => list.filter((x) => x.verdict === v).length;
+  const consistent = by("named_authorized") + by("self_authorized") + by("through_named");
+  return {
+    total: list.length,
+    contracts: new Set(list.map((x) => x.contract)).size,
+    checked: list.length - by("not_checked"),
+    consistent,
+    mismatched: by("not_named"),
+    notChecked: by("not_checked"),
+    from: u && u.from_ledger,
+    to: u && u.to_ledger,
+  };
 }

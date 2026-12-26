@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -260,4 +260,31 @@ test("one role across several contracts is summarised", () => {
   const roles = [1, 2, 3].map((n) => ({ contract: `C${n}`, path: "SystemFeeAdmin" })).concat([{ contract: "C9", path: "Admin" }]);
   assert.equal(rolesSummary(roles, (id) => `pool ${id}`), "SystemFeeAdmin of 3 mapped contracts; Admin of pool C9");
   assert.equal(rolesSummary([], String), "a pending role");
+});
+
+test("waits read from a simulated first step are rounded to hours or days", () => {
+  assert.equal(waitText(259200), "3 days");
+  assert.equal(waitText(259195), "3 days");
+  assert.equal(waitText(7200), "2 hours");
+  assert.equal(waitText(300), "5 minutes");
+  assert.equal(waitText(0), "");
+  const r = { admin_functions: [{ name: "set_fees", category: "set_parameters", simulation: { wait: { seconds: 60, key: "X" } } }, { name: "commit_upgrade", category: "replace_code", simulation: { wait: { seconds: 259200, key: "UpgradeDeadline" } } }] };
+  assert.deepEqual(upgradeWait(r), { function: "commit_upgrade", seconds: 259200, key: "UpgradeDeadline" });
+  assert.equal(upgradeWait({ admin_functions: [] }), null);
+});
+
+test("the code label carries the upgrade wait when one was read", () => {
+  const r = { code: { kind: "wasm", can_replace_own_code: true }, admin_functions: [{ name: "commit_upgrade", category: "replace_code", simulation: { wait: { seconds: 259200, key: "UpgradeDeadline" } } }] };
+  assert.equal(codeLabel(r).text, "Replaceable after 3 days");
+  assert.equal(codeLabel({ code: { kind: "wasm", can_replace_own_code: true }, admin_functions: [] }).text, "Replaceable");
+});
+
+test("the upgrade check counts consistent answers apart from the ones it could not check", () => {
+  const u = { from_ledger: 1, to_ledger: 9, upgrades: [
+    { contract: "C1", verdict: "named_authorized" }, { contract: "C2", verdict: "self_authorized" }, { contract: "C2", verdict: "through_named" },
+    { contract: "C3", verdict: "not_named" }, { contract: "C4", verdict: "not_checked" },
+  ] };
+  const s = upgradeSummary(u);
+  assert.deepEqual([s.total, s.contracts, s.checked, s.consistent, s.mismatched, s.notChecked], [5, 4, 4, 3, 1, 1]);
+  assert.equal(upgradeSummary(null).total, 0);
 });

@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 
@@ -62,12 +62,13 @@ async function loadData() {
   const files = index.watch_files || [];
   const runs = files.includes("runs.json") ? await getJSON(`${base}runs.json`).catch(() => null) : null;
   const alerts = files.includes("alerts.json") ? await getJSON(`${base}alerts.json`).catch(() => null) : null;
+  const upgrades = files.includes("upgrade-check.json") ? await getJSON(`${base}upgrade-check.json`).catch(() => null) : null;
   // the anchor log sits beside the versions, since each run appends to it
   const anchors = await getJSON("data/anchors.json").catch(() => null);
   // versions published before keys.json existed have none
   const keys = await getJSON(`${base}keys.json`).catch(() => null);
   const values = await getJSON(`${base}values.json`).catch(() => null);
-  return { base, index, reports, runs, alerts, keys, values, anchors: Array.isArray(anchors) ? anchors : null };
+  return { base, index, reports, runs, alerts, keys, values, upgrades, anchors: Array.isArray(anchors) ? anchors : null };
 }
 
 async function loadChecks(d) {
@@ -127,13 +128,14 @@ function stats(d) {
 function recordBar(d) {
   const t = trackRecord(d.anchors, d.runs);
   if (!t.anchored && !t.runs) return null;
-  const item = (n, label, href) => h("div", { class: "record-item" }, h("b", {}, fmt(n)), href ? h("a", { href }, label) : h("span", {}, label));
+  const item = (n, label, href) => h("div", { class: "record-item" }, h("b", {}, typeof n === "number" ? fmt(n) : n), href ? h("a", { href }, label) : h("span", {}, label));
   return h("section", { class: "record", "aria-label": "What it has done so far" },
     h("div", { class: "eyebrow" }, "What it has done so far"),
     h("div", { class: "record-items" },
       item(t.anchored, `snapshot${t.anchored === 1 ? "" : "s"} anchored on Stellar testnet`, "alerts.html#record"),
       item(t.runs, `watcher run${t.runs === 1 ? "" : "s"} published`, "alerts.html#runs"),
       item(d.reports.size, "contracts mapped from mainnet", "#register"),
+      d.upgrades && upgradeSummary(d.upgrades).checked ? item(`${upgradeSummary(d.upgrades).consistent}/${upgradeSummary(d.upgrades).checked}`, "mainnet upgrades Lever could check in the last 7 days matched who it names", "alerts.html#upgrades") : null,
       d.keys ? item(historySplit(historyOf(d.keys)).power.length, "code, control and fund calls on mapped contracts by their role accounts in 90 days", "alerts.html#history") : null,
       t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
 }
@@ -171,6 +173,10 @@ function findingsSection(d) {
     const body = g.switch
       ? [`${cap(whoIs(d, g.switch.on.account))} turned emergency mode on for ${g.contracts.length === 1 ? "it" : "them"} ${span(ons)}. ${cap(whoIs(d, g.account))} then replaced the code of ${what}`,
          g.sameTx ? ", committing and applying each upgrade in the same transaction, so no waiting time applied" : "",
+         (() => {
+           const w = g.contracts.map((c) => upgradeWait(d.reports.get(c.id))).find(Boolean);
+           return w ? ` (simulating ${w.function} today shows a normal wait of ${waitText(w.seconds)})` : "";
+         })(),
          `. ${allOff ? `Emergency mode was turned off again after each upgrade, ${offs.length > 1 ? `by ${utcTime(offs[offs.length - 1].time)}` : `at ${utcTime(offs[0].time)}`}.` : "For some of them emergency mode was still on in the history read."} The code they installed is the code running now.`].join("")
       : `${cap(whoIs(d, g.account))} replaced the code of ${what} with ${g.contracts.length === 1 ? "one call" : "these calls"}; the Wasm hash it named is the code running now.`;
     cards.push(h("div", { class: "finding-card" },
@@ -492,7 +498,7 @@ function functionsPanel(r) {
   const rows = fns.map((f) => {
     const s = f.simulation;
     let evidence = [status("neutral", "Not simulated")];
-    if (s && s.succeeded) evidence = [status("good", "Confirmed"), h("div", { class: "proof" }, `Simulation · L ${fmt(s.ledger)}`)];
+    if (s && s.succeeded) evidence = [status("good", "Confirmed"), h("div", { class: "proof" }, `Simulation · L ${fmt(s.ledger)}`), s.wait ? h("div", { class: "proof" }, `Writes ${s.wait.key}: the next step waits ${waitText(s.wait.seconds)}`) : null];
     else if (s) evidence = [status("uncertain", "Simulation failed"), h("div", { class: "proof" }, (s.error || "").replace("HostError: ", ""))];
     return h("tr", {}, h("td", { class: "mono" }, f.signature), h("td", { "data-label": "What it does" }, cap(f.meaning)), h("td", { "data-label": "Who must sign", style: "overflow-wrap:anywhere" }, callerText(f)), h("td", { "data-label": "Evidence" }, evidence));
   });
@@ -702,6 +708,23 @@ function historyPanel(d) {
         h("div", {}, h("strong", { class: "mono" }, g.function), h("div", { class: "muted tiny" }, `${CALL_KIND[g.category] || g.category} · ${plural(g.contracts, "contract")}${g.via ? ` · inside ${g.via} calls` : ""} · last on ${dateOf(g.latest)} · sent by ${short(g.account)}, which holds ${roleText(g)}`))))] : null);
 }
 
+// Every code upgrade the RPC still keeps, and whether its authorization matches who Lever names.
+function upgradesPanel(d) {
+  if (!d.upgrades) return null;
+  const s = upgradeSummary(d.upgrades);
+  const list = d.upgrades.upgrades || [];
+  return h("section", { class: "panel", id: "upgrades", style: "margin-bottom:18px" },
+    h("div", { class: "eyebrow" }, "Checked against real upgrades / every code replacement on mainnet the RPC keeps"),
+    h("h2", { class: "panel-title" }, s.checked ? `${s.consistent} of ${s.checked} upgrades matched who Lever names.` : "No upgrade could be checked."),
+    h("p", { class: "summary", style: "margin-top:0" }, `${plural(s.total, "code upgrade")} in ${plural(s.contracts, "contract")}, ledgers ${fmt(s.from)} to ${fmt(s.to)} (public RPC keeps about 7 days). For each one Lever read the transaction's own authorization entries and compared them with the signer its simulation names for that contract's upgrade function today: the named key signed it, the contract (a smart wallet) authorized itself, or the transaction went through the contract Lever names, such as a governance vote. ${s.notChecked ? `${plural(s.notChecked, "upgrade")} could not be checked because Lever named no signer. ` : ""}An admin changed since an upgrade would show as a mismatch.`),
+    list.map((x) => h("div", { class: "event", style: "grid-template-columns:auto 1fr auto auto" },
+      h("time", {}, `L ${fmt(x.ledger)}`),
+      h("div", {}, h("span", { class: "mono" }, d.reports.has(x.contract) ? nameOf(d, x.contract) : short(x.contract)),
+        h("div", { class: "muted tiny" }, `authorized by ${x.authorized_by.length ? x.authorized_by.map(short).join(", ") : "nobody read"} · Lever names ${x.named.length ? x.named.map(short).join(", ") : "nobody"}${x.note ? ` · ${x.note}` : ""}`)),
+      badge(UPGRADE_VERDICT[x.verdict] || { cls: "uncertain", text: x.verdict }),
+      h("a", { class: "status neutral", href: explorerMainnetTx(x.tx), rel: "noopener", target: "_blank" }, `Tx ${short(x.tx)} ↗`))));
+}
+
 function alertsPage(d) {
   const runs = Array.isArray(d.runs) ? d.runs : [];
   const all = Array.isArray(d.alerts) ? d.alerts : [];
@@ -731,6 +754,7 @@ function alertsPage(d) {
         h("div", { class: "example" }, h("div", { class: "tag" }, "Example · code replaced"), h("p", { style: "margin:8px 0 0" }, "Contract C… : code changed from wasm <old hash> to wasm <new hash>, seen in an executable_update event"), h("p", { class: "muted tiny" }, "ledger and transaction hash appear here")),
         h("p", { class: "summary" }, "A format example. It does not describe anything that happened."))),
     historyPanel(d),
+    upgradesPanel(d),
     recordPanel(d),
     h("section", { class: "panel", id: "runs", style: "margin-bottom:55px" },
       h("div", { class: "eyebrow" }, "Published runs"),

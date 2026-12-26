@@ -52,6 +52,12 @@ if (index) {
       if (existsSync(join(root, "alerts.atom")) && readFileSync(join(root, "alerts.atom"), "utf8") !== feed) fail("alerts.atom at the site root differs from the latest version's feed");
       continue;
     }
+    if (f === "upgrade-check.json") {
+      const u = json(`${base}${f}`);
+      if (u && !Array.isArray(u.upgrades)) fail(`${f}: no upgrades list`);
+      for (const x of (u && u.upgrades) || []) if (!/^[0-9a-f]{64}$/.test(x.tx || "")) fail(`${f}: an upgrade without a transaction hash`);
+      continue;
+    }
     if (!f.endsWith(".json")) fail(`index.json: unexpected watcher file ${f}`);
     const w = json(`${base}${f}`);
     if (w && !Array.isArray(w)) fail(`${f}: not a list`);
