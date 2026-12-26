@@ -16,6 +16,12 @@ const json = (p) => {
 };
 const CID = /^C[A-Z2-7]{55}$/;
 
+for (const page of ["index", "sign", "directory", "contract", "manifests", "alerts"]) {
+  const html = readFileSync(join(root, `${page}.html`), "utf8");
+  for (const tag of ["og:title", "og:description", "og:image", "twitter:card", 'rel="icon"']) if (!html.includes(tag)) fail(`${page}.html: no ${tag}`);
+}
+for (const f of ["assets/card.png", "assets/icon.svg"]) if (!existsSync(join(root, f))) fail(`${f} is missing`);
+
 const latest = json("data/latest.json");
 if (latest && !/^data\/\d{8}T\d{6}Z\/index\.json$/.test(latest.path || "")) fail("data/latest.json: path is not data/<stamp>/index.json");
 const index = latest && json(latest.path);

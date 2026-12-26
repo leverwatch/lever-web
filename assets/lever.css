@@ -35,7 +35,7 @@
 .unclaimed{margin:18px 0 0;padding:14px 16px;background:var(--redbg);border-radius:3px}
 .unclaimed ul{padding:0;margin:8px 0 0}
 .unclaimed li{list-style:none;display:flex;justify-content:space-between;align-items:start;gap:14px;padding:11px 0;border-top:1px solid #e3c9bf;font-size:13px}
-.mhead{font:500 10px/1.2 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#66685F);padding:8px 0}
+.mhead{font:500 12px/1.2 "DM Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#66685F);padding:8px 0}
 
 .ident{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono)}
 .asset-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
@@ -69,7 +69,7 @@
   .table thead{display:none}
   .table tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
   .table td{display:block;border:0;padding:3px 0;overflow-wrap:anywhere}
-  .table td[data-label]:before{content:attr(data-label);display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+  .table td[data-label]:before{content:attr(data-label);display:block;font:12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:6px}
 }
 .evidence b{overflow-wrap:anywhere}
 /* four or more steps do not fit side by side: stack them at every width */
@@ -128,7 +128,7 @@
 .finding-card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);padding:16px 18px}
 .finding-card p{font-size:14px;line-height:1.55;margin:8px 0 10px}
 .finding-links{display:flex;flex-wrap:wrap;gap:6px 14px}
-@media(max-width:420px){.top .nav{gap:9px}.top .nav a{font-size:11px;letter-spacing:-.02em}.top .brand{gap:7px;font-size:16px}.top .brandmark{width:24px;height:24px}}
+@media(max-width:420px){.top .nav{gap:8px}.top .nav a{font-size:12px;letter-spacing:-.045em}.top .brand{gap:7px;font-size:16px}.top .brandmark{width:24px;height:24px}}
 .sign-form{display:grid;gap:10px;max-width:860px}
 .sign-form textarea{width:100%;background:var(--paper);border:1px solid #bdbeb3;border-radius:var(--radius);padding:14px 16px;font:12px/1.5 var(--mono);color:var(--ink);resize:vertical;overflow-wrap:anywhere}
 .sign-form textarea:focus{outline:2px solid var(--green);outline-offset:1px}
