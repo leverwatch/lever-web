@@ -16,8 +16,8 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 
 - **470 contracts from 57 projects checked**: the whole of StellarExpert's public directory. One signature can replace the code of 51 of them at once, across 24 projects (26 Dec 2026).
 - **22 contracts mapped in full** from Blend v2, Soroswap, Aquarius, DeFindex and FxDAO, with the evidence for each answer.
-- **The last 90 days of admin calls** by every role account, each linked to its mainnet transaction (Alerts page, "History").
-- **About $98M held** by the mapped contracts, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
+- **The last 90 days of admin calls** by every role account (Alerts page, "History"). Each code or control change on a mapped contract links to its mainnet transaction; routine calls are counted by function.
+- **About $98M held** on 26 Dec 2026 by the mapped contracts, priced by the oracle the mapped Blend pools use (home page, "Where the money is").
 - **Every published version recorded on Stellar testnet**, starting with [this one](https://stellar.expert/explorer/testnet/tx/a08b2afbf4cc18fdcd756aa2df8340ac0a785a9a8961474ee0506d980eb718e4). [`data/anchors.json`](https://leverwatch.pages.dev/data/anchors.json) lists them all, and `node scripts/verify.mjs https://leverwatch.pages.dev/` rechecks them with no keys.
 - **Watcher runs** that compare every mapped contract with its previous snapshot. None has found a change so far.
 
@@ -61,11 +61,28 @@ Every number and sentence about a contract is rendered from the JSON that `lever
 import { checkTransaction } from "./guard.js"; // needs quick.js beside it
 
 const { summary, contracts } = await checkTransaction(envelopeXdr);
-// summary:   "This transaction can run 17 contracts. One can have its code replaced at once by a single key. ..."
+// summary:   "This transaction can run 17 contracts. Six can have their code replaced."
 // contracts: [{ id, called, pending, code, roles, verdict: { level: "danger" | "warn" | "fixed" | "asset" | "unknown", text } }]
 ```
 
-It reads each contract live from public RPC and Horizon. It says one key can replace the code only when the caller passes `known(id)` with what Lever confirmed by simulation, as the site does; otherwise it says the signer was not confirmed. `scripts/guard.test.mjs` runs it on four real mainnet transactions.
+On its own it reads each contract live from public RPC and Horizon, and says who must sign was not confirmed. To name the signer and warn about a single key, give it what Lever confirmed by simulation. The published data is open to any site:
+
+```js
+import { knownContract } from "./read.js";
+
+const json = async (path) => (await fetch("https://leverwatch.pages.dev/" + path)).json();
+const { path } = await json("data/latest.json");
+const base = path.replace("index.json", "");
+const [index, census] = await Promise.all([json(path), json(base + "census.json")]);
+const mapped = index.contracts.filter((c) => c.ok);
+const reports = new Map(await Promise.all(mapped.map(async (c) => [c.id, await json(`${base}reports/${c.id}.json`)])));
+
+const known = (id) => knownContract({ index, census, reports }, id);
+const { summary } = await checkTransaction(envelopeXdr, { known });
+// "This transaction can run 17 contracts. One can have its code replaced at once by a single key. Five more can have their code replaced."
+```
+
+If a contract's code has changed since Lever confirmed its signer, the module drops that answer and says so. `scripts/guard.test.mjs` runs it on four real mainnet transactions.
 
 ## The live quick check
 
