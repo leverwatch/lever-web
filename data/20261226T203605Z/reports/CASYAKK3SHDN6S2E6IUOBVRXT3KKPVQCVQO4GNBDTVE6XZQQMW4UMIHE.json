@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "d735c3395f59510172cf5cf838823a1389b97cfec6bf24e580e9bd77d2b3e687",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "Controller",
+      "address": "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB",
+      "held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "pending": false
+    }
+  ],
+  "switches": [],
+  "dependencies": [],
+  "admin_functions": [
+    {
+      "name": "set_controller",
+      "signature": "set_controller(manager: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (Controller) (simulated at ledger 66205181)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (Controller)"
+        ],
+        "error": null,
+        "ledger": 66205181,
+        "callers": [
+          "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (Controller)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_freeze_status",
+      "signature": "set_freeze_status(val: bool)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (Controller) (simulated at ledger 66205182)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (Controller)"
+        ],
+        "error": null,
+        "ledger": 66205182,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 65707997",
+      "source": "getLedgerEntries key AAAABgAAAAElgClbkcbfS0TyKODWN57Up9YCrB3DNCOdSevmEGW5RgAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm d735c3395f59510172cf5cf838823a1389b97cfec6bf24e580e9bd77d2b3e687"
+    },
+    {
+      "claim": "signers and thresholds of GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB",
+      "source": "https://horizon.stellar.org/accounts/GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB (last modified at ledger 66121429)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66205182; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

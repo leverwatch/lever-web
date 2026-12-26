@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "425656ba92de98d2ead36a287c740b00dadb9cf191427fe88576067528d0f520",
+    "can_replace_own_code": true,
+    "replace_via": [
+      "update_current_contract_wasm"
+    ],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "Admin",
+      "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "Manager",
+      "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "RewardsAsset",
+      "address": "CDBR4FMYL5WPUDBIXTBEBU2AFEYTDLXVOTRZHXS3JC575C7ZQRKYZQ55"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "upgrade",
+      "signature": "upgrade(hash: BytesN<32>)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "authorization from GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager) (simulated at ledger 66205329)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager)"
+        ],
+        "error": null,
+        "ledger": 66205329,
+        "callers": [],
+        "outsider_succeeded": null,
+        "replaced_code": true
+      }
+    },
+    {
+      "name": "set_admin",
+      "signature": "set_admin(address: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager) (simulated at ledger 66205329)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager)"
+        ],
+        "error": null,
+        "ledger": 66205329,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_manager",
+      "signature": "set_manager(address: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager) (simulated at ledger 66205329)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager)"
+        ],
+        "error": null,
+        "ledger": 66205329,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_pool",
+      "signature": "set_pool(deposit_asset: Address, lock_period: u64, min_deposit: u128)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager) (simulated at ledger 66205329)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (Admin, Manager)"
+        ],
+        "error": null,
+        "ledger": 66205329,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "RewardsAsset",
+      "token": "CDBR4FMYL5WPUDBIXTBEBU2AFEYTDLXVOTRZHXS3JC575C7ZQRKYZQ55",
+      "asset": "FXG:GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "sac_admin_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "balance": {
+        "amount": "589733869135",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 62865018",
+      "source": "getLedgerEntries key AAAABgAAAAHECM/WjJmlcEpwHB7hVKhknylurL+SJODjgQ0W9/pcdQAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports update_current_contract_wasm",
+      "source": "import section of Wasm 425656ba92de98d2ead36a287c740b00dadb9cf191427fe88576067528d0f520"
+    },
+    {
+      "claim": "signers and thresholds of GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "source": "https://horizon.stellar.org/accounts/GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (last modified at ledger 66152131)"
+    },
+    {
+      "claim": "signers and thresholds of GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "source": "https://horizon.stellar.org/accounts/GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (last modified at ledger 66152131)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66205329; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

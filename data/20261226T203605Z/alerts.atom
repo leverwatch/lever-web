@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Lever alerts</title>
+<id>urn:lever:alerts</id>
+<updated>2026-12-26T20:35:01Z</updated>
+<author><name>Lever</name></author>
+</feed>

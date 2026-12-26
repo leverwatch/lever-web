@@ -1,0 +1,421 @@
+{
+  "contracts": [
+    {
+      "contract": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+      "holdings": [
+        {
+          "amount": "244178775513",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "oracle",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 24410.825668263184
+        }
+      ],
+      "total": 24410.825668263184
+    },
+    {
+      "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+      "holdings": [
+        {
+          "amount": "6995345317964208",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156934",
+            "timestamp": 1798317300
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 80931528.40093604
+        },
+        {
+          "amount": "37115538809771",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 3710481.984216274
+        },
+        {
+          "amount": "80780731312",
+          "asset": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+          "found_by": "storage",
+          "price": {
+            "price": "10701150",
+            "timestamp": 1798317300
+          },
+          "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+          "unpriced": null,
+          "value": 8644.467228794087
+        }
+      ],
+      "total": 84650654.85238111
+    },
+    {
+      "contract": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "holdings": [
+        {
+          "amount": "5828353495720",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156934",
+            "timestamp": 1798317300
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 67430.20323217321
+        },
+        {
+          "amount": "81496724340689",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 8147318.808669941
+        },
+        {
+          "amount": "355868241117",
+          "asset": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+          "found_by": "storage",
+          "price": {
+            "price": "10701150",
+            "timestamp": 1798317300
+          },
+          "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+          "unpriced": null,
+          "value": 38081.994284291846
+        }
+      ],
+      "total": 8252831.006186405
+    },
+    {
+      "contract": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "holdings": [
+        {
+          "amount": "2260000",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "oracle",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 0.2259347312
+        },
+        {
+          "amount": "50000",
+          "asset": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+          "found_by": "oracle",
+          "price": {
+            "price": "10701150",
+            "timestamp": 1798317300
+          },
+          "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+          "unpriced": null,
+          "value": 0.005350575
+        }
+      ],
+      "total": 0.23128530619999998
+    },
+    {
+      "contract": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CAM7DY53G63XA4AJRS24Z6VFYAFSSF76C3RZ45BE5YU3FQS5255OOABP",
+      "holdings": [
+        {
+          "amount": "96945675450",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156934",
+            "timestamp": 1798317300
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 1121.5974808107028
+        },
+        {
+          "amount": "11222175661",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 1121.8934696669103
+        }
+      ],
+      "total": 2243.4909504776133
+    },
+    {
+      "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "holdings": [
+        {
+          "amount": "3250252323020932",
+          "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+          "found_by": "storage",
+          "price": null,
+          "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+          "unpriced": "the oracle could not price it: HostError: Error(Contract, #104)",
+          "value": null
+        },
+        {
+          "amount": "10004",
+          "asset": "native",
+          "found_by": "oracle",
+          "price": {
+            "price": "1156934",
+            "timestamp": 1798317300
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 0.00011573967736
+        },
+        {
+          "amount": "2",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "oracle",
+          "price": {
+            "price": "9997112",
+            "timestamp": 1798317300
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 1.9994223999999998e-7
+        }
+      ],
+      "total": 0.0001159396196
+    },
+    {
+      "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+      "holdings": [
+        {
+          "amount": "181999282144994",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156958",
+            "timestamp": 1798317600
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 2105655.2547190795
+        },
+        {
+          "amount": "11702256743692",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997561",
+            "timestamp": 1798317600
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 1169940.2563272214
+        }
+      ],
+      "total": 3275595.5110463006
+    },
+    {
+      "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+      "holdings": [
+        {
+          "amount": "903770332343333",
+          "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+          "found_by": "storage",
+          "price": null,
+          "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+          "unpriced": "the oracle could not price it: HostError: Error(Contract, #104)",
+          "value": null
+        },
+        {
+          "amount": "70580860366480",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156958",
+            "timestamp": 1798317600
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 816590.9104788196
+        },
+        {
+          "amount": "8168997552791",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997561",
+            "timestamp": 1798317600
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 816700.5134287875
+        }
+      ],
+      "total": 1633291.423907607
+    },
+    {
+      "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+      "holdings": [
+        {
+          "amount": "24707065249088521",
+          "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+          "found_by": "storage",
+          "price": null,
+          "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+          "unpriced": "the oracle could not price it: HostError: Error(Contract, #104)",
+          "value": null
+        },
+        {
+          "amount": "38813587211741",
+          "asset": "native",
+          "found_by": "storage",
+          "price": {
+            "price": "1156884",
+            "timestamp": 1798317900
+          },
+          "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+          "unpriced": null,
+          "value": 449028.1802786777
+        }
+      ],
+      "total": 449028.1802786777
+    },
+    {
+      "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+      "holdings": [
+        {
+          "amount": "10396553137018641",
+          "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+          "found_by": "storage",
+          "price": null,
+          "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+          "unpriced": "the oracle could not price it: HostError: Error(Contract, #104)",
+          "value": null
+        },
+        {
+          "amount": "1787413452429",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "storage",
+          "price": {
+            "price": "9997730",
+            "timestamp": 1798317900
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 178700.77095752986
+        }
+      ],
+      "total": 178700.77095752986
+    },
+    {
+      "contract": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+      "holdings": [
+        {
+          "amount": "10000000",
+          "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "found_by": "oracle",
+          "price": {
+            "price": "9997730",
+            "timestamp": 1798317900
+          },
+          "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "unpriced": null,
+          "value": 0.999773
+        }
+      ],
+      "total": 0.999773
+    },
+    {
+      "contract": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CBOOMLVN6JY5AZT523EBAKLXJBNTZHXXLQEBPOKQEXC7WSC474325NBB",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CDVA4UOZKJ7BL2DOJ27MJ7ENXYEUXW4FQGRT4UMRYGUAMTDWDFQ3R6ZI",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+      "holdings": [],
+      "total": 0.0
+    },
+    {
+      "contract": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+      "holdings": [
+        {
+          "amount": "589733869135",
+          "asset": "FXG:GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+          "found_by": "storage",
+          "price": null,
+          "token": "CDBR4FMYL5WPUDBIXTBEBU2AFEYTDLXVOTRZHXS3JC575C7ZQRKYZQ55",
+          "unpriced": "the oracle could not price it: HostError: Error(Contract, #104)",
+          "value": null
+        }
+      ],
+      "total": 0.0
+    },
+    {
+      "contract": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP",
+      "holdings": [],
+      "total": 0.0
+    }
+  ],
+  "oracle": {
+    "assets": [
+      "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+    ],
+    "base": "USD",
+    "contract": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+    "decimals": 7
+  }
+}

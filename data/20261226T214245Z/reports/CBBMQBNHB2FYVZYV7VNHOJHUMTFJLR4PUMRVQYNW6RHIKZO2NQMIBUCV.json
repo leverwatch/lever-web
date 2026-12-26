@@ -1,0 +1,901 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "ea1bcc8e68fded8838af05c9cac5de109f2cce30a318b706521855ca3bf3b17a",
+    "can_replace_own_code": true,
+    "replace_via": [
+      "update_current_contract_wasm"
+    ],
+    "deploys_contracts": true
+  },
+  "roles": [
+    {
+      "path": "Admin",
+      "address": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+      "held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 3,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "EmPauseAdmins[0]",
+      "address": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "EmergencyAdmin",
+      "address": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "OperationsAdmin",
+      "address": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "Operator",
+      "address": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "PauseAdmin",
+      "address": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "SystemFeeAdmin",
+      "address": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [
+    {
+      "path": "EmergencyMode",
+      "value": "false"
+    },
+    {
+      "path": "UpgradeDeadline",
+      "value": "0"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "ConfigStorage",
+      "address": "CAUJNVN5DWOBCKLV5KPR3KRQBKRI7L2X7VOUAWF5FDISVSQNXCEYITPJ"
+    },
+    {
+      "path": "Plane",
+      "address": "CCABO2IQYDWRGGQ4DYQ73CV3ZFDBRZTEQNDDJMFT7JZO54CLS4RYJROY"
+    },
+    {
+      "path": "RewardBoostFeed",
+      "address": "CBKCROE56TU2FTT3C5CVN676PYVLTOQUQDHHH57GLWDY5VOKSCZPGOFN"
+    },
+    {
+      "path": "RewardBoostToken",
+      "address": "CARCKZ66U4AI2545NS4RAF47QVEXG3PRRCDA52H4Q3FDRAGSMP4BRU3W"
+    },
+    {
+      "path": "RewardToken",
+      "address": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK"
+    },
+    {
+      "path": "RewardTokenRegistry[0]",
+      "address": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK"
+    },
+    {
+      "path": "Router",
+      "address": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
+    },
+    {
+      "path": "Token0",
+      "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+    },
+    {
+      "path": "Token1",
+      "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    },
+    {
+      "path": "VaultAddr",
+      "address": "CBEU6WHTPJMWWILPO5FJI7YUH6225ZZSX6MIK3MMR4HRRPZVLUIW6HKI"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "apply_upgrade",
+      "signature": "apply_upgrade(admin: Address)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66205999,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "commit_upgrade",
+      "signature": "commit_upgrade(admin: Address, new_wasm_hash: BytesN<32>, token_new_wasm_hash: BytesN<32>, gauges_new_wasm_hash: BytesN<32>, vault_new_wasm_hash: BytesN<32>)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66205999)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66205999,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "outsider_succeeded": false,
+        "wait": {
+          "seconds": 259200,
+          "key": "UpgradeDeadline"
+        }
+      }
+    },
+    {
+      "name": "finalize_sweep",
+      "signature": "finalize_sweep(admin: Address)",
+      "category": "move_funds",
+      "meaning": "moves funds out",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66206000,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "revert_upgrade",
+      "signature": "revert_upgrade(admin: Address)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66206000,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_emergency_mode",
+      "signature": "set_emergency_mode(emergency_admin: Address, value: bool)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin) (simulated at ledger 66206001)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin)"
+        ],
+        "error": null,
+        "ledger": 66206001,
+        "callers": [
+          "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_rewards_state",
+      "signature": "set_rewards_state(user: Address, state: bool)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "anyone: the call also succeeded for an address that holds no role (simulated at ledger 66206001)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206001,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0])",
+          "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (EmergencyAdmin)",
+          "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (OperationsAdmin)",
+          "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X (Operator)",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)",
+          "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N (SystemFeeAdmin)"
+        ],
+        "outsider_succeeded": true
+      }
+    },
+    {
+      "name": "set_rewards_config",
+      "signature": "set_rewards_config(admin: Address, expired_at: u64, tps: u128)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X (Operator) (each simulated at ledger 66206001)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206001,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X (Operator)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "admin_set_rewards_state",
+      "signature": "admin_set_rewards_state(admin: Address, user: Address, state: bool)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (OperationsAdmin) (each simulated at ledger 66206002)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206002,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (OperationsAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_reward_boost_config",
+      "signature": "set_reward_boost_config(admin: Address, reward_boost_token: Address, reward_boost_feed: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66206002)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206002,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "apply_transfer_ownership",
+      "signature": "apply_transfer_ownership(admin: Address, role_name: Symbol)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66206002,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "commit_transfer_ownership",
+      "signature": "commit_transfer_ownership(admin: Address, role_name: Symbol, new_address: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66206003,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "revert_transfer_ownership",
+      "signature": "revert_transfer_ownership(admin: Address, role_name: Symbol)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #102)",
+        "ledger": 66206004,
+        "callers": [],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "kill_gauges_claim",
+      "signature": "kill_gauges_claim(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0]), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206003)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206003,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0])",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "unkill_gauges_claim",
+      "signature": "unkill_gauges_claim(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206004)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206004,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "kill_swap",
+      "signature": "kill_swap(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0]), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206004)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206004,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0])",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "kill_claim",
+      "signature": "kill_claim(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0]), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206004)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206004,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0])",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "unkill_swap",
+      "signature": "unkill_swap(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206005)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206005,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "kill_deposit",
+      "signature": "kill_deposit(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0]), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206006,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (EmPauseAdmins[0])",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "unkill_claim",
+      "signature": "unkill_claim(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206006,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "unkill_deposit",
+      "signature": "unkill_deposit(admin: Address)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin) (each simulated at ledger 66206006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206006,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (PauseAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "claim_protocol_fees",
+      "signature": "claim_protocol_fees(admin: Address, destination: Address)",
+      "category": "move_funds",
+      "meaning": "moves funds out",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N (SystemFeeAdmin) (each simulated at ledger 66206006)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206006,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N (SystemFeeAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_privileged_addrs",
+      "signature": "set_privileged_addrs(admin: Address, rewards_admin: Address, operations_admin: Address, pause_admin: Address, emergency_pause_admins: Vec<Address>, system_fee_admin: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66206007)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206007,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_protocol_fee_fraction",
+      "signature": "set_protocol_fee_fraction(admin: Address, new_fraction: u32)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from any one of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin), GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (OperationsAdmin) (each simulated at ledger 66206008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206008,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)",
+          "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (OperationsAdmin)"
+        ],
+        "outsider_succeeded": false
+      }
+    },
+    {
+      "name": "set_pools_plane",
+      "signature": "set_pools_plane(admin: Address, plane: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin) (simulated at ledger 66206008)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "error": null,
+        "ledger": 66206008,
+        "callers": [
+          "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (Admin)"
+        ],
+        "outsider_succeeded": false
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "RewardBoostToken",
+      "token": "CARCKZ66U4AI2545NS4RAF47QVEXG3PRRCDA52H4Q3FDRAGSMP4BRU3W",
+      "asset": "ICE:GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "issuer": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 5,
+        "threshold": 15,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "GAXSGZ2JM3LNWOO4WRGADISNMWO4HQLG4QBGUZRKH5ZHL3EQBGX73ICE",
+      "sac_admin_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 5,
+        "threshold": 15,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "RewardToken",
+      "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "sac_admin_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "balance": {
+        "amount": "0",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "RewardTokenRegistry[0]",
+      "token": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+      "asset": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "sac_admin_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "balance": {
+        "amount": "0",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "Token0",
+      "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "asset": "native",
+      "issuer": null,
+      "issuer_held_by": null,
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": null,
+      "sac_admin_held_by": null,
+      "balance": {
+        "amount": "182676873512161",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.",
+      "unresolved": null
+    },
+    {
+      "path": "Token1",
+      "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 4,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": true,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "blocklist",
+          "configure_minter",
+          "get_admin",
+          "get_blocklister",
+          "get_mint_asset",
+          "get_minter_allow_asset",
+          "get_minter_asset_controller",
+          "get_owner",
+          "get_pauser",
+          "get_pending_admin",
+          "get_pending_owner",
+          "is_blocklisted",
+          "pause",
+          "paused",
+          "remove_minter",
+          "swap_mint",
+          "transfer_admin",
+          "transfer_ownership",
+          "unblocklist",
+          "unpause",
+          "update_blocklister",
+          "update_minter_asset_controller",
+          "update_pauser",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=admin",
+            "address": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=blocklister",
+            "address": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=minter_asset_controller",
+            "address": "GBPAINTUTPWAHL5ZXC3S2HZA3SN6M5T7CKWWBP2IFLGIJTNRHO73XZPM",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=pauser",
+            "address": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": {
+        "amount": "11624156598429",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 66205922",
+      "source": "getLedgerEntries key AAAABgAAAAFCyAWnDouK5xX9Wnck9GTKlcePoyNYYbb0ToVl2mwYgAAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports update_current_contract_wasm",
+      "source": "import section of Wasm ea1bcc8e68fded8838af05c9cac5de109f2cce30a318b706521855ca3bf3b17a"
+    },
+    {
+      "claim": "signers and thresholds of GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+      "source": "https://horizon.stellar.org/accounts/GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS (last modified at ledger 66122428)"
+    },
+    {
+      "claim": "signers and thresholds of GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+      "source": "https://horizon.stellar.org/accounts/GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI (last modified at ledger 59038266)"
+    },
+    {
+      "claim": "signers and thresholds of GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+      "source": "https://horizon.stellar.org/accounts/GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM (last modified at ledger 65889226)"
+    },
+    {
+      "claim": "signers and thresholds of GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+      "source": "https://horizon.stellar.org/accounts/GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD (last modified at ledger 66143034)"
+    },
+    {
+      "claim": "signers and thresholds of GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+      "source": "https://horizon.stellar.org/accounts/GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X (last modified at ledger 66201907)"
+    },
+    {
+      "claim": "signers and thresholds of GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+      "source": "https://horizon.stellar.org/accounts/GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK (last modified at ledger 65860285)"
+    },
+    {
+      "claim": "signers and thresholds of GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+      "source": "https://horizon.stellar.org/accounts/GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N (last modified at ledger 66146260)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66206008; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

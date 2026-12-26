@@ -1,0 +1,167 @@
+{
+  "checks": [
+    {
+      "name": "blend",
+      "ok": true
+    },
+    {
+      "name": "soroswap",
+      "ok": true
+    },
+    {
+      "name": "defindex",
+      "ok": true
+    },
+    {
+      "name": "aquarius",
+      "ok": true
+    },
+    {
+      "name": "demo-protocol",
+      "ok": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+      "name": "backstop v2.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "name": "emitter",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+      "name": "pool factory v2.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+      "name": "Comet BLND:USDC v1.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+      "name": "lending pool \"Fixed v2.1\"",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "name": "lending pool \"Fixed\"",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "name": "factory",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "name": "router",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+      "name": "aggregator v3",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CAM7DY53G63XA4AJRS24Z6VFYAFSSF76C3RZ45BE5YU3FQS5255OOABP",
+      "name": "pair XLM/USDC",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "name": "AMM router",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+      "name": "pool XLM/USDC (concentrated)",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+      "name": "pool XLM/USDC (constant product)",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+      "name": "pool AQUA/XLM (constant product)",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+      "name": "pool AQUA/USDC (constant product)",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+      "name": "factory",
+      "ok": true,
+      "protocol": "DeFindex"
+    },
+    {
+      "id": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+      "name": "strategy: Blend autocompound USDC Fixed",
+      "ok": true,
+      "protocol": "DeFindex"
+    },
+    {
+      "id": "CBOOMLVN6JY5AZT523EBAKLXJBNTZHXXLQEBPOKQEXC7WSC474325NBB",
+      "name": "strategy: Blend autocompound USDC Fixed v2.1",
+      "ok": true,
+      "protocol": "DeFindex"
+    },
+    {
+      "id": "CDVA4UOZKJ7BL2DOJ27MJ7ENXYEUXW4FQGRT4UMRYGUAMTDWDFQ3R6ZI",
+      "name": "strategy: Upshift Sentora USDC",
+      "ok": true,
+      "protocol": "DeFindex"
+    },
+    {
+      "id": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+      "name": "vaults",
+      "ok": true,
+      "protocol": "FxDAO"
+    },
+    {
+      "id": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+      "name": "locking pool",
+      "ok": true,
+      "protocol": "FxDAO"
+    },
+    {
+      "id": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP",
+      "name": "USDx",
+      "ok": true,
+      "protocol": "FxDAO"
+    }
+  ],
+  "generated": "2026-12-26T21:53:38Z",
+  "network": "mainnet",
+  "watch_files": [
+    "alerts.json",
+    "runs.json",
+    "census.json",
+    "upgrade-check.json",
+    "alerts.atom"
+  ]
+}

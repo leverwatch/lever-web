@@ -1,0 +1,2225 @@
+{
+  "accounts": [
+    {
+      "account": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+      "activity": {
+        "account": "GA6MA665XVKHTQUZVSMUKUPGT7OREJNCLAZ5ZEH5CXPKYTWFJKZ3YSEK",
+        "active_days_recent": 1,
+        "as_of": "2026-12-26T20:51:45Z",
+        "batched_calls": 324,
+        "complete": true,
+        "contract_calls_recent": 51,
+        "contracts_called_recent": 41,
+        "grouped_calls": [
+          {
+            "category": "pause",
+            "contracts": 93,
+            "count": 94,
+            "function": "kill_swap",
+            "latest_time": "2026-12-06T20:15:22Z",
+            "latest_tx": "6cd5d9ef2b7b3b86b6cf485a8e71437b0be9015622da8cad0cd2d07c7334d248",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 48,
+            "count": 49,
+            "function": "kill_claim",
+            "latest_time": "2026-12-06T20:15:22Z",
+            "latest_tx": "6cd5d9ef2b7b3b86b6cf485a8e71437b0be9015622da8cad0cd2d07c7334d248",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 48,
+            "count": 49,
+            "function": "kill_deposit",
+            "latest_time": "2026-12-06T20:15:22Z",
+            "latest_tx": "6cd5d9ef2b7b3b86b6cf485a8e71437b0be9015622da8cad0cd2d07c7334d248",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 41,
+            "count": 41,
+            "function": "unkill_swap",
+            "latest_time": "2026-12-06T20:15:32Z",
+            "latest_tx": "14d01a312ffb820c30fa12d80631de5137ebc13a48360985c67cce429ea8130d",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 40,
+            "count": 40,
+            "function": "unkill_swap",
+            "latest_time": "2026-12-06T15:34:51Z",
+            "latest_tx": "0cfb3aeb7bd23842a6fecd74513ed2736ca1a757e933032412db252d79db5688",
+            "via": null
+          },
+          {
+            "category": "pause",
+            "contracts": 36,
+            "count": 36,
+            "function": "unkill_claim",
+            "latest_time": "2026-10-06T11:00:42Z",
+            "latest_tx": "a9425314ea89d6275d691e3438303eeae00296e2d931b9582a351711ca30a87f",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 36,
+            "count": 36,
+            "function": "unkill_deposit",
+            "latest_time": "2026-10-06T11:00:42Z",
+            "latest_tx": "a9425314ea89d6275d691e3438303eeae00296e2d931b9582a351711ca30a87f",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "contracts": 13,
+            "count": 13,
+            "function": "kill_gauges_claim",
+            "latest_time": "2026-12-06T20:15:22Z",
+            "latest_tx": "6cd5d9ef2b7b3b86b6cf485a8e71437b0be9015622da8cad0cd2d07c7334d248",
+            "via": "batch"
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-06T20:15:32Z",
+          "tx": "14d01a312ffb820c30fa12d80631de5137ebc13a48360985c67cce429ea8130d"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "unkill_swap",
+            "time": "2026-10-06T10:10:02Z",
+            "tx": "8b8e1e61d9821483e91849ad0d5017846f561d8d686dbca273bee4b016a784ad",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "unkill_deposit",
+            "time": "2026-10-06T10:10:02Z",
+            "tx": "8b8e1e61d9821483e91849ad0d5017846f561d8d686dbca273bee4b016a784ad",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "unkill_claim",
+            "time": "2026-10-06T10:10:02Z",
+            "tx": "8b8e1e61d9821483e91849ad0d5017846f561d8d686dbca273bee4b016a784ad",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "kill_swap",
+            "time": "2026-10-06T09:19:12Z",
+            "tx": "c0e0d2b1957b081c06a281588b964f066ffe7e52dfa6aacd5380176fc1db5389",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "kill_deposit",
+            "time": "2026-10-06T09:19:12Z",
+            "tx": "c0e0d2b1957b081c06a281588b964f066ffe7e52dfa6aacd5380176fc1db5389",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "kill_claim",
+            "time": "2026-10-06T09:19:12Z",
+            "tx": "c0e0d2b1957b081c06a281588b964f066ffe7e52dfa6aacd5380176fc1db5389",
+            "via": "batch"
+          }
+        ],
+        "read_back_to": "2025-11-27T09:53:38Z",
+        "recent_days": 30,
+        "sent_recent": 51
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "PauseAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "PauseAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "PauseAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "PauseAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "PauseAdmin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+      "activity": {
+        "account": "GA6MVTGQDCJPP27IAMG6PSDTWOJYTD3NUTLR2W54ADBCBY7OID5YUDSI",
+        "active_days_recent": 0,
+        "as_of": "2026-12-26T20:51:45Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 0,
+        "contracts_called_recent": 0,
+        "grouped_calls": [],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": null,
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": null,
+        "recent_days": 30,
+        "sent_recent": 0
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "EmPauseAdmins[0]",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "EmPauseAdmins[0]",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "EmPauseAdmins[0]",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "EmPauseAdmins[0]",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "EmPauseAdmins[0]",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P",
+      "activity": {
+        "account": "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P",
+        "active_days_recent": 2,
+        "as_of": "2026-12-26T20:51:45Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 4,
+        "contracts_called_recent": 1,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 4,
+            "function": "set_defindex_fee",
+            "latest_time": "2026-12-12T03:49:07Z",
+            "latest_tx": "70b8d6ad64c58915a14618b58197ac0ddf3e37cbe70440ba9a6436c5e4101ae0",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-12T03:49:07Z",
+          "tx": "70b8d6ad64c58915a14618b58197ac0ddf3e37cbe70440ba9a6436c5e4101ae0"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2025-12-02T15:44:13Z",
+        "recent_days": 30,
+        "sent_recent": 4
+      },
+      "roles": [
+        {
+          "contract": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+          "path": "Admin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+      "activity": {
+        "account": "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS",
+        "active_days_recent": 2,
+        "as_of": "2026-12-26T20:51:50Z",
+        "batched_calls": 3191,
+        "complete": true,
+        "contract_calls_recent": 44,
+        "contracts_called_recent": 1,
+        "grouped_calls": [
+          {
+            "category": "replace_code",
+            "contracts": 400,
+            "count": 775,
+            "function": "commit_upgrade",
+            "latest_time": "2026-12-08T13:41:00Z",
+            "latest_tx": "bb109f3665c5f0729169c2aba796cbd52f9858a5009fd0145d95f71ce7067385",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "contracts": 399,
+            "count": 774,
+            "function": "apply_upgrade",
+            "latest_time": "2026-12-08T13:41:00Z",
+            "latest_tx": "bb109f3665c5f0729169c2aba796cbd52f9858a5009fd0145d95f71ce7067385",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "contracts": 1,
+            "count": 3,
+            "function": "set_swap_fee_contract_wasm",
+            "latest_time": "2026-12-06T21:32:00Z",
+            "latest_tx": "7d769cc6c2c91c82c342692709ce886f8b64b8b4192a1184d714ff01bba3fa38",
+            "via": "batch"
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 1,
+            "function": "set_value",
+            "latest_time": "2026-10-02T17:11:12Z",
+            "latest_tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-08T13:41:00Z",
+          "tx": "bb109f3665c5f0729169c2aba796cbd52f9858a5009fd0145d95f71ce7067385"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "replace_code",
+            "code_hash": "ba2e2579b70bb3bf1df0ce47908b4c490bb17a926d3836fd5fc033e598b556b5",
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T21:30:04Z",
+            "tx": "f90df2171305a312d07483b0eb16d0cd4d17a7307279a9ca044ec979ed1c403d",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T21:30:04Z",
+            "tx": "f90df2171305a312d07483b0eb16d0cd4d17a7307279a9ca044ec979ed1c403d",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "b369fb31aea78d4bae7678405b1b46fe6349ea1b9997cf643fb23ffe72865442",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T21:20:21Z",
+            "tx": "a1d7c2ad2989b0ddfe48b999524d3127fcdab178027af161b1a4d4f38b7e913a",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T21:20:21Z",
+            "tx": "a1d7c2ad2989b0ddfe48b999524d3127fcdab178027af161b1a4d4f38b7e913a",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "c3bf2eb31ad3c7950f263a572faf9a6c6618282e253a398d85b4e7754d10679a",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_rewards_gauge_hash",
+            "time": "2026-12-06T21:20:21Z",
+            "tx": "a1d7c2ad2989b0ddfe48b999524d3127fcdab178027af161b1a4d4f38b7e913a",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "ba2e2579b70bb3bf1df0ce47908b4c490bb17a926d3836fd5fc033e598b556b5",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_pool_hash",
+            "time": "2026-12-06T19:58:28Z",
+            "tx": "a88ac9a0a5baf8b4ac19b16cc92232b52900eb0eea241aecc074dea74289f05b",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "616d95d8dd8ffde2d9697c930fac25dee9a06aff52dfad1c9411c682c41693ea",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_stableswap_pool_hash",
+            "time": "2026-12-06T19:58:28Z",
+            "tx": "a88ac9a0a5baf8b4ac19b16cc92232b52900eb0eea241aecc074dea74289f05b",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "ea1bcc8e68fded8838af05c9cac5de109f2cce30a318b706521855ca3bf3b17a",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_concentrated_pool_hash",
+            "time": "2026-12-06T19:58:28Z",
+            "tx": "a88ac9a0a5baf8b4ac19b16cc92232b52900eb0eea241aecc074dea74289f05b",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "ea1bcc8e68fded8838af05c9cac5de109f2cce30a318b706521855ca3bf3b17a",
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T19:57:27Z",
+            "tx": "4526926cab9b0adaf0c878a3f07953aa34ce05a3a52eef7afde29f1674f7537f",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T19:57:27Z",
+            "tx": "4526926cab9b0adaf0c878a3f07953aa34ce05a3a52eef7afde29f1674f7537f",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "ba2e2579b70bb3bf1df0ce47908b4c490bb17a926d3836fd5fc033e598b556b5",
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "ba2e2579b70bb3bf1df0ce47908b4c490bb17a926d3836fd5fc033e598b556b5",
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "ba2e2579b70bb3bf1df0ce47908b4c490bb17a926d3836fd5fc033e598b556b5",
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-12-06T19:48:15Z",
+            "tx": "0e0cb430fb44ac184489d92c72e7b0314d47df3048fcec6b4de696039568af77",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "2f8e7d7f237eca17e188c4e5d08b73b0065584b3d39f9e1d801993a8510a3107",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-11-19T11:28:23Z",
+            "tx": "060f587341861b30d3c434b62d49d36ed006fe987b535a5771a3165d162ef7ae",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-10-06T09:54:27Z",
+            "tx": "0c0808059fe583f207567f5421f7fe5a1324a085a8f3ba048e3c7334d0ab6a54",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-10-02T18:08:02Z",
+            "tx": "c7710f56e27fb9ac8f5013bcd0b77dff8b9b26cf5a8324a6ed9be482ad1922a6",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-10-02T18:08:02Z",
+            "tx": "c7710f56e27fb9ac8f5013bcd0b77dff8b9b26cf5a8324a6ed9be482ad1922a6",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-10-02T18:08:02Z",
+            "tx": "c7710f56e27fb9ac8f5013bcd0b77dff8b9b26cf5a8324a6ed9be482ad1922a6",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": null,
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "apply_upgrade",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "d691135aade93ff0f7c229e009cde042130a05124cf7202b03d11246b4f9b473",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_pool_hash",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "22dff7242d2bc0ea4a4727b4b2cac33b188304d5945740ad24d8a33a5d22741e",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_stableswap_pool_hash",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "155a17b9929ffb1f9e84bd6ef5c00a4d613c1ab5f4ad4c502d84515250cc2907",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_concentrated_pool_hash",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "72eb5d52c532e78ccc6c8a7f8523c458e03764074717172f69c2539e754ce624",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_token_hash",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "set_deploy_code",
+            "code_hash": "802127e382da37aa26d0be2ef16c053c0606ecceed9daea603d826ead3e168c7",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "set_rewards_gauge_hash",
+            "time": "2026-10-02T17:11:12Z",
+            "tx": "6a12ba022f7480492392505e6af48578d8319d334a85099e1a533b3f729cc2af",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "d691135aade93ff0f7c229e009cde042130a05124cf7202b03d11246b4f9b473",
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-09-29T15:27:01Z",
+            "tx": "1468930e801787f2631c173c5139e5884c042788aef21a4bb32727ee7398e3a0",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "d691135aade93ff0f7c229e009cde042130a05124cf7202b03d11246b4f9b473",
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-09-29T15:27:01Z",
+            "tx": "1468930e801787f2631c173c5139e5884c042788aef21a4bb32727ee7398e3a0",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "d691135aade93ff0f7c229e009cde042130a05124cf7202b03d11246b4f9b473",
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-09-29T15:27:01Z",
+            "tx": "1468930e801787f2631c173c5139e5884c042788aef21a4bb32727ee7398e3a0",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "155a17b9929ffb1f9e84bd6ef5c00a4d613c1ab5f4ad4c502d84515250cc2907",
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-09-29T15:26:46Z",
+            "tx": "bb94640957eb83302cab2195235dcdad7fdf2c1508751d99f0007e61bb18bbeb",
+            "via": "batch"
+          },
+          {
+            "category": "replace_code",
+            "code_hash": "c99539b023df4a28d7857d33ca4c915c2e20fec04f12b125132b84fbdf94dad3",
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": null,
+            "function": "commit_upgrade",
+            "time": "2026-09-29T15:26:36Z",
+            "tx": "adf1c3735fc1b4708cc8615d2f4b6124c3e23b3fd4a45ea97a13b75bc2378772",
+            "via": "batch"
+          }
+        ],
+        "read_back_to": "2026-08-06T00:21:31Z",
+        "recent_days": 30,
+        "sent_recent": 44
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "Admin",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "Admin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "Admin",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "Admin",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "Admin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+      "activity": {
+        "account": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+        "active_days_recent": 0,
+        "as_of": "2026-12-26T20:51:50Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 0,
+        "contracts_called_recent": 0,
+        "grouped_calls": [],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": null,
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": null,
+        "recent_days": 30,
+        "sent_recent": 0
+      },
+      "roles": [
+        {
+          "contract": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+          "path": "Admin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+      "activity": {
+        "account": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+        "active_days_recent": 14,
+        "as_of": "2026-12-26T20:51:50Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 542,
+        "contracts_called_recent": 22,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 9,
+            "count": 10,
+            "function": "set_liquidity_strategy",
+            "latest_time": "2026-12-24T12:00:55Z",
+            "latest_tx": "d2bc3539626c1cbd07a1ac19661dd00ecd3f1c635c860227600a1411a1fcb478",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 4,
+            "count": 9,
+            "function": "add_depositor",
+            "latest_time": "2026-12-14T07:57:52Z",
+            "latest_tx": "10b4598ae75dbe9c06060c677a10d6fb81f520fc858d7fbf580d9bf2c73b8534",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 9,
+            "function": "set_verified",
+            "latest_time": "2026-11-27T17:28:36Z",
+            "latest_tx": "f755b7394cdbe03beb806cd82dc5dc84935931d7f9db8ec9c237ced8f710d61f",
+            "via": null
+          },
+          {
+            "category": "pause",
+            "contracts": 2,
+            "count": 7,
+            "function": "unpause_strategy",
+            "latest_time": "2026-12-21T14:11:57Z",
+            "latest_tx": "a3500623c7bdef8b95388b0c800cea1c67859ded84df40d68c02f6ed4155a52e",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 2,
+            "count": 2,
+            "function": "add_allowed_hash",
+            "latest_time": "2026-12-15T08:48:59Z",
+            "latest_tx": "43aaaccb2451b8406e5046d05d27b686f8ee5a899e978603afe1470e974c0e58",
+            "via": null
+          },
+          {
+            "category": "move_funds",
+            "contracts": 2,
+            "count": 2,
+            "function": "rescue",
+            "latest_time": "2026-12-21T14:12:12Z",
+            "latest_tx": "5386fac7dd3555f831bf1b3e36550820b5acf6bf7abbb675fc1764c13ec107df",
+            "via": null
+          },
+          {
+            "category": "change_control",
+            "contracts": 2,
+            "count": 2,
+            "function": "set_manager",
+            "latest_time": "2026-12-09T09:32:39Z",
+            "latest_tx": "25a6223c8acb4371791dc49e31322be624131d3780071447ecb5a27f69a82652",
+            "via": null
+          },
+          {
+            "category": "change_control",
+            "contracts": 2,
+            "count": 2,
+            "function": "set_rebalance_manager",
+            "latest_time": "2026-12-09T09:32:14Z",
+            "latest_tx": "1a4a4856bd4315a8af489dd4d0420ec4c4a2fecb02c93fc516c686b4c0c5dfa8",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 2,
+            "count": 2,
+            "function": "set_reward_distributor",
+            "latest_time": "2026-12-08T12:59:25Z",
+            "latest_tx": "4de084b07b4b018901c7c2e154ae3ac6f16ae17ea7baf1507821f9fa99dbdbba",
+            "via": null
+          },
+          {
+            "category": "set_deploy_code",
+            "contracts": 1,
+            "count": 1,
+            "function": "approve_vault_code",
+            "latest_time": "2026-11-27T13:40:35Z",
+            "latest_tx": "365ec6ccf92612edf2712db9412c42404778d7b64768db3b065a2bc4b57ddb5e",
+            "via": null
+          },
+          {
+            "category": "pause",
+            "contracts": 1,
+            "count": 1,
+            "function": "pause_strategy",
+            "latest_time": "2026-12-14T08:14:22Z",
+            "latest_tx": "fd452bcc969ce8fee507a6bb48688b1a398e39e20fd1955437808cef76e1beca",
+            "via": null
+          },
+          {
+            "category": "set_deploy_code",
+            "contracts": 1,
+            "count": 1,
+            "function": "set_vault_code",
+            "latest_time": "2026-11-27T13:40:50Z",
+            "latest_tx": "6d6d512eb271d74a48f4645cc1694939c3a4bd096a64b1439039fd219a9c8fbb",
+            "via": null
+          },
+          {
+            "category": "change_control",
+            "contracts": 1,
+            "count": 1,
+            "function": "update_contract_owner",
+            "latest_time": "2026-12-17T13:40:55Z",
+            "latest_tx": "748e797bc0a20960a65b1d21c1e0ace70ffedf38fd7ad38716f084a956fefcfb",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-24T12:00:55Z",
+          "tx": "d2bc3539626c1cbd07a1ac19661dd00ecd3f1c635c860227600a1411a1fcb478"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "replace_code",
+            "code_hash": "72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f",
+            "contract": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+            "flag": null,
+            "function": "upgrade",
+            "time": "2026-11-23T10:00:21Z",
+            "tx": "a63e8e58a88623b4a22a0a4cab19c1514ebcc0d28702f04e384bc615e634ad33",
+            "via": null
+          }
+        ],
+        "read_back_to": "2026-09-11T16:01:38Z",
+        "recent_days": 30,
+        "sent_recent": 582
+      },
+      "roles": [
+        {
+          "contract": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+          "path": "Config.admin",
+          "pending": false
+        },
+        {
+          "contract": "CDVA4UOZKJ7BL2DOJ27MJ7ENXYEUXW4FQGRT4UMRYGUAMTDWDFQ3R6ZI",
+          "path": "Roles.admin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+      "activity": {
+        "account": "GB57YDVGLL2BAVOXHPXYCZR77J4MLPLMGJKFMTUKMHFI2AEGS4SGGW7N",
+        "active_days_recent": 8,
+        "as_of": "2026-12-26T20:51:50Z",
+        "batched_calls": 744,
+        "complete": true,
+        "contract_calls_recent": 141,
+        "contracts_called_recent": 1,
+        "grouped_calls": [
+          {
+            "category": "move_funds",
+            "contracts": 104,
+            "count": 690,
+            "function": "claim_protocol_fees",
+            "latest_time": "2026-12-23T10:45:00Z",
+            "latest_tx": "a79d31cf03b4a9388ab6631ce0fe27e4affd839dac7d953f374339c239fa74ca",
+            "via": "batch"
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "begin_sponsoring_future_reserves",
+          "time": "2026-12-23T10:45:10Z",
+          "tx": "f44dbf0d395df8095e1c8a000fd00d18fce635734f22f0772dfecc6acc4a0183"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-23T06:11:13Z",
+            "tx": "5fe290920786b6e1454800e6ce76585af16eec676b7eebede2fe272dbf076236",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-23T06:09:38Z",
+            "tx": "20d4eb14ff386d44e12f2157bf93f97b6f3b2310bb74b83f8f70a9f5bf7b6eab",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-23T06:09:38Z",
+            "tx": "20d4eb14ff386d44e12f2157bf93f97b6f3b2310bb74b83f8f70a9f5bf7b6eab",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-23T06:07:33Z",
+            "tx": "c0086cf14865789a4f2231c82611a95b100e94dd664ff0ad5329fe556badafb7",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-16T06:09:58Z",
+            "tx": "5d8e6f5d475183d3458d6452c105feeb4986670da6537157b2dbe99f683f05f9",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-16T06:08:18Z",
+            "tx": "ebda0e220530634ffacbf2a6479d016831e3cc106b8b3b2f0110a6b40bf71271",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-16T06:08:18Z",
+            "tx": "ebda0e220530634ffacbf2a6479d016831e3cc106b8b3b2f0110a6b40bf71271",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-16T06:06:38Z",
+            "tx": "8a311e704fb358eb3ff24af63d7adeffe58a00b668af3761eae0c56c7cf8c0cf",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T11:14:29Z",
+            "tx": "5fb11ea8776ee3172cd35343db38b983462dc45df3d84edf62fd02b13984b6cf",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T11:14:29Z",
+            "tx": "5fb11ea8776ee3172cd35343db38b983462dc45df3d84edf62fd02b13984b6cf",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T06:13:23Z",
+            "tx": "64d056e18e9ac13f47599ab22704d5c03171adaebf5c6815f5d80809bf9cf855",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T06:11:08Z",
+            "tx": "9987f1027192d476421b4b748e4516364afbd70ef60ef8c578ff9ea28970b0d7",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T06:11:08Z",
+            "tx": "9987f1027192d476421b4b748e4516364afbd70ef60ef8c578ff9ea28970b0d7",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-09T06:08:53Z",
+            "tx": "3a0dbbffe0c9a1d6e38774a9259f482ee7030fa0865155a5f22a05c70cde63e8",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-02T06:11:03Z",
+            "tx": "3c5e6f0edb296cd83c84fb2e8419759c826cd3e64eec91e387e1a11529934de3",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-02T06:09:08Z",
+            "tx": "cf488b297635d95eb6b6679d9eb8b25441b94bfa3a0377c374d1b1b52dd2cdd8",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-02T06:09:08Z",
+            "tx": "cf488b297635d95eb6b6679d9eb8b25441b94bfa3a0377c374d1b1b52dd2cdd8",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-12-02T06:06:58Z",
+            "tx": "bc8306d52425f35b97c9fa19ddd85b8927125a8a980489502bf55de220ea9bd5",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-25T06:09:57Z",
+            "tx": "8c77313d5d4761dcf0adcaf6aba1f8c2c75a2ebbfbe75540fc061916377332be",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-25T06:08:42Z",
+            "tx": "756be72c5d1bb53d01e2da5d989e2d3e7677420e42a4f0fd16077d37ff7b16cf",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-25T06:08:42Z",
+            "tx": "756be72c5d1bb53d01e2da5d989e2d3e7677420e42a4f0fd16077d37ff7b16cf",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-25T06:07:02Z",
+            "tx": "d35349ac5146042a3f59e33e0c5e895988daa522a43330cfa50f846b15514992",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-18T06:10:47Z",
+            "tx": "2c8071a111c0a96007f56959a950c48f28b9abf57388db34fca393f23a2323f3",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-18T06:08:27Z",
+            "tx": "8c45cac9a80a391c235b6df0aec62ab32bd9c656f321592232b571b0a13a7947",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-18T06:08:27Z",
+            "tx": "8c45cac9a80a391c235b6df0aec62ab32bd9c656f321592232b571b0a13a7947",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-18T06:07:07Z",
+            "tx": "04af07624e39349c886fd241eeafee2d0357e80f2e5f0d8cac1073b384dae780",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-11T06:10:02Z",
+            "tx": "11eaecc40acd05b1b7326653f6f6225d3b4bd59aa23e6d87f1ca04a38496a902",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-11T06:08:47Z",
+            "tx": "a4290ddedb30326896b69017d620c17954e536a048765bb1530714fade2c410d",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-11T06:08:47Z",
+            "tx": "a4290ddedb30326896b69017d620c17954e536a048765bb1530714fade2c410d",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-11T06:07:22Z",
+            "tx": "ac694142b2c38a10cf8388348ecc8b05c0bffb7c6e4a8ce3970c4cb2484d0a14",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-04T06:09:14Z",
+            "tx": "af95a8d1551c7c768c2886ef4de12a487177c2cbe1945a2b2459347f16a75758",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-04T06:07:54Z",
+            "tx": "0104117e2ef8e3fde237afe1682e34d323440dbdc92b4dbc966a5300f884b7d0",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-04T06:07:54Z",
+            "tx": "0104117e2ef8e3fde237afe1682e34d323440dbdc92b4dbc966a5300f884b7d0",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-11-04T06:06:39Z",
+            "tx": "0fa4708e4ba58a09ce340bbc8dd3fb7325b12ec6dc8c362208c8870189949b5e",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-28T06:09:28Z",
+            "tx": "5b94e0d81aba352e1aac8beae3647bfb99c146eb24bbd08c0e9d7972c5cc6582",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-28T06:08:03Z",
+            "tx": "3724b2748e1235c650a2e4890f1e8d803a3b244df735c3168c38d0e0c734b6aa",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-28T06:08:03Z",
+            "tx": "3724b2748e1235c650a2e4890f1e8d803a3b244df735c3168c38d0e0c734b6aa",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-28T06:06:48Z",
+            "tx": "e5f6c19ef27a99d978270a819739b779048f119a674349eef3031f766d8f294f",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-21T06:09:18Z",
+            "tx": "9e28e8902212ab75dd84ba3cbc21d8f8b49c8b0f7e46bfb8553b8f0fe10b0781",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-21T06:08:08Z",
+            "tx": "82bbe89c11af7dd8e38f7839cd6691cfd4bfa24bba9e83c5dc60d98a63db6d77",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-21T06:08:08Z",
+            "tx": "82bbe89c11af7dd8e38f7839cd6691cfd4bfa24bba9e83c5dc60d98a63db6d77",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-21T06:06:38Z",
+            "tx": "ba9d4ea3b7109831e26293e61643df935a62443b8c77d7e58331e9cf6c6cc110",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-14T06:10:17Z",
+            "tx": "96dca2b8e660caadaf196ea8fafd7ded10402da7a774487b32fc0f5050307d9e",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-14T06:08:57Z",
+            "tx": "93611b9d0ded45c8965e0f60cbc6d39416e3d0433f9f087a8baf508a0faaaf97",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-14T06:08:57Z",
+            "tx": "93611b9d0ded45c8965e0f60cbc6d39416e3d0433f9f087a8baf508a0faaaf97",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-14T06:07:27Z",
+            "tx": "022eab0c7e3b0ad7154c976c31759d811a7050f485abdefbe89dc4180bc7ea4b",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-07T06:11:02Z",
+            "tx": "b3a661047458ab9f159bb24e3b80b1efd4e9330389ae935c09bd179bb8bd0b21",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-07T06:09:37Z",
+            "tx": "de87785e527e52451125023043989de377ee54b077686076ceb1b048e1d34438",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-07T06:09:37Z",
+            "tx": "de87785e527e52451125023043989de377ee54b077686076ceb1b048e1d34438",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-10-07T06:07:42Z",
+            "tx": "275f22e1ab87450903d9ccb7e36f9c7297229411069c6bdf4e5ff3a7f97de262",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-09-30T06:11:07Z",
+            "tx": "d717c6f440c999625bc2e08d60f272c59cadb9b1e0b65b7bdf124be795704d13",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-09-30T06:09:12Z",
+            "tx": "9ad25295737fc396092f4f1ea196b7f54b20f0771bff5bf8605a0ec573a90ba8",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-09-30T06:09:12Z",
+            "tx": "9ad25295737fc396092f4f1ea196b7f54b20f0771bff5bf8605a0ec573a90ba8",
+            "via": "batch"
+          },
+          {
+            "category": "move_funds",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": null,
+            "function": "claim_protocol_fees",
+            "time": "2026-09-30T06:07:37Z",
+            "tx": "43f4fa7e51ff80eb34bbd0f8b71884128a2e0f5d4a067a73205555ab28a9b89c",
+            "via": "batch"
+          }
+        ],
+        "read_back_to": "2026-09-16T06:06:24Z",
+        "recent_days": 30,
+        "sent_recent": 247
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "SystemFeeAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "SystemFeeAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "SystemFeeAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "SystemFeeAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "SystemFeeAdmin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+      "activity": {
+        "account": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+        "active_days_recent": 0,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 0,
+        "contracts_called_recent": 0,
+        "grouped_calls": [
+          {
+            "category": "pause",
+            "contracts": 1,
+            "count": 2,
+            "function": "set_status",
+            "latest_time": "2026-11-10T16:38:57Z",
+            "latest_tx": "5dd362339f74f52ecbb6415d81a072a7c4c0943127c1a8c77823559ad524bb06",
+            "via": null
+          },
+          {
+            "category": "change_control",
+            "contracts": 1,
+            "count": 1,
+            "function": "accept_admin",
+            "latest_time": "2026-10-06T00:16:12Z",
+            "latest_tx": "43c512268452b87fd0eadabef12f261d062cc11daff3ccf471b14ae2e255f37e",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-11-10T16:38:57Z",
+          "tx": "5dd362339f74f52ecbb6415d81a072a7c4c0943127c1a8c77823559ad524bb06"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2025-11-24T05:32:08Z",
+        "recent_days": 30,
+        "sent_recent": 0
+      },
+      "roles": [
+        {
+          "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+          "path": "Admin > Owner",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+      "activity": {
+        "account": "GBVQPX2LQ55HLRMLIWBEYVVQL3SZ5RFPRKYLRSLZU4XRIWAXW2KQIMMD",
+        "active_days_recent": 1,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 54,
+        "complete": true,
+        "contract_calls_recent": 2,
+        "contracts_called_recent": 1,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 51,
+            "count": 51,
+            "function": "set_protocol_fee_fraction",
+            "latest_time": "2026-12-23T06:16:18Z",
+            "latest_tx": "2857ee235d59ad5246b6db124ed2b8ed5edd297c824fa0a18a3b06d704afaa58",
+            "via": "batch"
+          },
+          {
+            "category": "change_control",
+            "contracts": 1,
+            "count": 1,
+            "function": "admin_set_rewards_state",
+            "latest_time": "2026-10-06T14:29:22Z",
+            "latest_tx": "77a4afb79715000dc1a3f0798306580fb191a47af0b26f22daea93837d566809",
+            "via": "batch"
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-23T06:16:18Z",
+          "tx": "2857ee235d59ad5246b6db124ed2b8ed5edd297c824fa0a18a3b06d704afaa58"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "change_control",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": true,
+            "function": "admin_set_rewards_state",
+            "time": "2026-10-06T14:29:22Z",
+            "tx": "77a4afb79715000dc1a3f0798306580fb191a47af0b26f22daea93837d566809",
+            "via": "batch"
+          },
+          {
+            "category": "change_control",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": false,
+            "function": "admin_set_rewards_state",
+            "time": "2026-10-06T14:29:22Z",
+            "tx": "77a4afb79715000dc1a3f0798306580fb191a47af0b26f22daea93837d566809",
+            "via": "batch"
+          }
+        ],
+        "read_back_to": "2026-06-01T13:02:44Z",
+        "recent_days": 30,
+        "sent_recent": 2
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "OperationsAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "OperationsAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "OperationsAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "OperationsAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "OperationsAdmin",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+      "activity": {
+        "account": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+        "active_days_recent": 2,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 4,
+        "contracts_called_recent": 2,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 1,
+            "function": "set_fee_to",
+            "latest_time": "2026-11-26T14:52:27Z",
+            "latest_tx": "6e8668d4d270c0e352409cd69b7f20fd2c7ecb92d1b316950f1b85300bef4621",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-24T18:42:30Z",
+          "tx": "d4c47c90094a2f1dc2f6280f6ec88543ee45c00492ca5fecf0aabe4b86f59742"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2026-05-17T17:30:32Z",
+        "recent_days": 30,
+        "sent_recent": 4
+      },
+      "roles": [
+        {
+          "contract": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+          "path": "FeeToSetter",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "activity": {
+        "account": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+        "active_days_recent": 0,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 0,
+        "contracts_called_recent": 0,
+        "grouped_calls": [],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "payment",
+          "time": "2026-07-26T03:51:04Z",
+          "tx": "5e353be769268bc818efd80431302004cf53de9e98c1309ceee54616fff74266"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2026-05-31T00:31:52Z",
+        "recent_days": 30,
+        "sent_recent": 0
+      },
+      "roles": [
+        {
+          "contract": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+          "path": "CoreState.admin",
+          "pending": false
+        },
+        {
+          "contract": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+          "path": "CoreState.protocol_manager",
+          "pending": false
+        },
+        {
+          "contract": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+          "path": "Admin",
+          "pending": false
+        },
+        {
+          "contract": "CDCART6WRSM2K4CKOAOB5YKUVBSJ6KLOVS7ZEJHA4OAQ2FXX7JOHLXIP",
+          "path": "Manager",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP",
+      "activity": {
+        "account": "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP",
+        "active_days_recent": 18,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 134,
+        "contracts_called_recent": 7,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 3,
+            "count": 11,
+            "function": "add_depositor",
+            "latest_time": "2026-12-14T07:58:32Z",
+            "latest_tx": "cac59d2ed80a3bdbb5ea67eb6ea99a390d852348fb6740d8739e314af033a7df",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 2,
+            "count": 2,
+            "function": "add_allowed_hash",
+            "latest_time": "2026-12-15T08:49:34Z",
+            "latest_tx": "e53cb1074f0a8a18d24a2dd33b913a87ae6e3d0107d651194c747a260918981f",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-26T19:15:24Z",
+          "tx": "efda49e17406cc1335fbf269edf4c69f67e61ad26ee56cfdf30b0fc64be75c74"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2026-09-01T18:38:25Z",
+        "recent_days": 30,
+        "sent_recent": 134
+      },
+      "roles": [
+        {
+          "contract": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+          "path": "Keeper",
+          "pending": false
+        },
+        {
+          "contract": "CBOOMLVN6JY5AZT523EBAKLXJBNTZHXXLQEBPOKQEXC7WSC474325NBB",
+          "path": "Keeper",
+          "pending": false
+        },
+        {
+          "contract": "CDVA4UOZKJ7BL2DOJ27MJ7ENXYEUXW4FQGRT4UMRYGUAMTDWDFQ3R6ZI",
+          "path": "Roles.keeper",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB",
+      "activity": {
+        "account": "GCDCMUEJDUWPXXXKYN6CMUCFRTNYJJEHKZUYE6SRSIMN7BERASCHDREB",
+        "active_days_recent": 0,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 0,
+        "complete": true,
+        "contract_calls_recent": 0,
+        "contracts_called_recent": 0,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 3,
+            "function": "queue_set_reserve",
+            "latest_time": "2026-09-30T14:58:07Z",
+            "latest_tx": "a1c0c9ecb6612fec4262eea37eeee2ed15800982a93544fef7b65361838dd69d",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 3,
+            "function": "set_reserve",
+            "latest_time": "2026-09-30T14:58:17Z",
+            "latest_tx": "4cb78c984d1af00948cdaeca17d087164af46d6664c4cff95abe8539a69389e2",
+            "via": null
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 1,
+            "function": "set_emissions_config",
+            "latest_time": "2026-09-30T14:58:27Z",
+            "latest_tx": "1e7059dd4acfe21a249701fde7f533224f55f48eda1476d6ba56f1a078feccf0",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "set_options",
+          "time": "2026-10-05T10:34:57Z",
+          "tx": "76bfb80108be6397e2338d31517e8fee117e65a4c89eb3ddbb0228a4623cb543"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "change_control",
+            "code_hash": null,
+            "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+            "flag": null,
+            "function": "propose_admin",
+            "time": "2026-10-05T09:17:47Z",
+            "tx": "527b240754c422928c1208be4f4136cc6bce1bcd6997f1b809dc6c41e43d09ec",
+            "via": null
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+            "flag": null,
+            "function": "set_status",
+            "time": "2026-09-30T14:58:37Z",
+            "tx": "19e8036e41bc96593c62ae5552f49a104c3049f4ab27a40bffef9410ce5f9096",
+            "via": null
+          }
+        ],
+        "read_back_to": "2026-09-30T14:42:57Z",
+        "recent_days": 30,
+        "sent_recent": 0
+      },
+      "roles": [
+        {
+          "contract": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+          "path": "Controller",
+          "pending": false
+        }
+      ]
+    },
+    {
+      "account": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+      "activity": {
+        "account": "GCGZ6E5RBUKLNB4VZ5RC65C4QMBSBJ3COVRRJCWAMCXJC36LB7YYWEKM",
+        "active_days_recent": 3,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 834,
+        "complete": true,
+        "contract_calls_recent": 20,
+        "contracts_called_recent": 1,
+        "grouped_calls": [
+          {
+            "category": "pause",
+            "contracts": 393,
+            "count": 822,
+            "function": "set_emergency_mode",
+            "latest_time": "2026-12-08T13:42:55Z",
+            "latest_tx": "b180879f0e631e9fc541be9c0e49b64706445b8e051d40d635105a72ba30c976",
+            "via": "batch"
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-08T13:42:55Z",
+          "tx": "b180879f0e631e9fc541be9c0e49b64706445b8e051d40d635105a72ba30c976"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T21:32:50Z",
+            "tx": "06e4f40d262ccca892ad992016a68979bfa701c374567194abdb81ea828312c4",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T21:32:50Z",
+            "tx": "06e4f40d262ccca892ad992016a68979bfa701c374567194abdb81ea828312c4",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:49:12Z",
+            "tx": "faa2d7e753ece03267983c5db54399af4a5a685784d30b3eefa8d8e0ef4011e9",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:49:12Z",
+            "tx": "faa2d7e753ece03267983c5db54399af4a5a685784d30b3eefa8d8e0ef4011e9",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:00:00Z",
+            "tx": "b52ccdb159d4ce6388f81edca3aa89af28dc825f4c929cf54b1b5e7feb1c3a8e",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:00:00Z",
+            "tx": "b52ccdb159d4ce6388f81edca3aa89af28dc825f4c929cf54b1b5e7feb1c3a8e",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:00:00Z",
+            "tx": "b52ccdb159d4ce6388f81edca3aa89af28dc825f4c929cf54b1b5e7feb1c3a8e",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": false,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T20:00:00Z",
+            "tx": "b52ccdb159d4ce6388f81edca3aa89af28dc825f4c929cf54b1b5e7feb1c3a8e",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T18:01:34Z",
+            "tx": "f9ab9df59a81b2771845a12dcc909c09196c8e8aa05ab37f8c8ac6bc6209fc13",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T18:01:34Z",
+            "tx": "f9ab9df59a81b2771845a12dcc909c09196c8e8aa05ab37f8c8ac6bc6209fc13",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T18:01:34Z",
+            "tx": "f9ab9df59a81b2771845a12dcc909c09196c8e8aa05ab37f8c8ac6bc6209fc13",
+            "via": "batch"
+          },
+          {
+            "category": "pause",
+            "code_hash": null,
+            "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+            "flag": true,
+            "function": "set_emergency_mode",
+            "time": "2026-12-06T18:01:34Z",
+            "tx": "f9ab9df59a81b2771845a12dcc909c09196c8e8aa05ab37f8c8ac6bc6209fc13",
+            "via": "batch"
+          }
+        ],
+        "read_back_to": "2026-04-29T10:37:53Z",
+        "recent_days": 30,
+        "sent_recent": 20
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "EmergencyAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "FutureEmergencyAdmin",
+          "pending": true
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "EmergencyAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "EmergencyAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "FutureEmergencyAdmin",
+          "pending": true
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "EmergencyAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "FutureEmergencyAdmin",
+          "pending": true
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "EmergencyAdmin",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "FutureEmergencyAdmin",
+          "pending": true
+        }
+      ]
+    },
+    {
+      "account": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+      "activity": {
+        "account": "GCXYKA3BM574WC6TWESEDUGUJTNQ5SVCFMHWLQ634H5FTE7FYPV3JH3X",
+        "active_days_recent": 30,
+        "as_of": "2026-12-26T20:51:55Z",
+        "batched_calls": 6968,
+        "complete": false,
+        "contract_calls_recent": 1833,
+        "contracts_called_recent": 4,
+        "grouped_calls": [
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 2951,
+            "function": "config_pool_rewards",
+            "latest_time": "2026-12-26T16:02:02Z",
+            "latest_tx": "249b69735ae90cf08abb581452378f0c2705ad6f1b40061adf75e08f5882fe9d",
+            "via": "batch"
+          },
+          {
+            "category": "set_parameters",
+            "contracts": 1,
+            "count": 61,
+            "function": "config_global_rewards",
+            "latest_time": "2026-12-26T16:00:22Z",
+            "latest_tx": "2a7139159de8bc4746ee6d9b9c83c15a120d700763d4791376fb2a2b4b80d686",
+            "via": null
+          }
+        ],
+        "history_days": 90,
+        "history_from_ledger": 59897521,
+        "last_sent": {
+          "kind": "invoke_host_function",
+          "time": "2026-12-26T16:03:17Z",
+          "tx": "b561b20e987188608247952e60dcd699bb4ef73ec93794e2790664fa55626009"
+        },
+        "limits": [
+          "Counts only operations this account sent. A Soroban admin can also authorize a call inside a transaction someone else sends; Horizon does not list those under the admin.",
+          "Privileged calls are picked by function name, the same way admin functions are listed: a name is a strong hint, not proof of what the call changed.",
+          "Failed transactions are not counted.",
+          "Horizon keeps history only from history_from_ledger on; anything older cannot be seen here.",
+          "Calls made from inside a batch are found when the batch passes each call as a contract address, a function name and a list of arguments; a batch built another way is counted as one call by its own name."
+        ],
+        "privileged_calls": [],
+        "read_back_to": "2026-11-26T04:01:30Z",
+        "recent_days": 30,
+        "sent_recent": 1913
+      },
+      "roles": [
+        {
+          "contract": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+          "path": "Operator",
+          "pending": false
+        },
+        {
+          "contract": "CBBMQBNHB2FYVZYV7VNHOJHUMTFJLR4PUMRVQYNW6RHIKZO2NQMIBUCV",
+          "path": "Operator",
+          "pending": false
+        },
+        {
+          "contract": "CA6PUJLBYKZKUEKLZJMKBZLEKP2OTHANDEOWSFF44FTSYLKQPIICCJBE",
+          "path": "Operator",
+          "pending": false
+        },
+        {
+          "contract": "CCY2PXGMKNQHO7WNYXEWX76L2C5BH3JUW3RCATGUYKY7QQTRILBZIFWV",
+          "path": "Operator",
+          "pending": false
+        },
+        {
+          "contract": "CA6GAFOJCW4MGQQBUCQUSA3CLIH25G4SNKB2JHYKZCVWZTNW5VXMSC4O",
+          "path": "Operator",
+          "pending": false
+        }
+      ]
+    }
+  ]
+}

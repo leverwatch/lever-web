@@ -1,0 +1,634 @@
+{
+  "from_ledger": 66084327,
+  "generated": "2026-12-26T20:36:05Z",
+  "limits": [
+    "Lever names the signer from today's state; an admin changed since the upgrade shows as a mismatch.",
+    "Authorizers are the transaction's own auth entries and source account; signatures behind a multisig contract are not expanded.",
+    "Only upgrades the RPC still keeps are read (about 7 days)."
+  ],
+  "network": "mainnet",
+  "to_ledger": 66205167,
+  "upgrades": [
+    {
+      "authorized_by": [
+        "CCIJJXRLOA4PTFR4M5MIHAXZQIJKM2LW2356IYCW5KYAZJSLDWPFIZL5"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCIJJXRLOA4PTFR4M5MIHAXZQIJKM2LW2356IYCW5KYAZJSLDWPFIZL5"
+      ],
+      "contract": "CCIJJXRLOA4PTFR4M5MIHAXZQIJKM2LW2356IYCW5KYAZJSLDWPFIZL5",
+      "ledger": 66084788,
+      "named": [
+        "CCIJJXRLOA4PTFR4M5MIHAXZQIJKM2LW2356IYCW5KYAZJSLDWPFIZL5"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "8b8647c60b16d140e2e96384dfc9d7c258029863efec112e29e3977aaf9ae094",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CCMQV4ODBIK7MSRNFMRAMZVBZHUT3UMLINTIQKOMCIKJAZDTIBGYJIAA"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCMQV4ODBIK7MSRNFMRAMZVBZHUT3UMLINTIQKOMCIKJAZDTIBGYJIAA"
+      ],
+      "contract": "CCMQV4ODBIK7MSRNFMRAMZVBZHUT3UMLINTIQKOMCIKJAZDTIBGYJIAA",
+      "ledger": 66085179,
+      "named": [
+        "CCMQV4ODBIK7MSRNFMRAMZVBZHUT3UMLINTIQKOMCIKJAZDTIBGYJIAA"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "7b2b4e082b468ccb44c3f263f40b98c7504b1251e051ed53b49ed252d3abc2d8",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CDR7QA3BXDRWBK4RFBCNMTPWEB4W3MNWQSMENTS7GOPZ3YUMKTH3XQ4O"
+      ],
+      "behind_named": [],
+      "called": [
+        "CDR7QA3BXDRWBK4RFBCNMTPWEB4W3MNWQSMENTS7GOPZ3YUMKTH3XQ4O"
+      ],
+      "contract": "CDR7QA3BXDRWBK4RFBCNMTPWEB4W3MNWQSMENTS7GOPZ3YUMKTH3XQ4O",
+      "ledger": 66086469,
+      "named": [
+        "CDR7QA3BXDRWBK4RFBCNMTPWEB4W3MNWQSMENTS7GOPZ3YUMKTH3XQ4O"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "9f21fc3bfa00c258355bbdcb6336417cb853e0c28a96c5568a6f20efae02b980",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GBHB3NAY2ADZ3XAGJNO6UN6GWT2D3PC4DXEQ2SVBGPIX6N6RS4PRBUK2"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAC5JYQ2XEEVJ54EXC7KCG6MTARO5CSUQ2WNKSOM6FALCCU5UTEIWGR4"
+      ],
+      "contract": "CAC5JYQ2XEEVJ54EXC7KCG6MTARO5CSUQ2WNKSOM6FALCCU5UTEIWGR4",
+      "ledger": 66086557,
+      "named": [],
+      "new": "wasm a51afdd3b3111a5597bb1fcb2aa2343b880dc0dab3cecf28627dfa2890981366",
+      "note": "no simulated upgrade function named a signer",
+      "old": "wasm 38941538b964af2110a6fd2fae4c1c3de2ff6585ef0da5d1a59de2ce29edec6a",
+      "tx": "26cb72faa28592e071570427a4629624f16d0c97c010098b27fd955a53f705d4",
+      "verdict": "not_checked"
+    },
+    {
+      "authorized_by": [
+        "GAN2Z7P2XRWGXI5VAE4QT7DDEIMTT72LJGG2MC6JAF6F4FXTANYHRBDZ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CAPAPF6W3VELS6AZL73HDMRKJ5MUJG6XDPE6MQKVXPMPJW74LWECD3FV",
+      "ledger": 66087786,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm e831e9e2d68e4038cbe6cffb6c88c6bb6c4ac1aa51e86bf3f91f8533e543bd2f",
+      "note": null,
+      "old": "wasm ff2c9f6dd7350ebafc243f8d6d05612926b23cf4738bdec3b1f001a013251227",
+      "tx": "3312b9f868ca41ea75324feddeab5ea74b95e8950696ba4709422c840e2b68b8",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "GAN2Z7P2XRWGXI5VAE4QT7DDEIMTT72LJGG2MC6JAF6F4FXTANYHRBDZ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CCHRZE2K5TCERZLDO5IXDUWUKLRPVE72DI3TDF2RP6EQKEW6BNOMQRMU",
+      "ledger": 66087797,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm e831e9e2d68e4038cbe6cffb6c88c6bb6c4ac1aa51e86bf3f91f8533e543bd2f",
+      "note": null,
+      "old": "wasm be526724740bdb1b286f1a17a589c4e34454f6e958d767744966aeb7ab32cc8a",
+      "tx": "00b8fe2d1b1bc2b5af90ae6fcc218406c2eb7155e6bfd86892bf5c4e43c28eee",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "GDXFHG3ZDLWQVQD4XUSYHZLTBQOV6DY3BGXB47VSSCW2YPVTV2Z44UZX"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CCQ4J5VLQHM2ORP4K7GBVAJJPK5SGG23DH4RD7QEHAZDHTN7JNESNXKZ",
+      "ledger": 66089509,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm 0567a0c7d3f570d41a2aac4b626727486617e3060932b8bca4d71efdfcecc4cd",
+      "note": null,
+      "old": "wasm 4e2d2407db69c2c164efba6d4ca28870f3920b31df802b39b79299879b7b87ce",
+      "tx": "baa9863a9e972f7dc1e7b7d7361b6bc1ad3c448c9b72f5b936f7ff98f304f4e0",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "GDXFHG3ZDLWQVQD4XUSYHZLTBQOV6DY3BGXB47VSSCW2YPVTV2Z44UZX"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CASEIP7OIHPQ4RRQ6RMW2U7NVWFDUWWIYMIZJ7Q5XFQJDHZ4YGXMTEDH",
+      "ledger": 66089523,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm 0a3c9fd4634263c34af018061c3869110cf1c901fd4dd058b11a3b322ef68366",
+      "note": null,
+      "old": "wasm bb0c8b864c56cb0d8e6b538c5db41dc78b42ff8db78a692e0f9d29243f59a5b6",
+      "tx": "f36d3a90ff4de59c46680c9a209d0cc05c4c0af46efc9ae50680e16cc8e93cd6",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "GDXFHG3ZDLWQVQD4XUSYHZLTBQOV6DY3BGXB47VSSCW2YPVTV2Z44UZX"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CCT3UW3VMDGU5ZEDSLDHQZIX235VVGBPXRD5HDXOCVI7EJC3CBYCXKIX",
+      "ledger": 66089532,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm 0a3c9fd4634263c34af018061c3869110cf1c901fd4dd058b11a3b322ef68366",
+      "note": null,
+      "old": "wasm bb0c8b864c56cb0d8e6b538c5db41dc78b42ff8db78a692e0f9d29243f59a5b6",
+      "tx": "120c45428dc912b0e0aa983e9701e5ce79c23f543e7828e02debe94ccc29921d",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "GDXFHG3ZDLWQVQD4XUSYHZLTBQOV6DY3BGXB47VSSCW2YPVTV2Z44UZX"
+      ],
+      "behind_named": [],
+      "called": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "contract": "CCNSOVFQQ5FVR65IDRCWGRPPJI7LR6MKLIVLLGCBJ3L5P55GSG5RMU4B",
+      "ledger": 66089539,
+      "named": [
+        "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ"
+      ],
+      "new": "wasm 0a3c9fd4634263c34af018061c3869110cf1c901fd4dd058b11a3b322ef68366",
+      "note": null,
+      "old": "wasm bb0c8b864c56cb0d8e6b538c5db41dc78b42ff8db78a692e0f9d29243f59a5b6",
+      "tx": "3f03e2b7c348b5f1724eac617c86af442130fd8690e14b9aa127aed585b437b5",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "CABQK5HQHWF6SWMAGX77LXYYD2MGNNUJYGOVJP7S7LACS5SXX5SNXLUD"
+      ],
+      "behind_named": [],
+      "called": [
+        "CABQK5HQHWF6SWMAGX77LXYYD2MGNNUJYGOVJP7S7LACS5SXX5SNXLUD"
+      ],
+      "contract": "CABQK5HQHWF6SWMAGX77LXYYD2MGNNUJYGOVJP7S7LACS5SXX5SNXLUD",
+      "ledger": 66098100,
+      "named": [],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": "no simulated upgrade function named a signer",
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "06e5a3d5b08356a7b1b64d3766b15a7611a177d83170e1f4a61408e419670fe2",
+      "verdict": "not_checked"
+    },
+    {
+      "authorized_by": [
+        "CCZCRJZ5SX5YFK5YQGNRWJJWHMQJPMSJRBVTRGNFK3DGLMZS2X5KCCUJ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCZCRJZ5SX5YFK5YQGNRWJJWHMQJPMSJRBVTRGNFK3DGLMZS2X5KCCUJ"
+      ],
+      "contract": "CCZCRJZ5SX5YFK5YQGNRWJJWHMQJPMSJRBVTRGNFK3DGLMZS2X5KCCUJ",
+      "ledger": 66101978,
+      "named": [],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": "no simulated upgrade function named a signer",
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "cbfd40722e1d65d3531049547d104d0de8ade5918f0dbd0c1a39f5d5b418ac0c",
+      "verdict": "not_checked"
+    },
+    {
+      "authorized_by": [
+        "GCO34YATO6FGAEOVWJGMHJAZG7R2SXHN22LH7625T7Z3GVEN4WZYGZVD"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBTA6ERRJ6EA7PVESEACIANPNEJR7MG3H6AGX3B7D56NGSF5GUIC5YFO"
+      ],
+      "contract": "CBTA6ERRJ6EA7PVESEACIANPNEJR7MG3H6AGX3B7D56NGSF5GUIC5YFO",
+      "ledger": 66107289,
+      "named": [
+        "GCO34YATO6FGAEOVWJGMHJAZG7R2SXHN22LH7625T7Z3GVEN4WZYGZVD"
+      ],
+      "new": "wasm 5577b3d1b905677a204eed957484996f33daf349c55ca071a580f39d3b255c2b",
+      "note": null,
+      "old": "wasm a184b0399e8e1bfef68d28bcc65a07144752d344ceb4b2e2bdc2e617891b950d",
+      "tx": "7be8cb4c9380bfc365b34785d3c3ff06b571fa1912dc39731dee8e5c0987be92",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "GCJKT5WMXSMOCK523D65OAWE5JCTIKGMSKTDFHWOUONK54N7ZFV6WQ46"
+      ],
+      "behind_named": [],
+      "called": [
+        "CACJF7MJ4UME642TCKZEVC6XF7I4T3ZRHAUEFUGULMEK6IQ4G32ELERL"
+      ],
+      "contract": "CACJF7MJ4UME642TCKZEVC6XF7I4T3ZRHAUEFUGULMEK6IQ4G32ELERL",
+      "ledger": 66107439,
+      "named": [
+        "GCJKT5WMXSMOCK523D65OAWE5JCTIKGMSKTDFHWOUONK54N7ZFV6WQ46"
+      ],
+      "new": "wasm 3ce4b1cd9b65e0657a5e8ac13b5d95f125dc32fc0ce8e25e1e8bcdd07d3422ea",
+      "note": null,
+      "old": "wasm 70469cb976cabb293458cb6a067d3c2261e4f187c84235a9e59ad865846c2b4e",
+      "tx": "008fd1008b692724cb7f7c50d4ef90049ffa4f9e850a4bb4529e81e8d160bd1e",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "CB33GY7IVATIRVDVQ2MHTVUOBRPT5PDCBD5JV7354FNSKZNJX3VSDBT5"
+      ],
+      "behind_named": [],
+      "called": [
+        "CB33GY7IVATIRVDVQ2MHTVUOBRPT5PDCBD5JV7354FNSKZNJX3VSDBT5"
+      ],
+      "contract": "CB33GY7IVATIRVDVQ2MHTVUOBRPT5PDCBD5JV7354FNSKZNJX3VSDBT5",
+      "ledger": 66107687,
+      "named": [
+        "CB33GY7IVATIRVDVQ2MHTVUOBRPT5PDCBD5JV7354FNSKZNJX3VSDBT5"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "b9086c75600c27f9f4bfe1a1f53a6a0c11e657368a4221e6fdd011073975b950",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GCRGUYFQHKL2ZRMFR2KXHKJ4AEE3T3LUDYH2VDM6SJNOJMYQVA324L4D"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAUQXHJAHF2PENVUHOKATGCC7UYUPJIYX62VTUUKAM7VRPBAJ5HQKTDJ"
+      ],
+      "contract": "CAUQXHJAHF2PENVUHOKATGCC7UYUPJIYX62VTUUKAM7VRPBAJ5HQKTDJ",
+      "ledger": 66107798,
+      "named": [
+        "GCRGUYFQHKL2ZRMFR2KXHKJ4AEE3T3LUDYH2VDM6SJNOJMYQVA324L4D"
+      ],
+      "new": "wasm e5e87596923ba14b4d2a1088db90025ffcbbd88b7c5e1b548921ddf2dd81ea3a",
+      "note": null,
+      "old": "wasm 1563a016daa682c5d582e331715e9911e5fcfd3ee1ba10686349d6ad1ef60543",
+      "tx": "778b65ca4510054aecc09e8d82b4e0ff184b08abe2fe994bee0670c20a2d075a",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "CCXVIFF4RBLLER742URJZ46CXDTYOGFI5EBVOSP5KX7SK3NEQE5V6ZAE"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCXVIFF4RBLLER742URJZ46CXDTYOGFI5EBVOSP5KX7SK3NEQE5V6ZAE"
+      ],
+      "contract": "CCXVIFF4RBLLER742URJZ46CXDTYOGFI5EBVOSP5KX7SK3NEQE5V6ZAE",
+      "ledger": 66116131,
+      "named": [
+        "CCXVIFF4RBLLER742URJZ46CXDTYOGFI5EBVOSP5KX7SK3NEQE5V6ZAE"
+      ],
+      "new": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "note": null,
+      "old": "wasm 76d2ba826c1b5a7b6cc0aaebe058cc3ffc373c2171f90d63ebb7481a28f577bd",
+      "tx": "0e91fbd273eb67bd31d748304501d6e8b1b42437b5173e7b20b853e3828427ee",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CAJ2OK2HZQIHFLTEDZB4DP3O2CEQ3364XZZXTKCV42CWEAXNFETNBH4G"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAJ2OK2HZQIHFLTEDZB4DP3O2CEQ3364XZZXTKCV42CWEAXNFETNBH4G"
+      ],
+      "contract": "CAJ2OK2HZQIHFLTEDZB4DP3O2CEQ3364XZZXTKCV42CWEAXNFETNBH4G",
+      "ledger": 66122273,
+      "named": [
+        "CAJ2OK2HZQIHFLTEDZB4DP3O2CEQ3364XZZXTKCV42CWEAXNFETNBH4G"
+      ],
+      "new": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "note": null,
+      "old": "wasm 76d2ba826c1b5a7b6cc0aaebe058cc3ffc373c2171f90d63ebb7481a28f577bd",
+      "tx": "d42cc0b94d779212f9555a1e778f9a0deac7d8122e96e70fc86734524f8a25a4",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GDMS6MPSI7DKP4VRZ4NK6LHFWUJ4QAHZ3VO22NYCKBLNOBSWDANGGAME"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBBLCDTAN6YWGEUSIYOQFY5SZM4SNV24CR2GEFESXB522DFT5VP4P6RY"
+      ],
+      "contract": "CBBLCDTAN6YWGEUSIYOQFY5SZM4SNV24CR2GEFESXB522DFT5VP4P6RY",
+      "ledger": 66130495,
+      "named": [
+        "GDMS6MPSI7DKP4VRZ4NK6LHFWUJ4QAHZ3VO22NYCKBLNOBSWDANGGAME"
+      ],
+      "new": "wasm 24772b93ba98ca23621ba5640e207bb28dd90f60bf3bb885227269af18357065",
+      "note": null,
+      "old": "wasm 7340075319960658e8aec08ec4727e3dd3fc1ef352f894d36e0374e9f05d8389",
+      "tx": "edd9bf61d766dd836582a9e3f9d374c4fd704696f7bfb103fbe9622ef78cff5f",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "CAU4GISYKGXDWCEXWMSXPMGSPXAPKHD5CK2VRENKV5FOW45BHPCUGWFI"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAU4GISYKGXDWCEXWMSXPMGSPXAPKHD5CK2VRENKV5FOW45BHPCUGWFI"
+      ],
+      "contract": "CAU4GISYKGXDWCEXWMSXPMGSPXAPKHD5CK2VRENKV5FOW45BHPCUGWFI",
+      "ledger": 66131124,
+      "named": [
+        "CAU4GISYKGXDWCEXWMSXPMGSPXAPKHD5CK2VRENKV5FOW45BHPCUGWFI"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "5854cbeb80b18e553bcbcc3922c3a40431cea1b066e74a57a19f4c0054d60fff",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GDUYF2NDPYA72DJPKN6P3NA23ZV6MAUSJ2JYVMWH4N6SR3OWDYQG5IYZ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCUMB5LLVC673KAM7KAAGK7ZTHSAVFOCXVTOWP5TVFVI5ZPOMYKZ2WLS"
+      ],
+      "contract": "CACMUSAUMYFVDLWMGDQE7C5M3L4DVZLXY3U3FSVW3KQ4N747RI6I67YW",
+      "ledger": 66134349,
+      "named": [
+        "CCUMB5LLVC673KAM7KAAGK7ZTHSAVFOCXVTOWP5TVFVI5ZPOMYKZ2WLS"
+      ],
+      "new": "wasm dbbba55c703144d7c01dafc3832bc22c6c8a8a238c96b42985230882e8b44bbb",
+      "note": null,
+      "old": "wasm b526cf0cd8ec9c900d16b4caeddcc3bc34031fc27fa16ed303a63eba0fcf716d",
+      "tx": "fad5955e6bd0abc5e9e69d712dbc582d788eb05cc42c76f017d3b02348fc09cf",
+      "verdict": "through_named"
+    },
+    {
+      "authorized_by": [
+        "CBAFSHKLY6ZLJ2GF5TCFI6ROBWPXEZ7OIGZLVN3JIBD24P7EKO77TNTY"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBAFSHKLY6ZLJ2GF5TCFI6ROBWPXEZ7OIGZLVN3JIBD24P7EKO77TNTY"
+      ],
+      "contract": "CBAFSHKLY6ZLJ2GF5TCFI6ROBWPXEZ7OIGZLVN3JIBD24P7EKO77TNTY",
+      "ledger": 66140216,
+      "named": [
+        "CBAFSHKLY6ZLJ2GF5TCFI6ROBWPXEZ7OIGZLVN3JIBD24P7EKO77TNTY"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "d28f9903c2bf448a489a155ffb815d0fc638f6bfbf87af521205fd462862cc92",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CCF762EZFZNZPDA44EHE4M3PJRDPYBTGQ6BCRCTWXBGZLAZF6NUN5PNP"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCF762EZFZNZPDA44EHE4M3PJRDPYBTGQ6BCRCTWXBGZLAZF6NUN5PNP"
+      ],
+      "contract": "CCF762EZFZNZPDA44EHE4M3PJRDPYBTGQ6BCRCTWXBGZLAZF6NUN5PNP",
+      "ledger": 66148669,
+      "named": [
+        "CCF762EZFZNZPDA44EHE4M3PJRDPYBTGQ6BCRCTWXBGZLAZF6NUN5PNP"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "3b7200210fa43ca878c21ece8e35040e5c6286554f63b21fb44085ebf5a5c18c",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CCBVS6XH2TGGPSD7QR5XKW75EPK4HWNI2SQRLWBUVBQGMFRJADBM5JMP"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCBVS6XH2TGGPSD7QR5XKW75EPK4HWNI2SQRLWBUVBQGMFRJADBM5JMP"
+      ],
+      "contract": "CCBVS6XH2TGGPSD7QR5XKW75EPK4HWNI2SQRLWBUVBQGMFRJADBM5JMP",
+      "ledger": 66149119,
+      "named": [
+        "CCBVS6XH2TGGPSD7QR5XKW75EPK4HWNI2SQRLWBUVBQGMFRJADBM5JMP"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "096e3af76e8749949769bfe81a80086976ebbe24ab5adc85101c42cc7a2c8445",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CAZA6TFHAMKWDG46PZ2ENG5IJNSVTGI7CONN3BMJMVE5WCQVDR7GFOGN"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAZA6TFHAMKWDG46PZ2ENG5IJNSVTGI7CONN3BMJMVE5WCQVDR7GFOGN"
+      ],
+      "contract": "CAZA6TFHAMKWDG46PZ2ENG5IJNSVTGI7CONN3BMJMVE5WCQVDR7GFOGN",
+      "ledger": 66153008,
+      "named": [
+        "CAZA6TFHAMKWDG46PZ2ENG5IJNSVTGI7CONN3BMJMVE5WCQVDR7GFOGN"
+      ],
+      "new": "wasm c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+      "note": null,
+      "old": "wasm 1b5f4534a76322da2ad7c745f6900857a6802b0ca79850c35a03561df997785a",
+      "tx": "9233c36bc9214803285670cab95243dbee4c05e554aa47ed2946e25828bb51d7",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CCKE7YEPWG723CGX6JLG77TCIF675SRENEMEMCGFH7TML6PQLTAZOB3E"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCKE7YEPWG723CGX6JLG77TCIF675SRENEMEMCGFH7TML6PQLTAZOB3E"
+      ],
+      "contract": "CCKE7YEPWG723CGX6JLG77TCIF675SRENEMEMCGFH7TML6PQLTAZOB3E",
+      "ledger": 66154622,
+      "named": [
+        "CCKE7YEPWG723CGX6JLG77TCIF675SRENEMEMCGFH7TML6PQLTAZOB3E"
+      ],
+      "new": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "note": null,
+      "old": "wasm 76d2ba826c1b5a7b6cc0aaebe058cc3ffc373c2171f90d63ebb7481a28f577bd",
+      "tx": "d77e184728ef7f58f1ec157215a01a577cb0eeb57dc59d9a926492136fcec9e8",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CBL6HSWZFHP4KLDCLRF3KPBS4M3VUSLSLOEY6TEAQWFSVVEMGPVIF55I"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBL6HSWZFHP4KLDCLRF3KPBS4M3VUSLSLOEY6TEAQWFSVVEMGPVIF55I"
+      ],
+      "contract": "CBL6HSWZFHP4KLDCLRF3KPBS4M3VUSLSLOEY6TEAQWFSVVEMGPVIF55I",
+      "ledger": 66154937,
+      "named": [
+        "CBL6HSWZFHP4KLDCLRF3KPBS4M3VUSLSLOEY6TEAQWFSVVEMGPVIF55I"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "752e4bc0a4b8e1e4b3b28bcba8e9e6d61ec2f71f318318e41a2601d5a189c90b",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GBT55ZCQM2322C4BWYHR623SUT7GY23IMQBK6ARA4OMIR523R2ZLWQPZ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCI6QVWUAHPMZRKXDZL35MGYYGFWJXTSPK3IZS3FMBYIUVU6SJUW4VMU"
+      ],
+      "contract": "CCI6QVWUAHPMZRKXDZL35MGYYGFWJXTSPK3IZS3FMBYIUVU6SJUW4VMU",
+      "ledger": 66162371,
+      "named": [
+        "GBT55ZCQM2322C4BWYHR623SUT7GY23IMQBK6ARA4OMIR523R2ZLWQPZ"
+      ],
+      "new": "wasm bcbdd2542d026811675a811f312a0b7ef13724fe7db04a36601dbc62c2211c69",
+      "note": null,
+      "old": "wasm e03df5d68ee3765a76dfc99bd9269c4906d068b47d9942dc9361fbb4b00b0e55",
+      "tx": "0da03e88405eabb4d426425635acbe369a409357ac029ef8943ee3a2c68c3b27",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "GBT55ZCQM2322C4BWYHR623SUT7GY23IMQBK6ARA4OMIR523R2ZLWQPZ"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCI6QVWUAHPMZRKXDZL35MGYYGFWJXTSPK3IZS3FMBYIUVU6SJUW4VMU"
+      ],
+      "contract": "CCI6QVWUAHPMZRKXDZL35MGYYGFWJXTSPK3IZS3FMBYIUVU6SJUW4VMU",
+      "ledger": 66162374,
+      "named": [
+        "GBT55ZCQM2322C4BWYHR623SUT7GY23IMQBK6ARA4OMIR523R2ZLWQPZ"
+      ],
+      "new": "wasm cd2e1fcf77e94234f581ac36c7bb48387d492522f66250b1ec7ee55667d9b026",
+      "note": null,
+      "old": "wasm bcbdd2542d026811675a811f312a0b7ef13724fe7db04a36601dbc62c2211c69",
+      "tx": "4cc96326b41e6b490130af9cb66c832d13b143c4f2740fcf6ff1af399f6ab730",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "CBOTJPYVE3QTYHIUDTEVYJXZD455YAPVS5LYN4W26I3NBAQ55B54EZTP"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBOTJPYVE3QTYHIUDTEVYJXZD455YAPVS5LYN4W26I3NBAQ55B54EZTP"
+      ],
+      "contract": "CBOTJPYVE3QTYHIUDTEVYJXZD455YAPVS5LYN4W26I3NBAQ55B54EZTP",
+      "ledger": 66162792,
+      "named": [
+        "CBOTJPYVE3QTYHIUDTEVYJXZD455YAPVS5LYN4W26I3NBAQ55B54EZTP"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "7e36635d0c24d1baed4df02f912961731aecc6418eb675fbf727a4091023cf76",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "CAUFJMHSUN7KSH63B4FAZUNDBFXGFEVA3GYAFEVWIEZRQH6UAVRNOMBR"
+      ],
+      "behind_named": [],
+      "called": [
+        "CAUFJMHSUN7KSH63B4FAZUNDBFXGFEVA3GYAFEVWIEZRQH6UAVRNOMBR"
+      ],
+      "contract": "CAUFJMHSUN7KSH63B4FAZUNDBFXGFEVA3GYAFEVWIEZRQH6UAVRNOMBR",
+      "ledger": 66190139,
+      "named": [
+        "CAUFJMHSUN7KSH63B4FAZUNDBFXGFEVA3GYAFEVWIEZRQH6UAVRNOMBR"
+      ],
+      "new": "wasm f71b356c480087d2d8cc82eb6750da135844445bcc4df17c9bcdcdba4b1fa1b4",
+      "note": null,
+      "old": "wasm bfab576fb405952fdeb0c502e3f662668601f3b63111bcf034c240cea4b6240d",
+      "tx": "c328620c54437266a9f5767cf1884f1c2caa5ad80b07d92cf807f2a9df492172",
+      "verdict": "self_authorized"
+    },
+    {
+      "authorized_by": [
+        "GAAGGREYKXZEWGI2FAU6GEDZROHAPAKSFKIDKF2KIFS5OYLJXI6AK27P"
+      ],
+      "behind_named": [],
+      "called": [
+        "CCHHGIOBKTFUS4XFJ3VGPOHT3ZWT3NYMFBPA6RFXFHM62Y6R4SG7CK2U"
+      ],
+      "contract": "CCHHGIOBKTFUS4XFJ3VGPOHT3ZWT3NYMFBPA6RFXFHM62Y6R4SG7CK2U",
+      "ledger": 66191389,
+      "named": [
+        "GAAGGREYKXZEWGI2FAU6GEDZROHAPAKSFKIDKF2KIFS5OYLJXI6AK27P"
+      ],
+      "new": "wasm ee57e332d82743f5e2b9a0abe0ca0e12b99832a3f6553e21bb2f7e60411d558d",
+      "note": null,
+      "old": "wasm 39d4af5a6328ff1d45d51a0012394057be7ae2d553e3765cfda5c4e944741586",
+      "tx": "609ab3f0e8992a2c61b075f913cabd086907c8f605304efb0ef68266cdcc569e",
+      "verdict": "named_authorized"
+    },
+    {
+      "authorized_by": [
+        "GDSTARKS7SVRHNBHD3VNXSJ3I3BB33JY3TBEZGSBC46A4TOIOG54AE2Q"
+      ],
+      "behind_named": [],
+      "called": [
+        "CBA6POQ2HV6V56MDV7EV5R6ZV3KLW2EE742IUT463R7LPOKMIUVUHKDI"
+      ],
+      "contract": "CBA6POQ2HV6V56MDV7EV5R6ZV3KLW2EE742IUT463R7LPOKMIUVUHKDI",
+      "ledger": 66203947,
+      "named": [
+        "GDSTARKS7SVRHNBHD3VNXSJ3I3BB33JY3TBEZGSBC46A4TOIOG54AE2Q"
+      ],
+      "new": "wasm 59e74af47de3309bf3fd4d950c709b56100ba44ebd46ffb18689c1c80d68eece",
+      "note": null,
+      "old": "wasm 3a80e6f36c1c565215872e908f03821a6a04a457e10db172b2ed3c6b166b9487",
+      "tx": "2dfabf1fb0869b6a18d6d1af93775f9a28b2c450812c0e607539fa8ff4f36fb9",
+      "verdict": "named_authorized"
+    }
+  ]
+}

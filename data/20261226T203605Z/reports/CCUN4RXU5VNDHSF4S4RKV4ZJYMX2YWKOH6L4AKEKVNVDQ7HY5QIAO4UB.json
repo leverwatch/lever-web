@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "0245bac3d0ada657e247346273316c22b106c113f2085dbbc2c46faa0c28d498",
+    "can_replace_own_code": true,
+    "replace_via": [
+      "update_current_contract_wasm"
+    ],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "CoreState.admin",
+      "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    },
+    {
+      "path": "CoreState.protocol_manager",
+      "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "CoreState.col_token",
+      "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+    },
+    {
+      "path": "CoreState.oracle",
+      "address": "CB5OTV4GV24T5USEZHFVYGC3F4A4MPUQ3LN56E76UK2IT7MJ6QXW4TFS"
+    },
+    {
+      "path": "CoreState.stable_issuer",
+      "address": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN"
+    },
+    {
+      "path": "CoreState.treasury",
+      "address": "GB4KOTOYRZA32BRBJUOYDCAUJNPG6RPNOZ7QYDC2WLPNM4KML4475CIV"
+    },
+    {
+      "path": "Currency(EUR).contract",
+      "address": "CBN3NCJSMOQTC6SPEYK3A44NU4VS3IPKTARJLI3Y77OH27EWBY36TP7U"
+    },
+    {
+      "path": "Currency(GBP).contract",
+      "address": "CBCO65UOWXY2GR66GOCMCN6IU3Y45TXCPBY3FLUNL4AOUMOCKVIVV6JC"
+    },
+    {
+      "path": "Currency(USD).contract",
+      "address": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "upgrade",
+      "signature": "upgrade(hash: BytesN<32>)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "authorization from GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (CoreState.admin, CoreState.protocol_manager) (simulated at ledger 66205328)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (CoreState.admin, CoreState.protocol_manager)"
+        ],
+        "error": null,
+        "ledger": 66205328,
+        "callers": [],
+        "outsider_succeeded": null,
+        "replaced_code": true
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "CoreState.col_token",
+      "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "asset": "native",
+      "issuer": null,
+      "issuer_held_by": null,
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": null,
+      "sac_admin_held_by": null,
+      "balance": {
+        "amount": "0",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.",
+      "unresolved": null
+    },
+    {
+      "path": "Currency(EUR).contract",
+      "token": "CBN3NCJSMOQTC6SPEYK3A44NU4VS3IPKTARJLI3Y77OH27EWBY36TP7U",
+      "asset": "EURx:GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": true,
+        "functions": [
+          "evict",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "CoreState.admin",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "CoreState.protocol_manager",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "Currency(GBP).contract",
+      "token": "CBCO65UOWXY2GR66GOCMCN6IU3Y45TXCPBY3FLUNL4AOUMOCKVIVV6JC",
+      "asset": "GBPx:GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": true,
+        "functions": [
+          "evict",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "CoreState.admin",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "CoreState.protocol_manager",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "Currency(USD).contract",
+      "token": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP",
+      "asset": "USDx:GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer": "GAVH5ZWACAY2PHPUG4FL3LHHJIYIHOFPSIUGM2KHK25CJWXHAV6QKDMN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCUN4RXU5VNDHSF4S4RKV4ZJYMX2YWKOH6L4AKEKVNVDQ7HY5QIAO4UB",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": true,
+        "functions": [
+          "evict",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "CoreState.admin",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "CoreState.protocol_manager",
+            "address": "GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 62645363",
+      "source": "getLedgerEntries key AAAABgAAAAGo3kb07VozyLyXIqrzKcMvrFlOP5fAKIqrajh8+OwQBwAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports update_current_contract_wasm",
+      "source": "import section of Wasm 0245bac3d0ada657e247346273316c22b106c113f2085dbbc2c46faa0c28d498"
+    },
+    {
+      "claim": "signers and thresholds of GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "source": "https://horizon.stellar.org/accounts/GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (last modified at ledger 66152131)"
+    },
+    {
+      "claim": "signers and thresholds of GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV",
+      "source": "https://horizon.stellar.org/accounts/GC7JVOXZJSHY3GHKWUJWKIUYWEJ4RZABSRQZQ5JBZEC5QUTYBUHVNIKV (last modified at ledger 66152131)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66205328; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "check": {
+    "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs call the AMM non-upgradeable and warn that protocols the aggregator calls may upgrade; they never say that the aggregator's own code can be replaced, or how many keys control its admin (rechecked 26 Dec 2026).",
+    "protocol": "Soroswap aggregator",
+    "results": [
+      {
+        "claim": "pausable: true",
+        "contract": "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4)",
+        "observed": "pause-like admin functions present: true",
+        "verdict": "matches"
+      }
+    ],
+    "unclaimed": [
+      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): code can be replaced",
+      "aggregator v3 (CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4): role Config.admin (1 of 1 key)"
+    ]
+  },
+  "declarations": {
+    "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4": []
+  },
+  "declarations_unread": {},
+  "manifest": {
+    "author": "Drafted by Lever from Soroswap's public docs on 20 Dec 2026. Not published by Soroswap. The docs call the AMM non-upgradeable and warn that protocols the aggregator calls may upgrade; they never say that the aggregator's own code can be replaced, or how many keys control its admin (rechecked 26 Dec 2026).",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "kind": "pausable",
+            "source": {
+              "quote": "Swaps are paused by the admin.",
+              "url": "https://docs.soroswap.finance/aggregator/technical-reference/contracts/aggregator-v3"
+            },
+            "value": true
+          }
+        ],
+        "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+        "name": "aggregator v3"
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "Soroswap aggregator"
+  },
+  "manifest_sha256": "f494034cc0ba4abe2c189406e00ccd375a33d6c28cfbce68d2709f6ce6f892a9",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

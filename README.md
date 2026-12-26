@@ -34,7 +34,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
 | Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
-| `node scripts/verify.mjs https://leverwatch.pages.dev/` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | 15 seconds | Node 18+ |
+| `node scripts/verify.mjs https://leverwatch.pages.dev/` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | about 30 seconds | Node 18+ |
 
 ## Who it is for
 
@@ -73,9 +73,11 @@ It reads each contract live from public RPC and Horizon. It says one key can rep
 
 ## The track record
 
-`.github/workflows/track.yml` runs several times a day (its trigger is hourly; GitHub has started it every 5 to 9 hours): it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret.
+`.github/workflows/track.yml` runs several times a day (its trigger is hourly; GitHub has started it every 4 to 9 hours): it builds lever, runs the watcher and `lever publish`, then calls the registry's `publish` on Stellar testnet with the SHA-256 of the new version's `SHA256SUMS`, signed by a testnet-only key held as a repository secret.
 
-The anchor is appended to `data/anchors.json`. Nothing is committed: the run history lives in the Actions cache and the built site is an artifact.
+The anchor is appended to `data/anchors.json`. The job commits nothing: the run history lives in the Actions cache and the built site is an artifact. The `data/` folder in this repository holds the first two versions, the one the README of lever links to for the upgrade check, and the one published on 26 Dec 2026 at 21:42 UTC, which a clone shows; the live site is newer.
+
+`.github/workflows/census.yml` reads the whole directory once a day. It refuses a census in which any count fell by more than 10% since the last one. If the drop is real, run it by hand with `accept_drop` ticked.
 
 `scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
 
@@ -91,7 +93,7 @@ The site is live at [leverwatch.pages.dev](https://leverwatch.pages.dev/). To ru
 ```sh
 python3 -m http.server 8000                                   # then open http://localhost:8000
 node scripts/check-site.mjs                                   # data and page code checks, as in CI
-node --test scripts/read.test.mjs scripts/quick.test.mjs      # page wording and quick check decoding
+node --test scripts/*.test.mjs                                # page wording, quick check, transaction check, census rules
 node scripts/verify.mjs                                       # the track record, against testnet
 node scripts/status.mjs <live site URL>                       # is the live demo usable today (a repo copy's data is not refreshed)
 ```

@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": true
+  },
+  "roles": [
+    {
+      "path": "FeeToSetter",
+      "address": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+      "held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 3,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [
+    {
+      "path": "FeesEnabled",
+      "value": "true"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "FeeTo",
+      "address": "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "set_fee_to",
+      "signature": "set_fee_to(to: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter) (simulated at ledger 66205186)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter)"
+        ],
+        "error": null,
+        "ledger": 66205186,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_fee_to_setter",
+      "signature": "set_fee_to_setter(new_setter: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter) (simulated at ledger 66205187)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter)"
+        ],
+        "error": null,
+        "ledger": 66205187,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_fees_enabled",
+      "signature": "set_fees_enabled(is_enabled: bool)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter) (simulated at ledger 66205186)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (FeeToSetter)"
+        ],
+        "error": null,
+        "ledger": 66205186,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 66151484",
+      "source": "getLedgerEntries key AAAABgAAAAE4ckJr1Z5KYVhQhuOIbUV5A7U/IvieNh6oBv/LB6xxnwAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm 5db738b05d9148128a240b0e2c1cb935c2805192bf98a579421aacda364c8dae"
+    },
+    {
+      "claim": "signers and thresholds of GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP",
+      "source": "https://horizon.stellar.org/accounts/GC5ZV3VZZEZHFU7YH6YAOEPONSTGFVRO7V64H6X2MFXRZH6QLC5OFLYP (last modified at ledger 66169264)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66205186; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}
