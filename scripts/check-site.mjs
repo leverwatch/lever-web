@@ -45,11 +45,32 @@ if (index) {
     if (k && !(k.manifest && k.check && k.registry)) fail(`checks/${c.name}.json: missing manifest, check or registry`);
   }
   for (const f of index.watch_files || []) {
+    if (f === "alerts.atom") {
+      const feed = existsSync(join(root, base, f)) ? readFileSync(join(root, base, f), "utf8") : "";
+      if (!feed.startsWith("<?xml") || !feed.includes("<feed")) fail(`${f}: not an Atom feed`);
+      continue;
+    }
+    if (!f.endsWith(".json")) fail(`index.json: unexpected watcher file ${f}`);
     const w = json(`${base}${f}`);
     if (w && !Array.isArray(w)) fail(`${f}: not a list`);
     if (f === "runs.json" && Array.isArray(w)) {
       for (const x of w) if (typeof x.read !== "number" || typeof x.ledger !== "number") fail("runs.json: entry without read or ledger");
     }
+  }
+}
+
+// role history and holdings: optional (older versions have neither), but well formed when present
+if (index) {
+  const base = latest.path.replace(/index\.json$/, "");
+  if (existsSync(join(root, base, "keys.json"))) {
+    const k = json(`${base}keys.json`);
+    if (k && !Array.isArray(k.accounts)) fail("keys.json: no accounts list");
+    for (const a of (k && k.accounts) || []) if (!a.activity && !a.error) fail(`keys.json: ${a.account} has neither activity nor error`);
+  }
+  if (existsSync(join(root, base, "values.json"))) {
+    const v = json(`${base}values.json`);
+    if (v && !Array.isArray(v.contracts)) fail("values.json: no contracts list");
+    if (v && !v.oracle && !v.error) fail("values.json: neither an oracle nor an error");
   }
 }
 

@@ -640,7 +640,8 @@ function alertsPage(d) {
   return [
     h("section", { class: "pagehead" },
       h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / ALERTS"), h("div", { class: "eyebrow" }, "Watcher activity"), h("h1", { class: "h1" }, "Change leaves", h("br"), "a ", h("span", { class: "serif" }, "trace.")),
-        h("p", { class: "lead" }, "The watcher reads every contract's code, roles and pause switches, and listens for code-upgrade events. It records only what it saw on the runs listed here.")),
+        h("p", { class: "lead" }, "The watcher reads every contract's code, roles and pause switches, and listens for code-upgrade events. It records only what it saw on the runs listed here."),
+        (d.index.watch_files || []).includes("alerts.atom") ? h("p", { class: "tiny", style: "margin-top:12px" }, h("a", { class: "proof-link", href: "alerts.atom" }, "Subscribe to alerts (Atom feed) ↗"), h("span", { class: "muted" }, " · any feed reader; a new entry appears when the watcher records a change")) : null),
       h("div", {}, last ? status("neutral", `Last run · ${dateOf(last.time)}`) : status("uncertain", "No runs published"))),
     h("section", { class: "stats stats4" }, stat(pad2(runs.length), "Runs published"), stat(last ? pad2(last.contracts) : "00", "Contracts in the last run"), stat(pad2(changes.length), "Changes recorded", changes.length > 0), stat(last ? fmt(last.ledger) : "–", "Ledger of the last run")),
     h("div", { class: "layout2", style: "margin-bottom:18px" },
