@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const RATE_LIMIT = /http 429|preflight queue|network error/;
+const NOT_READ = (c) => (c.upgrade || []).some((u) => u.needs.some((n) => n.keys === "not read"));
 
 export function merge(parts) {
   const seen = new Map();
@@ -16,7 +17,7 @@ export function merge(parts) {
 
 export function problems(census) {
   const n = census.contracts.length;
-  const limited = census.contracts.filter((c) => RATE_LIMIT.test(c.error || "")).length;
+  const limited = census.contracts.filter((c) => RATE_LIMIT.test(c.error || "") || NOT_READ(c)).length;
   const out = [];
   if (n < 100) out.push(`only ${n} contracts`);
   if (limited > n * 0.05) out.push(`${limited} of ${n} contracts hit a rate limit`);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -313,4 +313,18 @@ test("scheduled upgrades are joined by project and signer, soonest first", () =>
   assert.equal(utcMinute(1798304604), "26 Dec 2026, 17:03 UTC");
   assert.equal(censusCode(p("C1", 1798304604)).text, "Upgrade scheduled");
   assert.deepEqual(scheduled(null), []);
+});
+
+test("a timelock or multisig behind an upgrade is told as its wait and its ways to the keys", () => {
+  const multisig = (n, of) => ({ kind: "multisig", delay_seconds: null, signers: [n, of], roles: [] });
+  const chainlink = { kind: "timelock", delay_seconds: 300, signers: null, roles: [
+    { role: "PROPOSER", address: "CDI4R", keys: "contract", skips_delay: false, behind: multisig(4, 15) },
+    { role: "BYPASSER", address: "CDOTQ", keys: "contract", skips_delay: true, behind: multisig(5, 15) }] };
+  assert.equal(behindText(chainlink), "a timelock with a 5 minute wait; Proposer: a multisig needing 4 of 15 signers; Bypasser: a multisig needing 5 of 15 signers, which can skip the wait");
+  const xoxno = { kind: "timelock", delay_seconds: 60, signers: null, roles: [
+    { role: "Admin", address: OPERATOR, keys: "1 of 1", skips_delay: false },
+    { role: "Controller", address: "CAUCM", keys: "contract", skips_delay: false, behind: { kind: "contract", delay_seconds: null, signers: null, roles: [] } },
+    { role: "Owner", address: OPERATOR, keys: "1 of 1", skips_delay: false }] };
+  assert.equal(behindText(xoxno), "a timelock with a 1 minute wait; Admin and Owner: GCXYK…JH3X (1 of 1 key)");
+  assert.deepEqual(censusSigners({ upgrade: [{ needs: [{ address: "CNFT", keys: "contract", behind: { kind: "contract", delay_seconds: null, signers: null, roles: [{ role: "Owner", address: "CTL", keys: "contract", behind: xoxno }] } }] }] }), ["CNFT · a contract; Owner: a timelock with a 1 minute wait; Admin and Owner: GCXYK…JH3X (1 of 1 key)"]);
 });

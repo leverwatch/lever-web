@@ -806,7 +806,7 @@ function directoryPage(d) {
           h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
           h("div", { "data-label": "Code" }, badge(censusCode(e))),
           h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : signers.length ? signers.join("; ") : e.replaceable ? (e.error ? `Not confirmed: ${e.error}` : "No upgrade call could be simulated") : "Nobody: the code cannot be replaced"),
-          h("div", { "data-label": "At once" }, e.one_key ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending) ? status("uncertain", "After a wait") : status("neutral", "No")),
+          h("div", { "data-label": "At once" }, e.one_key ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending || (e.upgrade || []).some((u) => u.needs.some((n) => n.behind && n.behind.delay_seconds))) ? status("uncertain", "After a wait") : status("neutral", "No")),
           h("div", { "data-label": "Look closer" }, h("a", { class: "proof-link", href: mapped ? `contract.html?id=${e.contract}` : `index.html?check=${e.contract}` }, mapped ? "Full report ↗" : "Quick check ↗")));
       }));
   };

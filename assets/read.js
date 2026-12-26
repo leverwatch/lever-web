@@ -500,11 +500,33 @@ export function censusCode(e) {
   return { cls: "uncertain", text: "Not read" };
 }
 
+const keyCount = (k) => (/^\d+ of \d+$/.test(k) ? `${k} key${k.endsWith(" 1") ? "" : "s"}` : k);
+
+// Who stands behind a contract that signs, in one phrase: its wait, then each way to the keys.
+export function behindText(b, depth = 0) {
+  if (!b) return "";
+  if (b.signers) return `a multisig needing ${b.signers[0]} of ${b.signers[1]} signers`;
+  const ways = new Map();
+  for (const r of b.roles || []) {
+    const who = r.keys === "contract" ? (r.behind && depth < 2 ? behindText(r.behind, depth + 1) : `contract ${short(r.address)}`) : `${short(r.address)} (${keyCount(r.keys)})`;
+    // a contract with nobody new behind it adds nothing a reader can use
+    if (!who || who === "a contract") continue;
+    const w = ways.get(who) || { who, roles: [], skips: false };
+    w.roles.push(cap(r.role.toLowerCase()));
+    w.skips = w.skips || r.skips_delay;
+    ways.set(who, w);
+  }
+  const wait = b.delay_seconds ? waitText(b.delay_seconds) : "";
+  const head = b.kind === "timelock" ? `a timelock${wait ? ` with a ${wait.replace(/s$/, "")} wait` : ""}` : "a contract";
+  const list = [...ways.values()].map((w) => `${w.roles.join(" and ")}: ${w.who}${w.skips ? ", which can skip the wait" : ""}`);
+  return list.length ? `${head}; ${list.join("; ")}` : head;
+}
+
 // "GAV5F…J6VS · 2 of 3 keys", for each address the upgrade simulation asked for.
 export function censusSigners(e) {
   const seen = new Map();
-  for (const u of e.upgrade || []) for (const n of u.needs || []) seen.set(n.address, n.keys);
-  return [...seen.entries()].map(([a, k]) => `${short(a)} · ${/^\d+ of \d+$/.test(k) ? `${k} key${k.endsWith(" 1") ? "" : "s"}` : k}`);
+  for (const u of e.upgrade || []) for (const n of u.needs || []) seen.set(n.address, n);
+  return [...seen.values()].map((n) => `${short(n.address)} · ${n.behind ? behindText(n.behind) : keyCount(n.keys)}`);
 }
 
 export function censusSummary(c) {
