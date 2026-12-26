@@ -38,6 +38,8 @@ fi
 cp "$site/data/latest.json" "$track/last-good-latest.json"
 
 (cd "$lever" && ./target/release/lever watch --state "$track/state.json" --out "$track/out")
+# the latest directory census, made by its own workflow (census.yml)
+if [ -f "${CENSUS_FILE:-}" ]; then cp "$CENSUS_FILE" "$track/out/census.json"; fi
 # Lever's answers against every real upgrade the RPC keeps; a failed check is left out, not faked
 rm -f "$track/out/upgrade-check.json"
 (cd "$lever" && ./target/release/lever upgrades --out "$track/out/upgrade-check.json") || echo "upgrade check failed; publishing without it"

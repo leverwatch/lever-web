@@ -163,7 +163,7 @@ export function headlineFinding(contracts, reports) {
     const r = reports.get(c.id);
     if (!r || !(r.code || {}).can_replace_own_code) continue;
     for (const f of r.admin_functions || []) {
-      if (f.category !== "replace_code" || !needsSomeone(f)) continue;
+      if (f.category !== "replace_code" || /^(revert|cancel|abort|reject)_/.test(f.name) || !needsSomeone(f)) continue;
       const s = f.simulation;
       if (s.needs_auth_from.length !== 1 || (s.callers || []).length > 1) continue;
       const addr = s.needs_auth_from[0].split(" ")[0];
@@ -489,3 +489,65 @@ export function upgradeSummary(u) {
     to: u && u.to_ledger,
   };
 }
+
+// ---------- the directory census (census.json) ----------
+
+export function censusCode(e) {
+  if (e.code === "stellar_asset") return { cls: "neutral", text: "Stellar asset" };
+  if (e.pending) return { cls: "danger", text: "Upgrade scheduled" };
+  if (e.replaceable === true) return { cls: "danger", text: e.wait_seconds ? `Replaceable after ${waitText(e.wait_seconds)}` : "Replaceable" };
+  if (e.replaceable === false) return { cls: "neutral", text: "Fixed" };
+  return { cls: "uncertain", text: "Not read" };
+}
+
+// "GAV5F…J6VS · 2 of 3 keys", for each address the upgrade simulation asked for.
+export function censusSigners(e) {
+  const seen = new Map();
+  for (const u of e.upgrade || []) for (const n of u.needs || []) seen.set(n.address, n.keys);
+  return [...seen.entries()].map(([a, k]) => `${short(a)} · ${/^\d+ of \d+$/.test(k) ? `${k} key${k.endsWith(" 1") ? "" : "s"}` : k}`);
+}
+
+export function censusSummary(c) {
+  const list = (c && c.contracts) || [];
+  const projects = (f) => new Set(list.filter(f).map((e) => e.domain || e.name)).size;
+  return {
+    contracts: list.length,
+    projects: projects(() => true),
+    replaceable: list.filter((e) => e.replaceable === true).length,
+    replaceableProjects: projects((e) => e.replaceable === true),
+    oneKey: list.filter((e) => e.one_key).length,
+    oneKeyProjects: projects((e) => e.one_key),
+    withWait: list.filter((e) => e.replaceable === true && e.wait_seconds).length,
+    notRead: list.filter((e) => e.replaceable == null).length,
+  };
+}
+
+// Matches a project name, domain or contract ID, case ignored.
+export function censusFilter(list, q) {
+  const t = String(q || "").trim().toLowerCase();
+  if (!t) return list;
+  return list.filter((e) => [e.name, e.domain, e.contract].some((x) => String(x || "").toLowerCase().includes(t)));
+}
+
+// ---------- upgrades already scheduled ----------
+
+// Scheduled upgrades from the census, joined by project and signer, soonest first.
+export function scheduled(census) {
+  const groups = new Map();
+  for (const e of (census && census.contracts) || []) {
+    if (!e.pending) continue;
+    const who = (e.can_cancel || [])[0] || null;
+    const k = `${e.domain}|${who ? who.address : ""}`;
+    const g = groups.get(k) || { domain: e.domain, who, first: e.pending.ready_at, last: e.pending.ready_at, contracts: [] };
+    g.first = Math.min(g.first, e.pending.ready_at);
+    g.last = Math.max(g.last, e.pending.ready_at);
+    g.contracts.push({ contract: e.contract, name: e.name, ready: e.pending.ready_at, code: e.pending.code });
+    groups.set(k, g);
+  }
+  return [...groups.values()].sort((a, b) => a.first - b.first);
+}
+
+export const utcMinute = (unix) => {
+  const d = new Date(unix * 1000);
+  return `${dayOf(d.toISOString())}, ${d.toISOString().slice(11, 16)} UTC`;
+};

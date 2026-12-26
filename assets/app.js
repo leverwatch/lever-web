@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 
@@ -63,12 +63,13 @@ async function loadData() {
   const runs = files.includes("runs.json") ? await getJSON(`${base}runs.json`).catch(() => null) : null;
   const alerts = files.includes("alerts.json") ? await getJSON(`${base}alerts.json`).catch(() => null) : null;
   const upgrades = files.includes("upgrade-check.json") ? await getJSON(`${base}upgrade-check.json`).catch(() => null) : null;
+  const census = files.includes("census.json") ? await getJSON(`${base}census.json`).catch(() => null) : null;
   // the anchor log sits beside the versions, since each run appends to it
   const anchors = await getJSON("data/anchors.json").catch(() => null);
   // versions published before keys.json existed have none
   const keys = await getJSON(`${base}keys.json`).catch(() => null);
   const values = await getJSON(`${base}values.json`).catch(() => null);
-  return { base, index, reports, runs, alerts, keys, values, upgrades, anchors: Array.isArray(anchors) ? anchors : null };
+  return { base, index, reports, runs, alerts, keys, values, upgrades, census, anchors: Array.isArray(anchors) ? anchors : null };
 }
 
 async function loadChecks(d) {
@@ -100,7 +101,7 @@ function runRow(x, number) {
 // ---------- page chrome ----------
 
 function chrome(d) {
-  const links = [["register", "index.html", "Register"], ["contract", "contract.html", "Contract"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
+  const links = [["register", "index.html", "Register"], ["contract", "contract.html", "Contract"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
   document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
     h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
@@ -135,6 +136,7 @@ function recordBar(d) {
       item(t.anchored, `snapshot${t.anchored === 1 ? "" : "s"} anchored on Stellar testnet`, "alerts.html#record"),
       item(t.runs, `watcher run${t.runs === 1 ? "" : "s"} published`, "alerts.html#runs"),
       item(d.reports.size, "contracts mapped from mainnet", "#register"),
+      d.census ? item(censusSummary(d.census).contracts, `directory contracts from ${censusSummary(d.census).projects} projects checked for upgrade powers`, "directory.html") : null,
       d.upgrades && upgradeSummary(d.upgrades).checked ? item(`${upgradeSummary(d.upgrades).consistent}/${upgradeSummary(d.upgrades).checked}`, "mainnet upgrades Lever could check in the last 7 days matched who it names", "alerts.html#upgrades") : null,
       d.keys ? item(historySplit(historyOf(d.keys)).power.length, "code, control and fund calls on mapped contracts by their role accounts in 90 days", "alerts.html#history") : null,
       t.latest ? h("a", { class: "record-proof", href: explorerTx(t.latest.tx), rel: "noopener", target: "_blank" }, `Latest anchor · ${short(t.latest.tx)} ↗`) : null));
@@ -159,7 +161,7 @@ const txLink = (tx, text) => h("a", { class: "proof-link", href: explorerMainnet
 
 // Sharp, checkable findings computed from the published data, each with its transactions.
 function findingsSection(d) {
-  if (!d.keys) return null;
+  if (!d.keys && !d.census) return null;
   const cards = [];
   for (const g of installFindings(d.index, d.reports, d.keys)) {
     const names = g.contracts.map((c) => c.name);
@@ -186,6 +188,19 @@ function findingsSection(d) {
         ons.map((x) => txLink(x.tx, `Emergency on ${utcTime(x.time)} ↗`)),
         g.contracts.map((c) => txLink(c.tx, `${c.name} ↗`)),
         offs.map((x) => txLink(x.tx, `Emergency off ${utcTime(x.time)} ↗`)))));
+  }
+  // new code already scheduled: worded against the time the census was read, not the reader's clock
+  const readAt = d.census ? Date.parse(d.census.generated) / 1000 : 0;
+  for (const g of scheduled(d.census)) {
+    const n = g.contracts.length;
+    const which = n === 1 ? `the ${g.contracts[0].name} contract (${g.domain})` : `${n} ${g.domain} contracts`;
+    const when = g.first - (g.first % 60) === g.last - (g.last % 60) ? utcMinute(g.first) : `${utcMinute(g.first)} to ${utcMinute(g.last)}`;
+    const names = [...new Set(g.contracts.map((c) => c.name))].slice(0, 4).join(", ");
+    cards.unshift(h("div", { class: "finding-card" },
+      h("div", { class: "eyebrow" }, `${g.domain} · scheduled upgrade`),
+      h("p", {}, `When Lever read ${n === 1 ? "it" : "them"} on ${utcMinute(readAt)}, ${which} had new code scheduled, ${g.last > readAt ? "ready to be put in place from" : "ready since"} ${when}.${g.who ? ` ${short(g.who.address)} (${/^\d+ of \d+$/.test(g.who.keys) ? `${g.who.keys} key${g.who.keys.endsWith(" 1") ? "" : "s"}` : g.who.keys}) can call it off.` : ""}`),
+      h("p", { class: "muted tiny" }, names),
+      h("div", { class: "finding-links" }, h("a", { class: "proof-link", href: `directory.html?q=${encodeURIComponent(g.domain)}` }, "See the contracts ↗"))));
   }
   // a contract one key can replace, which itself holds a role elsewhere
   for (const c of d.index.contracts || []) {
@@ -240,6 +255,12 @@ function lookupForm(d) {
   const out = h("p", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
   const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a Stellar contract address…", maxlength: "56", autocomplete: "off", spellcheck: "false", required: "" });
   const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "INSPECT ADDRESS ↗"));
+  // index.html?check=C... opens with the quick check of that contract
+  const wanted = new URLSearchParams(location.search).get("check");
+  if (wanted && STRKEY_C.test(wanted.toUpperCase())) {
+    input.value = wanted.toUpperCase();
+    setTimeout(() => form.requestSubmit(), 0);
+  }
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = input.value.trim().toUpperCase();
@@ -762,6 +783,50 @@ function alertsPage(d) {
   ];
 }
 
+// ---------- directory ----------
+
+function directoryPage(d) {
+  if (!d.census) {
+    return [h("section", { class: "err" }, h("div", { class: "eyebrow" }, "Directory"), h("h1", {}, "No directory pass published yet."), h("p", { class: "lead" }, "Run lever census --directory <clone of stellar-expert/public-directory> to make one."))];
+  }
+  const s = censusSummary(d.census);
+  const list = d.census.contracts || [];
+  const body = h("div", { class: "register" });
+  const count = h("p", { class: "tiny muted", style: "margin:8px 0 0" });
+  const input = h("input", { id: "census-search", "aria-label": "Search projects or contracts", placeholder: "Search a project, domain or contract…", autocomplete: "off", spellcheck: "false" });
+  const draw = () => {
+    const rows = censusFilter(list, input.value);
+    count.textContent = `${fmt(rows.length)} of ${fmt(list.length)} contracts`;
+    body.replaceChildren(
+      h("div", { class: "thead", "aria-hidden": "true" }, h("span", {}, "Project / contract"), h("span", {}, "Code"), h("span", {}, "Who must sign an upgrade"), h("span", {}, "At once"), h("span", {}, "Look closer")),
+      ...rows.slice(0, 600).map((e) => {
+        const mapped = d.reports.has(e.contract);
+        const signers = censusSigners(e);
+        return h("div", { class: "rrow" },
+          h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
+          h("div", { "data-label": "Code" }, badge(censusCode(e))),
+          h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : signers.length ? signers.join("; ") : e.replaceable ? (e.error ? `Not confirmed: ${e.error}` : "No upgrade call could be simulated") : "Nobody: the code cannot be replaced"),
+          h("div", { "data-label": "At once" }, e.one_key ? status("danger", "One key") : e.replaceable && (e.wait_seconds || e.pending) ? status("uncertain", "After a wait") : status("neutral", "No")),
+          h("div", { "data-label": "Look closer" }, h("a", { class: "proof-link", href: mapped ? `contract.html?id=${e.contract}` : `index.html?check=${e.contract}` }, mapped ? "Full report ↗" : "Quick check ↗")));
+      }));
+  };
+  input.value = new URLSearchParams(location.search).get("q") || "";
+  input.addEventListener("input", draw);
+  draw();
+  const stat = (n, label, red) => h("div", { class: "stat" }, h("b", { class: red ? "red" : "" }, fmt(n)), h("span", {}, label));
+  return [
+    h("section", { class: "pagehead" },
+      h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / DIRECTORY"), h("div", { class: "eyebrow" }, "Every contract in StellarExpert's public directory"), h("h1", { class: "h1" }, "The whole", h("br"), h("span", { class: "serif" }, "directory.")),
+        h("p", { class: "lead" }, `A wider, lighter pass than the register: for each of the ${fmt(s.contracts)} contracts listed in StellarExpert's public directory, whether its code can be replaced and whose signature an upgrade takes, confirmed by simulating the upgrade call on mainnet. Published ${dateOf(d.census.generated)}.`)),
+      h("div", {}, status("neutral", `${fmt(s.projects)} projects`))),
+    h("section", { class: "stats stats4" }, stat(s.contracts, "Contracts read"), stat(s.replaceable, `Can replace their code (${s.replaceableProjects} projects)`, true), stat(s.oneKey, `One key can replace it at once (${s.oneKeyProjects} projects)`, true), stat(s.withWait, "Replaceable only after a wait")),
+    h("section", { style: "margin-bottom:55px" },
+      h("div", { class: "search", style: "margin:0 0 6px" }, input), count,
+      h("p", { class: "summary" }, (d.census.limits || []).join(" ")),
+      body),
+  ];
+}
+
 // ---------- boot ----------
 
 document.addEventListener("click", async (e) => {
@@ -784,7 +849,7 @@ document.addEventListener("click", async (e) => {
   try {
     const d = await loadData();
     chrome(d);
-    const render = { register, contract: contractPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
+    const render = { register, contract: contractPage, directory: directoryPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
     main.replaceChildren(...[await render(d)].flat(Infinity).filter(Boolean));
   } catch (err) {
     main.replaceChildren(h("section", { class: "err" }, h("div", { class: "eyebrow" }, "Unresolved"), h("h1", {}, "The published data could not be read."), h("p", { class: "lead" }, String(err.message || err))));

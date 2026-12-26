@@ -52,6 +52,12 @@ if (index) {
       if (existsSync(join(root, "alerts.atom")) && readFileSync(join(root, "alerts.atom"), "utf8") !== feed) fail("alerts.atom at the site root differs from the latest version's feed");
       continue;
     }
+    if (f === "census.json") {
+      const c = json(`${base}${f}`);
+      if (c && !Array.isArray(c.contracts)) fail(`${f}: no contracts list`);
+      for (const x of (c && c.contracts) || []) if (!CID.test(x.contract || "")) fail(`${f}: bad contract id ${x.contract}`);
+      continue;
+    }
     if (f === "upgrade-check.json") {
       const u = json(`${base}${f}`);
       if (u && !Array.isArray(u.upgrades)) fail(`${f}: no upgrades list`);
@@ -102,7 +108,7 @@ const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css
 for (const f of [...text("."), ...text("assets"), ...text("scripts")]) {
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) fail(`${f}: contains an em dash`);
 }
-for (const page of ["index.html", "contract.html", "manifests.html", "alerts.html"]) {
+for (const page of ["index.html", "contract.html", "directory.html", "manifests.html", "alerts.html"]) {
   if (!existsSync(join(root, page))) fail(`${page} is missing`);
 }
 

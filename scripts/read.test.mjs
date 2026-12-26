@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -287,4 +287,30 @@ test("the upgrade check counts consistent answers apart from the ones it could n
   const s = upgradeSummary(u);
   assert.deepEqual([s.total, s.contracts, s.checked, s.consistent, s.mismatched, s.notChecked], [5, 4, 4, 3, 1, 1]);
   assert.equal(upgradeSummary(null).total, 0);
+});
+
+test("the census reads each contract's code verdict, signers and summary", () => {
+  const aq = { contract: "CA242", name: "Aquarius Pool", domain: "aqua.network", code: "wasm", replaceable: true, wait_seconds: 259200, one_key: false, upgrade: [{ function: "commit_upgrade", needs: [{ address: ADMIN, keys: "2 of 3" }] }] };
+  const agg = { contract: "CARVQ", name: "Soroswap aggregator", domain: "soroswap.finance", code: "wasm", replaceable: true, one_key: true, upgrade: [{ function: "upgrade", needs: [{ address: OPERATOR, keys: "1 of 1" }] }] };
+  const usdc = { contract: "CCW67", name: "USDC", domain: "circle.com", code: "stellar_asset", replaceable: false, upgrade: [] };
+  const lost = { contract: "CX", name: "Gone", domain: "x.io", code: "", replaceable: null, upgrade: [], error: "no instance" };
+  assert.equal(censusCode(aq).text, "Replaceable after 3 days");
+  assert.equal(censusCode(usdc).text, "Stellar asset");
+  assert.equal(censusCode(lost).text, "Not read");
+  assert.deepEqual(censusSigners(aq), ["GAV5F…J6VS · 2 of 3 keys"]);
+  assert.deepEqual(censusSigners(agg), ["GCXYK…JH3X · 1 of 1 key"]);
+  const s = censusSummary({ contracts: [aq, agg, usdc, lost] });
+  assert.deepEqual([s.contracts, s.projects, s.replaceable, s.oneKey, s.oneKeyProjects, s.withWait, s.notRead], [4, 4, 2, 1, 1, 1, 1]);
+  assert.deepEqual(censusFilter([aq, agg, usdc], "AQUA").map((e) => e.contract), ["CA242"]);
+  assert.deepEqual(censusFilter([aq, agg, usdc], "carvq").map((e) => e.contract), ["CARVQ"]);
+  assert.equal(censusFilter([aq, agg], "").length, 2);
+});
+
+test("scheduled upgrades are joined by project and signer, soonest first", () => {
+  const p = (contract, ready_at, domain = "aqua.network", address = ADMIN) => ({ contract, name: contract, domain, replaceable: true, upgrade: [], pending: { ready_at, code: "aa", path: "UpgradeDeadline" }, can_cancel: [{ address, keys: "1 of 1" }] });
+  const g = scheduled({ contracts: [p("C1", 1798304604), p("C2", 1798304684), p("C3", 1798300000, "x.io", OPERATOR), { contract: "C4", pending: null }] });
+  assert.deepEqual(g.map((x) => [x.domain, x.contracts.length, x.first, x.last]), [["x.io", 1, 1798300000, 1798300000], ["aqua.network", 2, 1798304604, 1798304684]]);
+  assert.equal(utcMinute(1798304604), "26 Dec 2026, 17:03 UTC");
+  assert.equal(censusCode(p("C1", 1798304604)).text, "Upgrade scheduled");
+  assert.deepEqual(scheduled(null), []);
 });

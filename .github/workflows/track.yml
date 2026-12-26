@@ -84,9 +84,17 @@ jobs:
         run: |
           cargo build --release --locked -p lever-cli
           ./target/release/lever fetch-wasm
+      - name: restore the latest census
+        if: steps.due.outputs.due == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: census
+          key: census-${{ github.run_id }}
+          restore-keys: census-
       - name: watch and publish
         if: steps.due.outputs.due == 'true'
         env:
+          CENSUS_FILE: ${{ github.workspace }}/census/census.json
           LEVER_DIR: ${{ github.workspace }}/lever
           TRACK_DIR: ${{ github.workspace }}/track
           TRACK_REQUIRE_STATE: ${{ vars.TRACK_REQUIRE_STATE }}
