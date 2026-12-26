@@ -8,7 +8,7 @@ import { instanceKey, codeKey, decodeStrkey } from "../assets/quick.js";
 const args = process.argv.slice(2);
 const testersAt = args.indexOf("--testers");
 const testers = testersAt >= 0 ? args[testersAt + 1] : null;
-const site = args.find((a, i) => !a.startsWith("--") && i !== testersAt + 1) || ".";
+const site = args.find((a, i) => !a.startsWith("--") && !(testersAt >= 0 && i === testersAt + 1)) || ".";
 const problems = [];
 const lines = [];
 const say = (ok, text) => { lines.push(`${ok ? "ok  " : "FAIL"} ${text}`); if (!ok) problems.push(text); };
@@ -30,7 +30,7 @@ async function rpc(url, method, params = {}) {
 const hoursSince = (t) => (Date.now() - Date.parse(t)) / 3.6e6;
 const hex = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)));
 
-// 1. the published data and its age: runs are every 6 hours, so 13 hours means two missed runs
+// 1. the published data and its age: GitHub starts a run every few hours, so 13 hours means several missed runs
 try {
   const latest = await read("data/latest.json");
   const index = await read(latest.path);
