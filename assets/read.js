@@ -249,7 +249,7 @@ export function trackRecord(anchors, runs) {
 
 // ---------- role account activity (keys.json, read from Horizon history) ----------
 
-export const explorerMainnetTx = (tx) => `https://stellar.expert/explorer/public/tx/${tx}`;
+export const explorerMainnetTx = (tx) => `https://stellarchain.io/transactions/${tx}`;
 
 export const CALL_KIND = {
   replace_code: "code change",
