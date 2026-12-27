@@ -86,7 +86,7 @@ If a contract's code has changed since Lever confirmed its signer, the module dr
 
 ## The live quick check
 
-`assets/quick.js` runs in the browser against public mainnet RPC (`rpc.lightsail.network`) and Horizon. It reads the contract instance, fetches the Wasm and asks the browser (`WebAssembly.Module.imports`) whether it imports `update_current_contract_wasm` or `update_current_contract_executable_ref`; it lists addresses stored under role-like names and counts the keys each account needs at its medium threshold. It does not simulate calls or follow contracts that hold roles; the full report does both. On 22 Dec 2026 its answers matched the full reports for all 12 contracts then published, and on 26 Dec for all 22.
+`assets/quick.js` runs in the browser against public mainnet RPC and Horizon: `rpc.lightsail.network` first, and gateway.fm when that one is busy or does not answer. It reads the contract instance, fetches the Wasm and asks the browser (`WebAssembly.Module.imports`) whether it imports `update_current_contract_wasm` or `update_current_contract_executable_ref`; it lists addresses stored under role-like names and counts the keys each account needs at its medium threshold. It does not simulate calls or follow contracts that hold roles; the full report does both. On 22 Dec 2026 its answers matched the full reports for all 12 contracts then published, and on 26 Dec for all 22.
 
 ## The track record
 

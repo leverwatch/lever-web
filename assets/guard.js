@@ -8,10 +8,9 @@
 // transaction that was not prepared yet has no footprint, so it is simulated first; nothing is
 // signed or sent. Plain browser code with no dependencies.
 
-import { Reader, address, scval, quickCheck, encodeStrkey, unb64 } from "./quick.js";
+import { Reader, address, scval, quickCheck, encodeStrkey, unb64, rpc, RPCS } from "./quick.js";
 
 const G = 6 << 3;
-const RPC = "https://rpc.lightsail.network";
 const MAX_CONTRACTS = 40;
 const AT_ONCE = 6; // reads in flight, to stay polite to a public RPC
 
@@ -131,10 +130,8 @@ export function parseEnvelope(xdr) {
 }
 
 async function simulatedContracts(xdr, rpcUrl) {
-  const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "simulateTransaction", params: { transaction: xdr } }) });
-  const j = await res.json();
-  const out = j.result || {};
-  if (j.error || out.error || !out.transactionData) throw new Error(`The network could not simulate it, so its contracts are not known: ${String((j.error && j.error.message) || out.error || "no answer").split("\n")[0]}`);
+  const out = await rpc(rpcUrl, "simulateTransaction", { transaction: xdr }).catch((e) => ({ error: e.message })) || {};
+  if (out.error || !out.transactionData) throw new Error(`The network could not simulate it, so its contracts are not known: ${String(out.error || "no answer").split("\n")[0]}`);
   return footprintContracts(new Reader(unb64(out.transactionData)));
 }
 
@@ -180,7 +177,7 @@ export function summarize(contracts, total = contracts.length) {
 
 // `known(id)` may return { name, one_key, signers, wait, wasm } from Lever's published data; wasm is
 // the code hash it was confirmed on.
-export async function checkTransaction(xdr, { rpcUrl = RPC, horizon, known = () => null } = {}) {
+export async function checkTransaction(xdr, { rpcUrl = RPCS, horizon, known = () => null } = {}) {
   const clean = String(xdr).replace(/\s+/g, "");
   const tx = parseEnvelope(clean);
   if (!tx.call) return { tx, contracts: [], summary: "This transaction calls no contracts, so no contract's code can run in it." };
@@ -193,8 +190,7 @@ export async function checkTransaction(xdr, { rpcUrl = RPC, horizon, known = () 
       const base = { id, now, called: id === tx.call.contract, known: known(id) };
       try {
         const opts = { rpcUrl, ...(horizon ? { horizon } : {}) };
-        // one dropped connection should not leave a contract unread
-        Object.assign(base, await quickCheck(id, opts).catch(() => new Promise((r) => setTimeout(r, 700)).then(() => quickCheck(id, opts))));
+        Object.assign(base, await quickCheck(id, opts));
       } catch (e) {
         base.error = String(e.message || e);
       }

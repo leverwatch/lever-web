@@ -3,7 +3,7 @@
 // Run: node --test scripts/quick.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeStrkey, encodeStrkey, instanceKey, parseInstance, addresses, isRole, isPending, keysNeeded, replaceVia } from "../assets/quick.js";
+import { decodeStrkey, encodeStrkey, instanceKey, parseInstance, addresses, isRole, isPending, keysNeeded, replaceVia, rpc } from "../assets/quick.js";
 
 const AGG = "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4";
 const AGG_INSTANCE = "AAAABgAAAAAAAAABI1hcr+JL0i13oyHhgXHfPYqYLIOOHhGg/KVbgwAN1hEAAAAUAAAAAQAAABMAAAAAchONcgwtiYMZBqX26I3Pgyq9oCEl+jLp8OvxcUBBkB8AAAABAAAAAQAAABAAAAABAAAAAQAAAA8AAAAGQ29uZmlnAAAAAAARAAAAAQAAAAgAAAAPAAAABWFkbWluAAAAAAAAEgAAAAAAAAAAMIHs5Xx/cXxIdhxKkPnwNMGTCKEBwILADpwZSweB4ocAAAAPAAAAC2FxdWFfcm91dGVyAAAAABIAAAABYDO0JQ5wTjFPsGSXPRhduSLK4L0nK6W/8ZqsVw8SrC8AAAAPAAAAD21pbl9wYXJ0bmVyX2JwcwAAAAADAAAAGQAAAA8AAAAGcGF1c2VkAAAAAAAAAAAAAAAAAA8AAAAKcGVuZF9hZG1pbgAAAAAAAQAAAA8AAAAMcHJvdG9jb2xfYnBzAAAAAwAAAAoAAAAPAAAAD3Nvcm9zd2FwX3JvdXRlcgAAAAASAAAAAQ3VxxDqakojsyIH/RMOrfnJzomfQwjpPk/+U/uvEIoEAAAADwAAAAh0cmVhc3VyeQAAABIAAAABkGLERFN3vDjN3+kWPeKy083TQbtOJaj/Wql0pBSaWFo=";
@@ -59,4 +59,22 @@ test("a code reference owned by another address is read, and storage after it st
   assert.deepEqual(inst.externalRef, { owner: "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER", tag: "v1" });
   assert.equal(inst.wasm, null);
   assert.deepEqual(addresses(inst.storage).map((a) => a.path), ["Admin"]);
+});
+
+test("a busy RPC is asked again elsewhere, and an answer is final", async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => { globalThis.fetch = real; });
+  const asked = [];
+  const serve = (replies) => { asked.length = 0; globalThis.fetch = async (url) => { asked.push(url); const r = replies.shift(); if (!r) throw new TypeError("Failed to fetch"); return { ok: r[0] < 300, status: r[0], json: async () => r[1] }; }; };
+  serve([[429, {}], [200, { result: { latestLedger: 7 } }]]);
+  assert.deepEqual(await rpc(["https://a.test", "https://b.test"], "getLatestLedger", {}, 1), { latestLedger: 7 });
+  assert.deepEqual(asked, ["https://a.test", "https://b.test"]);
+  serve([null, [503, {}], [200, { result: 1 }]]);
+  assert.equal(await rpc(["https://a.test", "https://b.test"], "m", {}, 1), 1);
+  assert.deepEqual(asked, ["https://a.test", "https://b.test", "https://a.test"]);
+  serve([[200, { error: { message: "bad request" } }]]);
+  await assert.rejects(rpc("https://a.test", "m", {}, 1), /bad request/);
+  assert.equal(asked.length, 1);
+  serve([[429, {}], [429, {}]]);
+  await assert.rejects(rpc("https://a.test", "m", {}, 1), /a\.test could not be read: it answered 429/);
 });

@@ -196,14 +196,32 @@ export function pendingUpgrade(storage, running, now) {
 
 export const replaceVia = (imports) => imports.filter((i) => i.module === "l" && (i.name === "6" || i.name === "j")).map((i) => (i.name === "6" ? "update_current_contract_wasm" : "update_current_contract_executable_ref"));
 
-async function rpc(url, method, params) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error.message || "RPC error");
-  return j.result;
+// Public mainnet RPCs, in the order they are asked.
+export const RPCS = ["https://rpc.lightsail.network", "https://soroban-rpc.mainnet.stellar.gateway.fm"];
+
+// Public endpoints refuse or drop requests when they are busy: ask the next one, then the first again.
+async function ask(urls, init, wait) {
+  let failed;
+  for (const [i, url] of [...urls, urls[0]].entries()) {
+    if (i) await new Promise((r) => setTimeout(r, wait * i));
+    try {
+      const r = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
+      if (r.ok || (r.status === 404 && !init.method)) return { status: r.status, body: await r.json() };
+      failed = `it answered ${r.status}`;
+    } catch (e) {
+      failed = e.name === "TimeoutError" ? "it took too long" : "the connection failed";
+    }
+  }
+  throw new Error(`${new URL(urls[0]).host} could not be read: ${failed}. Try again in a moment.`);
 }
 
-export async function quickCheck(id, { rpcUrl = "https://rpc.lightsail.network", horizon = "https://horizon.stellar.org" } = {}) {
+export async function rpc(url, method, params, wait = 600) {
+  const { body } = await ask([url].flat(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }, wait);
+  if (body.error) throw new Error(body.error.message || "RPC error");
+  return body.result;
+}
+
+export async function quickCheck(id, { rpcUrl = RPCS, horizon = "https://horizon.stellar.org" } = {}) {
   const raw = decodeStrkey(id, VERSION.C);
   if (!raw) throw new Error("Not a valid Stellar contract address.");
   const inst = await rpc(rpcUrl, "getLedgerEntries", { keys: [instanceKey(raw)] });
@@ -221,8 +239,8 @@ export async function quickCheck(id, { rpcUrl = "https://rpc.lightsail.network",
   for (const role of roles.slice(0, 8)) {
     const entry = { ...role, pending: isPending(role.path), keys: null };
     if (role.kind === "account") {
-      const r = await fetch(`${horizon}/accounts/${role.address}`);
-      entry.keys = r.status === 404 ? { missing: true } : r.ok ? keysNeeded(await r.json()) : null;
+      const r = await ask([horizon + "/accounts/" + role.address], {}, 600).catch(() => null);
+      entry.keys = !r ? null : r.status === 404 ? { missing: true } : keysNeeded(r.body);
     }
     result.roles.push(entry);
   }
