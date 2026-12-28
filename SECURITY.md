@@ -1,10 +1,10 @@
 # Internal security review of the website
 
-This is the Lever team's own review, done on 26 Dec 2026. It is not an audit.
+This is the Lever team's own review, done on 26 Dec 2026 and extended to the guard test on 28 Dec 2026. It is not an audit.
 
 ## What was checked
 
-- **Nothing to steal.** The site never asks for a wallet, a key or a signature, and it cannot send a transaction. It has no accounts, cookies or analytics.
+- **Nothing to steal.** The site never asks for a wallet, a key or a signature, and it sends nothing on mainnet. One button on the home page, "Run this test now", sends transactions on Stellar testnet, signed by test accounts it makes for that run and then forgets. It has no accounts, cookies or analytics.
 - **Your transaction stays with you.** A pasted transaction is read in the browser. When it is passed between pages it travels in the part of the address after `#`, which browsers do not send to servers. One exception: a transaction that was not prepared yet is sent to a public Stellar RPC to be simulated, because that is the only way to know which contracts it would call.
 - **Untrusted text.** Contract names and chain data are added to the page as text, never as HTML (the `h()` helper in `assets/app.js`; there is no `innerHTML`).
 - **Bad input.** A cut or impossible transaction gives an error, not "calls no contracts" (tests in `scripts/guard.test.mjs`). The contract list matched the Stellar CLI on 90 of 90 fresh mainnet transactions on 26 Dec 2026.
@@ -20,7 +20,7 @@ Four internal review rounds covered the engine and the site. On the site, the la
 ## Known limitations
 
 - The live check trusts the public RPC and Horizon servers it reads from.
-- Fonts come from Google Fonts. Everything else is served from this repository.
+- Fonts come from Google Fonts. Everything else is served from this repository, including an unchanged copy of the Stellar SDK's browser build, which loads only when the guard test is started; `scripts/check-site.mjs` compares its SHA-256 with the published file's.
 - The site sets no Content Security Policy.
 - The records on testnet prove when data was published, not that it is right. Stellar resets its testnet a few times a year.
 - A Cloudflare tool file with an account ID was committed by mistake on 26 Dec 2026 and removed the same day. It held no password or key.

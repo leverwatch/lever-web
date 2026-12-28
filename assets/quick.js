@@ -47,9 +47,9 @@ export function encodeStrkey(bytes, version) {
 }
 
 const VERSION = { G: 6 << 3, C: 2 << 3 };
-const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+export const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
 export const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+export const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
 
 // LedgerKey CONTRACT_DATA(contract, LEDGER_KEY_CONTRACT_INSTANCE, PERSISTENT) and CONTRACT_CODE(hash)
 export const instanceKey = (contractBytes) => b64([...u32(6), ...u32(1), ...contractBytes, ...u32(20), ...u32(1)]);

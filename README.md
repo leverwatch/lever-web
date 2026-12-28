@@ -30,6 +30,8 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
 | [Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled; read live, nothing signed or sent | 1 minute | nothing |
+| [Home page, Lever Guard](https://leverwatch.pages.dev/#guard): press "Run this test now" | Your browser makes test accounts on Stellar testnet and sends the same approved payment with and without the guard, after a fee is raised to 90% and after code is replaced. With the guard, both are refused. Each transaction is linked | 1 minute | nothing |
+| Check page, after checking a transaction: press "Make the pins" | The code and settings, such as fee and admin, that the guard would hold each contract to, read live from mainnet | 1 minute | nothing |
 | [Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
 | Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match | 1 minute | nothing |
@@ -46,7 +48,7 @@ Depositors and wallets deciding where money goes; integrators choosing which con
 | --- | --- |
 | `index.html` | The live quick check for any contract, the headline finding computed from the data, the track record counter, and the register: one row per contract (code, who controls it, pause, issuer freeze). |
 | `contract.html?id=C...` | One contract: the authority path down to the keys behind it, signer thresholds, every admin function with its mainnet simulation (where a function names its caller, every role and an outsider are tried), asset powers, docs against chain, evidence and limits. |
-| `sign.html` | Check before you sign: paste a transaction (XDR) and see every contract it can run and who can change each one. The contracts come from the transaction's own footprint, or from a simulation when it has none. |
+| `sign.html` | Check before you sign: paste a transaction (XDR) and see every contract it can run and who can change each one, then make the guard's pins for them. The contracts come from the transaction's own footprint, or from a simulation when it has none. |
 | `directory.html` | The census: every contract in StellarExpert's public directory, searchable by project, domain or address, each linked to its full report or the live quick check. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait. Made once a day by `.github/workflows/census.yml` with `lever census`. |
 | `manifests.html` | Each powers manifest checked claim by claim, the powers it leaves out, and any declaration on the Lever registry by an address that holds a role. |
 | `alerts.html` | The anchored track record, the watcher runs and any recorded changes. An example alert is shown and labelled as an example. |
@@ -83,6 +85,22 @@ const { summary } = await checkTransaction(envelopeXdr, { known });
 ```
 
 If a contract's code has changed since Lever confirmed its signer, the module drops that answer and says so. `scripts/guard.test.mjs` runs it on four real mainnet transactions.
+
+### Hold them to what you checked
+
+A contract can still change between the check and the call. `assets/pins.js` turns a check into pins for [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard), which refuses the call if any pin no longer holds:
+
+```js
+import { pinsFor, guardArgs } from "./pins.js";
+
+const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
+// pins: [{ contract, code: "<hash>", settings: [{ read: "get_fee_fraction", value: "<ScVal XDR>", shown: "30" }] }]
+// left: how many could not be pinned
+```
+
+It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard is on testnet only and has had no outside audit.
+
+`npm/` packages these three modules, with types, as `lever-check`; `scripts/pack-npm.sh` builds it into `npm/dist` and tries it.
 
 ## The live quick check
 

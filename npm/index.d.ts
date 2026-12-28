@@ -1,0 +1,67 @@
+export type Level = "danger" | "warn" | "unknown" | "fixed" | "asset";
+
+export interface Known {
+  name?: string;
+  one_key?: boolean;
+  signers?: string;
+  wait?: string;
+  /** The code hash this was confirmed on. */
+  wasm?: string;
+}
+
+export interface CheckedContract {
+  id: string;
+  /** The contract the transaction calls directly. */
+  called: boolean;
+  /** A Stellar asset contract, whose code is part of the network. */
+  sac?: boolean;
+  code?: { hash: string; replaceVia: string[] } | null;
+  verdict: { level: Level; text: string };
+  error?: string;
+}
+
+export interface CheckResult {
+  summary: string;
+  contracts: CheckedContract[];
+  /** Contracts beyond the first 40, which were not read. */
+  more?: number;
+}
+
+export interface CheckOptions {
+  /** One RPC or several, asked in order. Default: public mainnet RPCs. */
+  rpcUrl?: string | string[];
+  horizon?: string;
+  /** What you already know about a contract, such as an entry of Lever's published data. */
+  known?: (id: string) => Known | null;
+}
+
+/** Every contract a transaction can run, and who can change each one. Signs and sends nothing. */
+export function checkTransaction(envelopeXdr: string, options?: CheckOptions): Promise<CheckResult>;
+
+export interface Setting {
+  read: string;
+  /** What the contract answered, as ScVal XDR in base64. */
+  value: string;
+  shown?: string;
+}
+
+export interface Pin {
+  contract: string;
+  /** The hash of the code it runs now, in hex. */
+  code: string;
+  settings: Setting[];
+}
+
+/** The contract you call, and the others whose code can be replaced, as they are now. */
+export function pinsFor(result: CheckResult, options?: { rpcUrl?: string | string[] }): Promise<{ pins: Pin[]; left: number }>;
+
+/** Arguments for the guard's `call`, as ScVals of the @stellar/stellar-sdk you pass in. */
+export function guardArgs<ScVal>(
+  sdk: unknown,
+  call: { user: string; pins: Pin[]; target: string; fn: string; args: ScVal[] },
+): ScVal[];
+
+/** One contract: can its code be replaced, and who is stored under a role-like name. */
+export function quickCheck(id: string, options?: { rpcUrl?: string | string[]; horizon?: string }): Promise<Record<string, unknown>>;
+export function parseEnvelope(envelopeXdr: string): Record<string, unknown>;
+export function summarize(contracts: CheckedContract[], total?: number): string;

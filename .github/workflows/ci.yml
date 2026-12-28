@@ -16,7 +16,9 @@ jobs:
       - run: node --check assets/app.js
       - run: node --check assets/read.js
       - run: node --check assets/quick.js
-      - run: node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs
+      - run: node --check assets/guard-test/run.js
+      - run: node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs
       - run: node scripts/check-site.mjs
+      - run: scripts/pack-npm.sh
       - run: node scripts/verify.mjs
       - run: bash -n scripts/build-data.sh scripts/track-run.sh scripts/track-anchor.sh

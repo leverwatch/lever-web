@@ -95,12 +95,14 @@ function ledgerKey(r) {
   return k.t === "instance_key" ? c.id : null;
 }
 
-// SorobanTransactionData: the contracts whose instances are in the footprint
-function footprintContracts(r) {
+// SorobanTransactionData: the contracts whose instances are in the footprint, and how many entries
+// the call may write
+export function footprint(r) {
   if (r.u32() === 1) many(r, (x) => x.u32());
-  const keys = [...many(r, ledgerKey), ...many(r, ledgerKey)];
-  return [...new Set(keys.filter(Boolean))];
+  const [reads, writes] = [many(r, ledgerKey), many(r, ledgerKey)];
+  return { contracts: [...new Set([...reads, ...writes].filter(Boolean))], writes: writes.length };
 }
+const footprintContracts = (r) => footprint(r).contracts;
 
 // The first contract operation of a transaction envelope, and the contracts it can run.
 export function parseEnvelope(xdr) {

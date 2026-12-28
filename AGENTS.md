@@ -6,7 +6,8 @@ Instructions for working on this repository.
 
 - `index.html`, `sign.html`, `directory.html`, `contract.html`, `manifests.html`, `alerts.html`: page shells. Each sets `data-page` on `<body>`; `assets/app.js` renders the page from data.
 - `assets/read.js`: every decision about what a page says (no DOM). `scripts/read.test.mjs` tests it.
-- `assets/quick.js`: reads one contract live in the browser. `assets/guard.js`: lists every contract a transaction can run and who can change each one; wallets can import it.
+- `assets/quick.js`: reads one contract live in the browser. `assets/guard.js`: lists every contract a transaction can run and who can change each one; wallets can import it. `assets/pins.js`: from that check, the code and settings the guard contract should hold. `npm/`: the three as an npm package.
+- `assets/guard-test/`: the guard's testnet test for the home page. `run.js` and the two `.wasm` files are copies of `demo/run.mjs` and `contracts/guard/fixtures/` in lever-contracts: change them there first. `stellar-sdk.min.js` is the published browser build of @stellar/stellar-sdk 17.5.0, unchanged; it loads only when the test is started.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
 - `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh. `scripts/verify.mjs`: rechecks every published version against testnet, no keys. `scripts/live-check.mjs`: opens every page of a running site in Chrome.

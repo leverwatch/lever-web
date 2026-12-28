@@ -2,6 +2,7 @@
 // Usage: node scripts/check-site.mjs [site-folder]
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const root = process.argv[2] || ".";
 const problems = [];
@@ -107,7 +108,7 @@ if (existsSync(join(root, "data/anchors.json"))) {
 }
 
 // page code: data goes in through textContent only, and the site copy has no em dashes
-for (const f of ["assets/app.js", "assets/read.js", "assets/quick.js"]) {
+for (const f of ["assets/app.js", "assets/read.js", "assets/quick.js", "assets/guard.js", "assets/pins.js"]) {
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(readFileSync(join(root, f), "utf8"))) fail(`${f} writes HTML from strings`);
 }
 const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css|md)$/.test(f)).map((f) => join(dir, f));
@@ -117,6 +118,11 @@ for (const f of [...text("."), ...text("assets"), ...text("scripts")]) {
 for (const page of ["index.html", "contract.html", "sign.html", "directory.html", "manifests.html", "alerts.html"]) {
   if (!existsSync(join(root, page))) fail(`${page} is missing`);
 }
+
+// the guard test on the home page: an unchanged copy of the SDK's own browser build, and its two contracts
+const SDK = "22e181ee26d454b446b6ce1906842d007d59a3747d9e6a87109c45749eb367d7"; // @stellar/stellar-sdk 17.5.0, dist/stellar-sdk.min.js
+if (createHash("sha256").update(readFileSync(join(root, "assets/guard-test/stellar-sdk.min.js"))).digest("hex") !== SDK) fail("assets/guard-test/stellar-sdk.min.js is not the published file");
+for (const f of ["run.js", "pay.wasm", "pay-swapped.wasm"]) if (!existsSync(join(root, "assets/guard-test", f))) fail(`assets/guard-test/${f} is missing`);
 
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join("\n"));
