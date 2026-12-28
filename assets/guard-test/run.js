@@ -7,6 +7,18 @@ const AMOUNT = 100n * 10_000_000n;
 const FEE = 100; // basis points, so 1%
 const RAISED = 9_000;
 
+// Connections drop, and one lost answer should not end the test: every request is asked again.
+async function again(ask) {
+  for (let i = 1; ; i++) {
+    try {
+      return await ask(i);
+    } catch (e) {
+      if (i === 8) throw e;
+      await new Promise((done) => setTimeout(done, 1000 * Math.min(i, 3)));
+    }
+  }
+}
+
 export async function runGuardTest(S, { guard, pay, swapped }, on = () => {}) {
   const net = S.Networks.TESTNET;
   const server = new S.rpc.Server(RPC);
@@ -19,8 +31,9 @@ export async function runGuardTest(S, { guard, pay, swapped }, on = () => {}) {
     S.Operation.invokeContractFunction({ contract, function: fn, args, auth });
 
   async function newAccount() {
-    const key = S.Keypair.random();
     for (let i = 0; i < 6; i++) {
+      // a new key each time: friendbot funds an account once, even if its answer was lost
+      const key = S.Keypair.random();
       const r = await fetch(`https://friendbot.stellar.org?addr=${key.publicKey()}`).catch(() => null);
       if (r?.ok) return key;
       await new Promise((done) => setTimeout(done, 1500 * (i + 1)));
@@ -29,25 +42,30 @@ export async function runGuardTest(S, { guard, pay, swapped }, on = () => {}) {
   }
 
   async function balance(key) {
-    const account = await (await fetch(`${HORIZON}/accounts/${key.publicKey()}`, { cache: "no-store" })).json();
-    return Number(account.balances.find((b) => b.asset_type === "native").balance);
+    return again(async () => {
+      const account = await (await fetch(`${HORIZON}/accounts/${key.publicKey()}`, { cache: "no-store" })).json();
+      return Number(account.balances.find((b) => b.asset_type === "native").balance);
+    });
   }
 
   async function prepare(source, op) {
-    const account = await server.getAccount(source.publicKey());
+    const account = await again(() => server.getAccount(source.publicKey()));
     const tx = new S.TransactionBuilder(account, { fee: "1000000", networkPassphrase: net })
       .addOperation(op)
       .setTimeout(180)
       .build();
-    const sim = await server.simulateTransaction(tx);
+    const sim = await again(() => server.simulateTransaction(tx));
     return { tx, sim, refused: S.rpc.Api.isSimulationError(sim) ? sim.error : null };
   }
 
   async function send(source, tx) {
     tx.sign(source);
-    const sent = await server.sendTransaction(tx);
-    if (sent.status === "ERROR") throw new Error(`the network did not accept ${sent.hash}`);
-    const result = await server.pollTransaction(sent.hash, { attempts: 60 });
+    let tries;
+    const sent = await again((i) => ((tries = i), server.sendTransaction(tx)));
+    // the network takes a transaction once: if the answer was lost, a second copy may be refused,
+    // and only the result tells
+    if (sent.status === "ERROR" && tries === 1) throw new Error(`the network did not accept ${sent.hash}`);
+    const result = await again(() => server.pollTransaction(sent.hash, { attempts: 60 }));
     return { hash: sent.hash, ok: result.status === "SUCCESS", value: result.returnValue };
   }
 
