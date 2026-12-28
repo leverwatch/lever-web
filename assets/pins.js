@@ -24,9 +24,9 @@ function skipType(r) {
   else if (t === 1006) r.u32();
   else if (t === 2000) r.var();
 }
-const field = (r) => { r.var(); r.var(); skipType(r); };
+const field = (r) => { r.var(); const name = r.text(); skipType(r); return name; };
 
-// The functions a contract declares in its Wasm: name and number of arguments.
+// The functions a contract declares in its Wasm: name, number of arguments and their names.
 export function declaredFunctions(section) {
   const r = new Reader(section);
   const out = [];
@@ -35,9 +35,9 @@ export function declaredFunctions(section) {
     r.var(); // the doc text, first in every entry
     if (kind === 0) {
       const name = r.text();
-      const inputs = many(r, field).length;
+      const args = many(r, field);
       many(r, skipType);
-      out.push({ name, inputs });
+      out.push({ name, inputs: args.length, args });
       continue;
     }
     r.var(); r.var(); // library and name
@@ -77,17 +77,22 @@ export function shown(v) {
   return v.t;
 }
 
-async function readSetting(contract, fn, rpcUrl) {
+export async function readSetting(contract, fn, rpcUrl) {
   const out = await rpc(rpcUrl, "simulateTransaction", { transaction: readEnvelope(contract, fn) });
   const answer = !out.error && out.results && out.results[0];
   if (!answer || (answer.auth || []).length || footprint(new Reader(unb64(out.transactionData))).writes) return null;
   return { read: fn, value: answer.xdr, shown: shown(scval(new Reader(unb64(answer.xdr)))) };
 }
 
-async function settingsOf(c, rpcUrl) {
-  const code = await rpc(rpcUrl, "getLedgerEntries", { keys: [codeKey(c.code.hash.match(/../g).map((x) => parseInt(x, 16)))] });
+// The functions declared by the code with this hash.
+export async function functionsOf(hash, rpcUrl = RPCS) {
+  const code = await rpc(rpcUrl, "getLedgerEntries", { keys: [codeKey(hash.match(/../g).map((x) => parseInt(x, 16)))] });
   const module = new WebAssembly.Module(parseCode(code.entries[0].xdr));
-  const fns = WebAssembly.Module.customSections(module, "contractspecv0").flatMap((s) => declaredFunctions(new Uint8Array(s)));
+  return WebAssembly.Module.customSections(module, "contractspecv0").flatMap((s) => declaredFunctions(new Uint8Array(s)));
+}
+
+async function settingsOf(c, rpcUrl) {
+  const fns = await functionsOf(c.code.hash, rpcUrl);
   const found = await Promise.all(worthHolding(fns).slice(0, MAX_SETTINGS).map((f) => readSetting(c.id, f, rpcUrl).catch(() => null)));
   return found.filter(Boolean);
 }

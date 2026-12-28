@@ -16,6 +16,20 @@ for (const c of contracts) console.log(c.id, c.verdict.level, c.verdict.text);
 
 Used alone it says whether each contract's code can be replaced. To also say who must sign, pass what Lever has confirmed for that contract through the `known` option; Lever's [Check page](https://leverwatch.pages.dev/sign.html) does this with the data it publishes.
 
+## The most it can cost
+
+A signature on Stellar lists every payment it allows, so there is a most that can leave the account, whatever the contracts do. `worstCase` works it out, and says what the signature does not promise:
+
+```js
+import { worstCase } from "lever-check";
+
+const [approval] = await worstCase(await checkTransaction(envelopeXdr));
+approval.title; // "At most 10 XLM can leave your account."
+approval.lines; // "... The call asks for at least 1.0850164 USDC back. Your signature does not promise it: only the code of CARVQ…BDDC4 does."
+```
+
+It does not count the network fee, allowances given earlier, or money the contracts already hold.
+
 ## Hold them to what you checked
 
 A contract can still change after the check. `pinsFor` takes the code each one runs now and the settings it lets others read, such as its fee and admin. [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard) refuses the call if any of it is different when the call arrives.

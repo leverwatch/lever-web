@@ -12,6 +12,7 @@ import {
 import { quickCheck } from "./quick.js";
 import { checkTransaction, verdict, stillKnown } from "./guard.js";
 import { pinsFor } from "./pins.js";
+import { worstCase } from "./loss.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -902,6 +903,7 @@ function signResult(d, r) {
         ? "The contracts come from the transaction's own list of what it may touch, including contracts called by other contracts. Code, storage and keys were read live just now; nothing was signed or sent."
         : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Code, storage and keys were read live just now; nothing was signed or sent."),
       r.more ? h("p", { class: "tiny muted" }, `${r.more} more contracts were not read.`) : null),
+    lossPanel(r),
     h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
       h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
       h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null),
@@ -910,6 +912,23 @@ function signResult(d, r) {
     h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe or honest. A contract that cannot be changed can still have bugs."),
     r.contracts.length ? pinsPanel(d, r) : null,
   ].filter(Boolean);
+}
+
+// The most this signature lets out, and what it leaves to the contracts. Drawn when its reads are done.
+function lossPanel(r) {
+  const panel = h("section", { class: "panel worst", "aria-live": "polite" }, h("div", { class: "eyebrow" }, "Worst case"), h("p", { class: "quick-wait" }, "Reading what this signature allows…"));
+  worstCase(r).then((approvals) => {
+    if (!approvals) return panel.remove();
+    panel.replaceChildren(
+      h("div", { class: "eyebrow" }, "Worst case"),
+      ...approvals.flatMap((a) => [
+        h("h2", { class: "panel-title" }, a.title),
+        ...a.lines.map((x) => h("p", {}, x)),
+        a.guard ? h("p", {}, h("a", { class: "proof-link", href: "index.html#guard" }, "See the guard stop this ↗")) : null,
+      ].filter(Boolean)),
+      h("p", { class: "muted tiny" }, "Not counted: the network fee, allowances you gave earlier, and money these contracts already hold for you."));
+  }).catch((e) => panel.replaceChildren(h("div", { class: "eyebrow" }, "Worst case"), h("p", {}, `Could not work it out: ${String(e.message || e)}`)));
+  return panel;
 }
 
 // From the check to the guard: what each contract is held to if you approve the call through it.

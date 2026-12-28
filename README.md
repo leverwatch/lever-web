@@ -29,7 +29,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Home page headline, then "See the evidence" | The Soroswap aggregator v3: one key, the authority path, every admin call with its mainnet simulation | 1 minute | nothing |
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
-| [Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled; read live, nothing signed or sent | 1 minute | nothing |
+| [Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled. Under it, the most that can leave your account (10 XLM), and what your signature does not promise; read live, nothing signed or sent | 1 minute | nothing |
 | [Home page, Lever Guard](https://leverwatch.pages.dev/#guard): press "Run this test now" | Your browser makes test accounts on Stellar testnet and sends the same approved payment with and without the guard, after a fee is raised to 90% and after code is replaced. With the guard, both are refused. Each transaction is linked | 1 minute | nothing |
 | Check page, after checking a transaction: press "Make the pins" | The code and settings, such as fee and admin, that the guard would hold each contract to, read live from mainnet | 1 minute | nothing |
 | [Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
@@ -90,6 +90,22 @@ const { summary } = await checkTransaction(envelopeXdr, { known });
 
 If a contract's code has changed since Lever confirmed its signer, the module drops that answer and says so. `scripts/guard.test.mjs` runs it on four real mainnet transactions.
 
+### The most a signature can cost
+
+A contract can move a signer's Stellar assets only through payments listed in the signature, each with its amount. So the list is a limit, whatever the contracts do. `assets/loss.js` works it out, and says what the signature leaves to the contracts:
+
+```js
+import { worstCase } from "https://leverwatch.pages.dev/assets/loss.js";
+
+const [approval] = await worstCase(await checkTransaction(envelopeXdr));
+approval.title; // "At most 10 XLM can leave your account."
+approval.lines; // "... The call asks for at least 1.0850164 USDC back. Your signature does not promise it: only the code of Soroswap aggregator v3 does."
+```
+
+**Tested against what really happened.** `node scripts/check-limits.mjs` takes mainnet transactions spread over the last 7 days and compares each limit with what Horizon says left the account. On 28 Dec 2026 it compared 801 transactions: none let out more than Lever's limit.
+
+It does not count the network fee, allowances given earlier, or money a contract already holds. For a token that is not a Stellar asset, the token's own code keeps the limit, and Lever says so. The name of the token asked back is shown only when the contract names it in its arguments.
+
 ### Hold them to what you checked
 
 A contract can still change between the check and the call. `pinsFor` turns a check into pins for [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard), which refuses the call if any pin no longer holds:
@@ -104,7 +120,7 @@ const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
 
 It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard is on testnet only and has had no outside audit.
 
-The npm package is `assets/quick.js`, `assets/guard.js` and `assets/pins.js`, unchanged, with types. `scripts/pack-npm.sh` builds it from `npm/` into `npm/dist` and tries it.
+The npm package is built from the same files the site uses, with types. `scripts/pack-npm.sh` puts it together in `npm/dist` and tries it.
 
 ## The live quick check
 

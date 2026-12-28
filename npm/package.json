@@ -1,6 +1,6 @@
 {
   "name": "lever-check",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "See every contract a Stellar transaction can run and who can change each one, and pin them with Lever's guard",
   "keywords": ["stellar", "soroban", "wallet", "security", "transaction"],
   "homepage": "https://leverwatch.pages.dev/sign.html",
@@ -10,6 +10,6 @@
   "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
   "types": "./index.d.ts",
   "sideEffects": false,
-  "files": ["index.js", "index.d.ts", "guard.js", "quick.js", "pins.js", "LICENSE", "README.md"],
+  "files": ["index.js", "index.d.ts", "guard.js", "quick.js", "pins.js", "loss.js", "LICENSE", "README.md"],
   "engines": { "node": ">=20" }
 }

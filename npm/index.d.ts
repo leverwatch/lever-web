@@ -55,6 +55,24 @@ export interface Pin {
 /** The contract you call, and the others whose code can be replaced, as they are now. */
 export function pinsFor(result: CheckResult, options?: { rpcUrl?: string | string[] }): Promise<{ pins: Pin[]; left: number }>;
 
+export interface Approval {
+  owner?: string;
+  /** The last ledger a separately signed approval works in; null when the signer sends it. */
+  until?: number | null;
+  /** "At most 10 XLM can leave your account." */
+  title: string;
+  lines: string[];
+  /** What it lets leave now. `to` is null for a burn. Amounts are in the token's smallest units. */
+  moves: { token: string; to: string | null; amount: bigint }[];
+  /** What it lets someone take later. */
+  allowances: { token: string; spender: string; amount: bigint; until: number }[];
+  /** Someone else can send it later, to a contract whose code can be replaced. */
+  guard: boolean;
+}
+
+/** The most each signature lets leave its owner's account. Null when no contract is called. */
+export function worstCase(result: CheckResult, options?: { rpcUrl?: string | string[] }): Promise<Approval[] | null>;
+
 /** Arguments for the guard's `call`, as ScVals of the @stellar/stellar-sdk you pass in. */
 export function guardArgs<ScVal>(
   sdk: unknown,

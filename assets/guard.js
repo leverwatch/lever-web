@@ -64,15 +64,19 @@ function authorized(r) {
   return { call, subs: many(r, authorized) };
 }
 
+// Who approved, and the last ledger the approval works in. The transaction's own source signs the
+// whole transaction instead, so it has neither.
 function credentials(r) {
   const t = r.u32();
-  if (t === 0) return null;
+  if (t === 0) return { by: null, until: null };
   if (t > 3) throw new Error("unknown credential type");
   const who = address(r);
-  r.i64(); r.u32(); scval(r);
+  r.i64();
+  const until = r.u32();
+  scval(r);
   const delegate = (x) => { address(x); scval(x); many(x, delegate); };
   if (t === 3) many(r, delegate);
-  return who.id || null;
+  return { by: who.id || null, until };
 }
 
 function hostFunction(r) {
@@ -123,7 +127,7 @@ export function parseEnvelope(xdr) {
     if (op !== 24) return { source, call: null, contracts: null, operations: n, prepared: false };
     if (n !== 1) throw new Error("a contract call must be the only operation");
     const call = hostFunction(r);
-    const auth = many(r, (x) => ({ by: credentials(x), root: authorized(x) }));
+    const auth = many(r, (x) => ({ ...credentials(x), root: authorized(x) }));
     const contracts = r.u32() === 1 ? footprintContracts(r) : null;
     return { source: opSource || source, call, auth, contracts, operations: n, prepared: Boolean(contracts) };
   } catch (e) {

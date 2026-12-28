@@ -2,6 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-site.mjs && node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs"
+    "check": "node scripts/check-site.mjs && node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs scripts/loss.test.mjs",
+    "test": "node --test scripts/*.test.mjs"
   }
 }

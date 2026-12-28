@@ -75,6 +75,7 @@ const done = await until(`/This transaction can run \\d+ contracts/.test(documen
 const said = await evaluate(`(document.querySelector("#sign-out h2") || document.querySelector("#sign-out"))?.innerText || ""`);
 console.log(`real swap: ${said}`);
 if (!done) problems.push("the real swap was not checked");
+if (!await until(`/At most 10 XLM can leave your account/.test(document.querySelector(".worst")?.innerText || "")`, 40)) problems.push("the worst case of the real swap was not shown");
 await shot("desktop-real-swap");
 // the home page's first example, in one click
 await send("Page.navigate", { url: site });

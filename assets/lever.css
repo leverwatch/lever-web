@@ -143,3 +143,4 @@
 .codebox{background:var(--ink);color:var(--paper);padding:14px 16px;overflow-x:auto;font-size:12px;line-height:1.6;white-space:pre;margin:10px 0 0}
 @media(max-width:760px){.sign-row{grid-template-columns:1fr;gap:8px}}
 .pins{margin:14px 0 12px;gap:14px}.pins .mono{font-size:12px;word-break:break-all}
+.worst{margin:18px 0 22px}.worst .panel-title~.panel-title{margin-top:22px}.worst p{overflow-wrap:anywhere}
