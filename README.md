@@ -57,10 +57,14 @@ Every number and sentence about a contract is rendered from the JSON that `lever
 
 ## Check before you sign, in your own wallet or app
 
-`assets/guard.js` is the same check as one browser module with no dependencies:
+The same check is on npm as [`lever-check`](https://www.npmjs.com/package/lever-check), with no dependencies, for browsers and Node 20 or later:
+
+```sh
+npm install lever-check
+```
 
 ```js
-import { checkTransaction } from "./guard.js"; // needs quick.js beside it
+import { checkTransaction } from "lever-check";
 
 const { summary, contracts } = await checkTransaction(envelopeXdr);
 // summary:   "This transaction can run 17 contracts. Six can have their code replaced."
@@ -70,7 +74,7 @@ const { summary, contracts } = await checkTransaction(envelopeXdr);
 On its own it reads each contract live from public RPC and Horizon, and says who must sign was not confirmed. To name the signer and warn about a single key, give it what Lever confirmed by simulation. The published data is open to any site:
 
 ```js
-import { knownContract } from "./read.js";
+import { knownContract } from "./read.js"; // assets/read.js in this repo, not in the npm package
 
 const json = async (path) => (await fetch("https://leverwatch.pages.dev/" + path)).json();
 const { path } = await json("data/latest.json");
@@ -88,10 +92,10 @@ If a contract's code has changed since Lever confirmed its signer, the module dr
 
 ### Hold them to what you checked
 
-A contract can still change between the check and the call. `assets/pins.js` turns a check into pins for [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard), which refuses the call if any pin no longer holds:
+A contract can still change between the check and the call. `pinsFor` turns a check into pins for [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard), which refuses the call if any pin no longer holds:
 
 ```js
-import { pinsFor, guardArgs } from "./pins.js";
+import { pinsFor, guardArgs } from "lever-check";
 
 const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
 // pins: [{ contract, code: "<hash>", settings: [{ read: "get_fee_fraction", value: "<ScVal XDR>", shown: "30" }] }]
@@ -100,7 +104,7 @@ const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
 
 It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard is on testnet only and has had no outside audit.
 
-`npm/` packages these three modules, with types, as `lever-check`; `scripts/pack-npm.sh` builds it into `npm/dist` and tries it.
+The npm package is `assets/quick.js`, `assets/guard.js` and `assets/pins.js`, unchanged, with types. `scripts/pack-npm.sh` builds it from `npm/` into `npm/dist` and tries it.
 
 ## The live quick check
 
