@@ -212,6 +212,30 @@ function findingsSection(d) {
     h("div", { class: "finding-grid" }, cards));
 }
 
+// Lever's own testnet proof, recorded in lever-contracts/deployments/testnet-guard-proof.json.
+const GUARD_REPO = "https://github.com/leverwatch/lever-contracts#guard";
+const GUARD_PROOF = {
+  plain: "945e742e2d4539698d652e668c1b5c64b4cb266872a785014e39ee94ccd5dfdb",
+  guarded: "30fe3a482e3b92ee511217a74ef2b79db402a88585e53ec6a5952cd253346a8f",
+};
+
+function guardSection() {
+  const card = (ok, title, verdict, text, tx) => h("div", { class: `finding-card${ok ? " held" : ""}` },
+    h("div", { class: "eyebrow" }, title),
+    h("p", {}, status(ok ? "good" : "danger", verdict)),
+    h("p", {}, text),
+    h("div", { class: "finding-links" }, h("a", { class: "proof-link", href: explorerTx(tx), rel: "noopener", target: "_blank" }, "See the transaction ↗")));
+  return h("section", { id: "guard", style: "margin-bottom:56px" },
+    h("div", { class: "sectiontop" },
+      h("div", {}, h("div", { class: "eyebrow" }, "Lever Guard · testnet"), h("h2", {}, "Stop a payment if the code changes.")),
+      h("p", {}, "On Stellar you can approve a payment and let someone else send it later. Your approval names the contract, not its code. We approved the same 100 XLM payment twice, replaced the contract's code, then sent both.")),
+    h("div", { class: "finding-grid" },
+      card(false, "Without the guard", "Goes through", "The shop gets 10 XLM. The contract's admin takes 90.", GUARD_PROOF.plain),
+      card(true, "With the guard", "Refused", "The code is not the code the user approved. The user loses nothing.", GUARD_PROOF.guarded)),
+    h("p", { class: "muted tiny" }, "The guard checks code, not settings, and only for the contracts you name. ",
+      h("a", { class: "proof-link", href: GUARD_REPO, rel: "noopener", target: "_blank" }, "How it works, and a script that repeats this test ↗")));
+}
+
 // The contracts that hold money, and who could change, pause or replace them.
 function moneySection(d) {
   const rows = moneyRows(d.values);
@@ -402,6 +426,7 @@ function register(d) {
     recordBar(d),
     stats(d),
     findingsSection(d),
+    guardSection(),
     moneySection(d),
     h("section", { id: "register" },
       h("div", { class: "sectiontop" },
