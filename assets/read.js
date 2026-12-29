@@ -687,7 +687,7 @@ export function skipTest(t) {
   if (t.outcome !== "skipped") return "";
   const who = (t.needs || []).map((n) => (typeof n === "string" ? short(n.split(" ")[0]) : `${short(n.address)} (${n.behind ? behindText(n.behind) : keyCount(n.keys)})`));
   const one = t.needs && t.needs.length === 1 && /^1 of \d+$/.test(t.needs[0].keys || "");
-  return `${one ? "One key can skip this wait" : "This wait can be skipped"}: signed by ${who.join(" and ")}, a simulated upgrade took effect in a single transaction`;
+  return `${one ? "One key can skip this wait" : "This wait can be skipped"}. In a simulation the code was replaced in one transaction, signed by ${who.join(" and ")}`;
 }
 
 // Both lines about a wait: what the simulation showed, then what the history showed.

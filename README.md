@@ -30,6 +30,7 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Manifests page | Four protocols' public docs checked claim by claim against the chain, and what the docs leave out | 1 minute | nothing |
 | Home page, "What Lever found on mainnet" | Findings computed from the data on every run, each with its transactions: the key that upgraded the Soroswap aggregator v3 on 23 Nov; Aquarius's emergency key switching off the 3-day upgrade wait on 6 Dec while the code of all 5 mapped Aquarius contracts was replaced; the one key that can replace the contract administering FxDAO's USDx | 1 minute | nothing |
 | [Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled. Under it, the most that can leave your account (10 XLM), and what your signature does not promise; read live, nothing signed or sent | 1 minute | nothing |
+| Check page: press "A swap with new code waiting" | What 1 XLM buys today, and what it would buy with the scheduled code of 2 contracts in place, from two simulations. If that upgrade has landed or been called off since, there is nothing waiting and no such box | 1 minute | nothing |
 | [Home page, Lever Guard](https://leverwatch.pages.dev/#guard): press "Run this test now" | Your browser makes test accounts on Stellar testnet and sends the same approved payment with and without the guard, after a fee is raised to 90% and after code is replaced. With the guard, both are refused. Each transaction is linked | 1 minute | nothing |
 | Check page, after checking a transaction: press "Make the pins" | The code and settings, such as fee and admin, that the guard would hold each contract to, read live from mainnet | 1 minute | nothing |
 | [Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
@@ -105,6 +106,22 @@ approval.lines; // "... The call asks for at least 1.0850164 USDC back. Your sig
 **Tested against what really happened.** `node scripts/check-limits.mjs` takes mainnet transactions spread over the last 7 days and compares each limit with what Horizon says left the account. On 28 Dec 2026 it compared 801 transactions: none let out more than Lever's limit.
 
 It does not count the network fee, allowances given earlier, or money a contract already holds. For a token that is not a Stellar asset, the token's own code keeps the limit, and Lever says so. The name of the token asked back is shown only when the contract names it in its arguments.
+
+### Your call under the waiting code
+
+When a contract in the transaction has new code scheduled, that code is already on the ledger. `assets/next.js` asks what your call would do once it is live:
+
+```js
+import { nextVersion } from "https://leverwatch.pages.dev/assets/next.js";
+
+const next = await nextVersion(await checkTransaction(envelopeXdr));
+next.title; // "With the new code, you would get the same."
+next.lines; // "You would pay 1 XLM and get 606.4305127 AQUA, now and with the new code." (29 Dec 2026)
+```
+
+It simulates your call twice, once as it is and once after the calls that put the waiting code in place, and compares the money that moves in and out of your account. Both run through a batch contract already on mainnet, which has no owner and cannot be changed. If an upgrade still has to wait, it can be tried only when the contract has an emergency switch. A contract whose upgrade cannot be tried is named. `nextVersion` returns null when nothing is waiting. It is not in the npm package yet.
+
+The answer is for this call, at this moment. The same result does not prove the new code is safe.
 
 ### Hold them to what you checked
 

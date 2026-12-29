@@ -389,11 +389,11 @@ test("an unread contract is never described as one that cannot be replaced", () 
 test("a wait that was skipped in simulation says who signs, and older data says nothing", () => {
   const n = (address, keys) => ({ address, keys });
   const both = { outcome: "skipped", needs: [n(OPERATOR, "1 of 1"), n(ADMIN, "2 of 3")] };
-  assert.match(skipTest(both), /^This wait can be skipped: signed by \S+ \(1 of 1 key\) and \S+ \(2 of 3 keys\), a simulated upgrade/);
+  assert.match(skipTest(both), /^This wait can be skipped\. In a simulation .* signed by \S+ \(1 of 1 key\) and \S+ \(2 of 3 keys\)$/);
   assert.match(skipTest({ outcome: "skipped", needs: [n(ADMIN, "1 of 2")] }), /^One key can skip this wait/);
   // two separate keys are not "one key"
   assert.match(skipTest({ outcome: "skipped", needs: [n(OPERATOR, "1 of 1"), n(ADMIN, "1 of 1")] }), /^This wait can be skipped/);
-  assert.match(skipTest({ outcome: "skipped", needs: [`${ADMIN} (Admin)`] }), /^This wait can be skipped: signed by \S+, a/);
+  assert.match(skipTest({ outcome: "skipped", needs: [`${ADMIN} (Admin)`] }), /^This wait can be skipped\. .* signed by \S+$/);
   assert.equal(skipTest({ outcome: "refused", tried: ["set_delay(0)"] }), "Lever tried to skip this wait in simulation and was refused");
   for (const t of [undefined, null, { outcome: "not_tested" }, { outcome: "refused", tried: [] }]) assert.equal(skipTest(t), "");
 });

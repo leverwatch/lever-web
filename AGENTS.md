@@ -8,6 +8,7 @@ Instructions for working on this repository.
 - `assets/read.js`: every decision about what a page says (no DOM). `scripts/read.test.mjs` tests it.
 - `assets/quick.js`: reads one contract live in the browser. `assets/guard.js`: lists every contract a transaction can run and who can change each one; wallets can import it. `assets/pins.js`: from that check, the code and settings the guard contract should hold. `npm/`: the three as an npm package.
 - `assets/loss.js`: the most a signature lets leave an account, and the sentences that say so. `scripts/check-limits.mjs` compares it with a week of real mainnet transactions (about a minute, not in CI).
+- `assets/next.js`: the same call under code that is scheduled but not live, by simulating the upgrade first.
 - `assets/guard-test/`: the guard's testnet test for the home page. `run.js` and the two `.wasm` files are copies of `demo/run.mjs` and `contracts/guard/fixtures/` in lever-contracts: change them there first. `stellar-sdk.min.js` is the published browser build of @stellar/stellar-sdk 17.5.0, unchanged; it loads only when the test is started.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
