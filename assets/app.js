@@ -187,7 +187,7 @@ function findingsSection(d) {
     const names = [...new Set(g.contracts.map((c) => c.name))].slice(0, 4).join(", ");
     cards.unshift(h("div", { class: "finding-card" },
       h("div", { class: "eyebrow" }, `${g.domain} · scheduled upgrade`),
-      h("p", {}, `When Lever read ${n === 1 ? "it" : "them"} on ${utcMinute(readAt)}, ${which} had new code scheduled, ${g.last > readAt ? "ready to be put in place from" : "ready since"} ${when}.${g.who ? ` ${short(g.who.address)} (${/^\d+ of \d+$/.test(g.who.keys) ? `${g.who.keys} key${g.who.keys.endsWith(" 1") ? "" : "s"}` : g.who.keys}) can call it off.` : ""}`),
+      h("p", {}, `When Lever read ${n === 1 ? "it" : "them"} on ${utcMinute(readAt)}, ${which} had new code scheduled, ${g.last > readAt ? "ready to be put in place from" : "ready since"} ${when}.${g.who ? ` ${short(g.who.address)} (${/^\d+ of \d+$/.test(g.who.keys) ? `${g.who.keys} key${g.who.keys.endsWith(" 1") ? "" : "s"}` : g.who.keys}) can call ${g.unread ? `${n - g.unread} of them` : "it"} off.` : ""}`),
       h("p", { class: "muted tiny" }, names),
       h("div", { class: "finding-links" }, h("a", { class: "proof-link", href: `directory.html?q=${encodeURIComponent(g.domain)}` }, "See the contracts ↗"))));
   }

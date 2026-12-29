@@ -316,6 +316,16 @@ test("scheduled upgrades are joined by project and signer, soonest first", () =>
   assert.deepEqual(g.map((x) => [x.domain, x.contracts.length, x.first, x.last]), [["x.io", 1, 1798300000, 1798300000], ["aqua.network", 2, 1798304604, 1798304684]]);
   assert.equal(utcMinute(1798304604), "26 Dec 2026, 17:03 UTC");
   assert.equal(censusCode(p("C1", 1798304604)).text, "Upgrade scheduled");
+  // a canceller that was not read is counted with the same waiting code, and said
+  const lost = { ...p("C5", 1798304500), can_cancel: undefined };
+  const joined = scheduled({ contracts: [lost, p("C1", 1798304604), p("C2", 1798304684)] });
+  assert.deepEqual(joined.map((x) => [x.contracts.length, x.unread, x.first, x.who.address]), [[3, 1, 1798304500, ADMIN]]);
+  assert.equal(waitingNow({ contracts: [lost, p("C1", 1798304604), p("C2", 1798304684)] }, 0).who, "One signature can still call 2 of them off.");
+  // but never with other code, another project, or when two signers share the code
+  const alone = (more) => scheduled({ contracts: [lost, p("C1", 1798304604), ...more] }).length;
+  assert.equal(scheduled({ contracts: [{ ...lost, pending: { ...lost.pending, code: "bb" } }, p("C1", 1798304604)] }).length, 2);
+  assert.equal(scheduled({ contracts: [{ ...lost, domain: "x.io" }, p("C1", 1798304604)] }).length, 2);
+  assert.equal(alone([p("C2", 1798304684, "aqua.network", OPERATOR)]), 3);
   assert.deepEqual(scheduled(null), []);
 });
 

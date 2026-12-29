@@ -640,6 +640,19 @@ export function scheduled(census) {
     g.contracts.push({ contract: e.contract, name: e.name, ready: e.pending.ready_at, code: e.pending.code, skippable: (e.wait_skip || {}).outcome === "skipped" });
     groups.set(k, g);
   }
+  // a contract whose canceller was not read joins its project's group for the same waiting code
+  for (const [k, g] of groups) {
+    if (g.who) continue;
+    const codes = new Set(g.contracts.map((c) => c.code));
+    const same = [...groups.values()].filter((o) => o.who && o.domain === g.domain && o.contracts.some((c) => codes.has(c.code)));
+    if (same.length !== 1) continue;
+    const [to] = same;
+    to.first = Math.min(to.first, g.first);
+    to.last = Math.max(to.last, g.last);
+    to.contracts.push(...g.contracts);
+    to.unread = g.contracts.length;
+    groups.delete(k);
+  }
   return [...groups.values()].sort((a, b) => a.first - b.first);
 }
 
@@ -656,7 +669,7 @@ export function waitingNow(census, now) {
     title: `New code is waiting for ${n === 1 ? "a" : n} ${g.domain} contract${n === 1 ? "" : "s"}.`,
     left: minutes < 0 ? null : [d && `${d} d`, (d || h) && `${h} h`, `${m} min`].filter(Boolean).join(" "),
     ready: utcMinute(g.first),
-    who: g.who && `${/^1 of/.test(g.who.keys) ? "One signature" : `${g.who.keys} keys`} can still call it off.`,
+    who: g.who && `${/^1 of/.test(g.who.keys) ? "One signature" : `${g.who.keys} keys`} can still call ${g.unread ? `${n - g.unread} of them` : "it"} off.`,
     skippable: g.contracts.some((c) => c.skippable),
   };
 }
