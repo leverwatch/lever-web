@@ -166,7 +166,7 @@ The anchor is appended to `data/anchors.json`. The job commits nothing: the run 
 
 `.github/workflows/census.yml` reads the whole directory once a day. It refuses a census in which any count fell by more than 10% since the last one. If the drop is real, run it by hand with `accept_drop` ticked.
 
-`scripts/verify.mjs` rechecks it all with no keys: the version the site shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
+`scripts/verify.mjs` rechecks it all with no keys: no anchored version may be missing from the live site; the version it shows must be anchored; every file must match `SHA256SUMS`; its hash must match the anchor; and the anchor must be a successful `publish` call with subject `site` on Lever's registry, sent by Lever's key. Those two are fixed in the script and are the trust root:
 
 - registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`
 - publisher: `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR`

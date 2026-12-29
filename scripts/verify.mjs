@@ -6,7 +6,9 @@
 //      called `publish` on Lever's registry with subject `site`, and carried exactly that hash.
 //      The registry and publisher are fixed below, not read from anchors.json.
 //   4. In a local copy, every version folder must be anchored.
-// Usage: node scripts/verify.mjs [site folder or URL]    (needs network access to Horizon testnet)
+//   5. No anchored version may be missing from the live site. A clone carries only some of them:
+//      it says how many it lacks, and fails on them only with --all.
+// Usage: node scripts/verify.mjs [site folder or URL] [--all]    (needs network access to Horizon testnet)
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -17,7 +19,8 @@ export const PUBLISHER = "GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MU
 const HORIZON = "https://horizon-testnet.stellar.org";
 const VERSION = /^\d{8}T\d{6}Z$/;
 
-const root = process.argv[2] || ".";
+const args = process.argv.slice(2);
+const root = args.find((x) => x !== "--all") || ".";
 const remote = /^https?:\/\//.test(root);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
@@ -155,9 +158,13 @@ const shown = JSON.parse(latestRaw).version;
 const byVersion = new Map(anchors.map((a) => [a.version, a]));
 
 // all versions are read side by side and reported in order
-const results = await Promise.all(anchors.map(async (a) => ({ a, problems: await checkAnchor(a) })));
+const strict = remote || args.includes("--all");
+const results = await Promise.all(anchors.map(async (a) => {
+  if (!strict && a.version !== shown && !(await read(`data/${a.version}/SHA256SUMS`))) return null;
+  return { a, problems: await checkAnchor(a) };
+}));
 let checked = 0;
-for (const { a, problems } of results) {
+for (const { a, problems } of results.filter(Boolean)) {
   checked++;
   const link = `https://stellar.expert/explorer/testnet/tx/${a.tx}`;
   if (problems.length) {
@@ -179,6 +186,8 @@ if (!remote) {
     }
   }
 }
+const absent = results.filter((r) => !r).length;
+if (absent) console.log(`${absent} more anchored versions are on the live site and not in this copy`);
 if (fail.length) {
   console.log(`FAIL ${fail.length} problem${fail.length === 1 ? "" : "s"}; the site shows ${shown}`);
   process.exit(1);
