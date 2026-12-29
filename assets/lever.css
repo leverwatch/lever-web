@@ -144,3 +144,9 @@
 @media(max-width:760px){.sign-row{grid-template-columns:1fr;gap:8px}}
 .pins{margin:14px 0 12px;gap:14px}.pins .mono{font-size:12px;word-break:break-all}
 .worst{margin:18px 0 22px}.worst .panel-title~.panel-title{margin-top:22px}.worst p{overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px}
+.changes{margin:0 0 22px}.changes.some{border-left:3px solid var(--red)}.changes .quick-roles{margin:10px 0}.changes .quick-row .btn{margin-left:auto}
+.power+.power{margin-top:4px}.sign-row .power{overflow-wrap:anywhere}
+/* six links and the full name do not fit a small phone: keep the mark, drop the word */
+@media(max-width:400px){.top .brand{font-size:0;gap:0}.top .brandmark{font-size:14px}}
+@media(max-width:340px){.top .nav{gap:3px}.top .brandmark{width:20px;height:20px}}

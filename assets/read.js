@@ -472,20 +472,40 @@ export const UPGRADE_VERDICT = {
   named_authorized: { cls: "good", text: "Named key signed" },
   self_authorized: { cls: "good", text: "Wallet signed itself" },
   through_named: { cls: "good", text: "Through named contract" },
+  named_then: { cls: "good", text: "Named key signed, replaced since" },
   not_named: { cls: "danger", text: "Someone else" },
   not_checked: { cls: "uncertain", text: "Not checked" },
 };
 
+// The check names today's signer, so an admin that changed after an upgrade looks like a mismatch.
+// It is not one when a reading Lever published earlier names the address that signed.
+export function settleChanged(u, earlier) {
+  const upgrades = ((u && u.upgrades) || []).map((x) => {
+    if (x.verdict !== "not_named") return x;
+    const then = earlier.find((e) => (e.doc.upgrades || []).some((o) => o.contract === x.contract && o.named.some((n) => x.authorized_by.includes(n))));
+    return then ? { ...x, verdict: "named_then", then: then.version } : x;
+  });
+  return { ...u, upgrades };
+}
+
+// At most ten versions, spread over the days the check covers, newest first.
+export function versionsToAsk(anchors, current, days = 8) {
+  const stamp = (v) => Date.parse(v.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, "$1-$2-$3T$4:$5:$6Z"));
+  const list = [...new Set((anchors || []).map((a) => a.version))].filter((v) => v < current && stamp(current) - stamp(v) <= days * 86400e3).sort().reverse();
+  return list.length <= 10 ? list : Array.from({ length: 10 }, (_, i) => list[Math.round((i * (list.length - 1)) / 9)]);
+}
+
 export function upgradeSummary(u) {
   const list = (u && u.upgrades) || [];
   const by = (v) => list.filter((x) => x.verdict === v).length;
-  const consistent = by("named_authorized") + by("self_authorized") + by("through_named");
+  const consistent = by("named_authorized") + by("self_authorized") + by("through_named") + by("named_then");
   return {
     total: list.length,
     contracts: new Set(list.map((x) => x.contract)).size,
     named: by("named_authorized"),
     through: by("through_named"),
     self: by("self_authorized"),
+    then: by("named_then"),
     checked: list.length - by("not_checked"),
     consistent,
     mismatched: by("not_named"),
@@ -500,6 +520,7 @@ export function upgradeSummary(u) {
 // How an upgrade summary splits: only the first kind is a named key seen signing.
 export const matchSplit = (s) => [
   s.named && `${s.named} signed by the key Lever names`,
+  s.then && `${s.then} signed by the key Lever named in an earlier published reading, before control changed`,
   s.through && `${s.through} through the contract it names`,
   s.self && `${s.self} smart wallets upgrading themselves`,
 ].filter(Boolean).join(", ");
@@ -676,8 +697,12 @@ export function knownContract(d, id) {
     wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
     on: dateOf(e && !full ? d.census.generated : d.index.generated),
     calls_off: off,
+    skippable: Boolean(wait) && ((e && e.wait_skip) || (mapped && d.reports.get(id).wait_skip) || {}).outcome === "skipped",
   };
 }
+
+// Who confirmed upgrades ask for, and what is known about skipping the wait.
+export const signerLine = (k) => `Upgrade signer, confirmed by simulation on ${k.on}: ${k.signers}${k.skipped ? `. ${k.skipped}` : ""}`;
 
 // What the simulated skip showed, from the census or a full report. Signers come with their keys
 // in the census and with their role in a report. Data from before this test gives nothing.

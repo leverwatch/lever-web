@@ -15,7 +15,9 @@ const AGG = "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4";
 const pages = [
   ["home", "", "What it has done so far"],
   ["check", "sign.html", "Check before"],
+  ["wallet", "wallet.html", "Check your"],
   ["directory", "directory.html", "The whole"],
+  ["signer", "signer.html", "with a part in the most contracts"],
   ["contract", `contract.html?id=${AGG}`, "What the admin can do"],
   ["manifests", "manifests.html", "Trust, then"],
   ["alerts", "alerts.html", "Track record"],
@@ -77,6 +79,13 @@ console.log(`real swap: ${said}`);
 if (!done) problems.push("the real swap was not checked");
 if (!await until(`/At most 10 XLM can leave your account/.test(document.querySelector(".worst")?.innerText || "")`, 40)) problems.push("the worst case of the real swap was not shown");
 await shot("desktop-real-swap");
+// a sample wallet, read live and compared with the published reading
+await send("Page.navigate", { url: `${site}wallet.html` });
+await until(`document.querySelectorAll(".sign-examples button").length > 1`, 20);
+await evaluate(`document.querySelector(".sign-examples button").click()`);
+if (!await until(`/since 26 Dec 2026/.test(document.querySelector(".changes")?.innerText || "")`, 60)) problems.push("the sample wallet was not checked");
+console.log(`sample wallet: ${await evaluate(`(document.querySelector("#wallet-out h2") || document.querySelector("#wallet-out"))?.innerText || ""`)}`);
+await shot("desktop-wallet");
 // the home page's first example, in one click
 await send("Page.navigate", { url: site });
 await until(`document.querySelectorAll(".sign-examples.try button").length === 3`, 20);

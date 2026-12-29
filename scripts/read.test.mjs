@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, waitLines, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, settleChanged, versionsToAsk, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, waitLines, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -404,4 +404,26 @@ test("the quick check shows the skip only for a contract with a wait", () => {
   assert.match(knownContract(d(e), "CX").skipped, /^This wait can be skipped/);
   assert.equal(knownContract(d({ ...e, wait_skip: undefined }), "CX").skipped, "");
   assert.equal(knownContract(d({ ...e, wait_seconds: null }), "CX").skipped, "");
+});
+
+test("an admin that changed after an upgrade is checked against an earlier published reading", () => {
+  const up = (contract, verdict, authorized_by, named) => ({ contract, verdict, authorized_by, named });
+  const now = { to_ledger: 9, upgrades: [up("CA", "not_named", ["GOLD"], ["GNEW"]), up("CB", "not_named", ["GTHIEF"], ["GB"]), up("CD", "named_authorized", ["GD"], ["GD"])] };
+  const before = [{ version: "v2", doc: {} }, { version: "v1", doc: { upgrades: [up("CA", "named_authorized", ["GOLD"], ["GOLD"]), up("CC", "named_authorized", ["GTHIEF"], ["GTHIEF"]), up("CB", "named_authorized", ["GB"], ["GB"])] } }];
+  const out = settleChanged(now, before);
+  assert.deepEqual(out.upgrades.map((x) => [x.verdict, x.then]), [["named_then", "v1"], ["not_named", undefined], ["named_authorized", undefined]]);
+  const s = upgradeSummary(out);
+  assert.deepEqual([s.consistent, s.checked, s.mismatched, s.then, out.to_ledger], [2, 3, 1, 1, 9]);
+  assert.match(matchSplit(s), /1 signed by the key Lever named in an earlier published reading, before control changed/);
+  assert.equal(now.upgrades[0].verdict, "not_named");
+});
+
+test("earlier readings are asked for over the days the check covers, ten at most", () => {
+  const v = (day, hour) => ({ version: `202612${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}0000Z` });
+  const all = Array.from({ length: 28 }, (_, i) => v(i + 1, 6));
+  assert.deepEqual(versionsToAsk(all, "20261228T060000Z").length, 8);
+  const busy = Array.from({ length: 40 }, (_, i) => v(27, i % 24)).concat(Array.from({ length: 24 }, (_, i) => v(26, i)));
+  const ask = versionsToAsk(busy, "20261228T060000Z");
+  assert.deepEqual([ask.length, ask[0], ask[9]], [10, "20261227T230000Z", "20261226T000000Z"]);
+  assert.deepEqual(versionsToAsk(null, "20261228T060000Z"), []);
 });

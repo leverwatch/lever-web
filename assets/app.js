@@ -7,45 +7,19 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, dateOf, nameOf, knownContract, waitLines,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, settleChanged, versionsToAsk, dateOf, nameOf, knownContract, waitLines, signerLine,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 import { checkTransaction, verdict, stillKnown } from "./guard.js";
 import { pinsFor } from "./pins.js";
 import { worstCase } from "./loss.js";
 import { nextVersion } from "./next.js";
+import { isAccount } from "./wallet.js";
+import { h, explorerAccount, safeUrl, fmt, status, badge, pad2, h2, getJSON, idLine, LEVEL } from "./dom.js";
+import { walletPage, signerPage, signerLinks } from "./people.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
-
-function h(tag, props = {}, ...kids) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === "class") el.className = v;
-    else el.setAttribute(k, v);
-  }
-  for (const kid of kids.flat(Infinity)) {
-    if (kid === null || kid === undefined || kid === false) continue;
-    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
-  }
-  return el;
-}
-
-// independent explorer views, so a judge can check a key count without trusting Lever
-const explorerAccount = (g) => `https://stellarchain.io/accounts/${g}?tab=technical`;
-const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u) ? u : null);
-const fmt = (n) => Number(n).toLocaleString("en-US");
-const status = (cls, text) => h("span", { class: `status ${cls}` }, text);
-const badge = (l) => status(l.cls, l.text);
-const pad2 = (n) => String(n).padStart(2, "0");
-const h2 = (text) => h("h2", { class: "panel-title" }, text);
-
-async function getJSON(path) {
-  const r = await fetch(path, { cache: "no-store" });
-  if (!r.ok) throw new Error(`${path} answered HTTP ${r.status}`);
-  return r.json();
-}
 
 async function loadData() {
   const pointer = await getJSON("data/latest.json");
@@ -60,10 +34,15 @@ async function loadData() {
   const files = index.watch_files || [];
   const runs = files.includes("runs.json") ? await getJSON(`${base}runs.json`).catch(() => null) : null;
   const alerts = files.includes("alerts.json") ? await getJSON(`${base}alerts.json`).catch(() => null) : null;
-  const upgrades = files.includes("upgrade-check.json") ? await getJSON(`${base}upgrade-check.json`).catch(() => null) : null;
+  let upgrades = files.includes("upgrade-check.json") ? await getJSON(`${base}upgrade-check.json`).catch(() => null) : null;
   const census = files.includes("census.json") ? await getJSON(`${base}census.json`).catch(() => null) : null;
   // the anchor log sits beside the versions, since each run appends to it
   const anchors = await getJSON("data/anchors.json").catch(() => null);
+  if (upgrades && (upgrades.upgrades || []).some((x) => x.verdict === "not_named")) {
+    const ask = versionsToAsk(Array.isArray(anchors) ? anchors : [], base.split("/")[1]);
+    const earlier = await Promise.all(ask.map(async (version) => ({ version, doc: await getJSON(`data/${version}/upgrade-check.json`).catch(() => ({})) })));
+    upgrades = settleChanged(upgrades, earlier);
+  }
   // versions published before keys.json existed have none
   const keys = await getJSON(`${base}keys.json`).catch(() => null);
   const values = await getJSON(`${base}values.json`).catch(() => null);
@@ -79,10 +58,6 @@ async function loadChecks(d) {
   return out;
 }
 
-function idLine(id) {
-  return h("div", { class: "idline" }, h("span", { class: "trunc", title: id }, short(id)), h("button", { class: "copy", type: "button", "data-copy": id, "aria-label": "Copy full contract ID" }, "COPY"));
-}
-
 function runRow(x, number) {
   const v = runVerdict(x);
   return h("div", { class: "event" },
@@ -94,7 +69,7 @@ function runRow(x, number) {
 // ---------- page chrome ----------
 
 function chrome(d) {
-  const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
+  const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["wallet", "wallet.html", "Wallet"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
   document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
     h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
@@ -328,7 +303,7 @@ const TRY = [
 
 function lookupForm(d) {
   const out = h("div", { id: "lookup-result", class: "tiny muted", "aria-live": "polite", style: "margin:9px 0 0" });
-  const input = h("input", { id: "contract-address", "aria-label": "Stellar contract address", placeholder: "Paste a contract address, or a transaction before you sign it…", autocomplete: "off", spellcheck: "false", required: "" });
+  const input = h("input", { id: "contract-address", "aria-label": "Stellar contract, account or transaction", placeholder: "Paste a contract, a transaction, or your own address…", autocomplete: "off", spellcheck: "false", required: "" });
   const form = h("form", { class: "search" }, input, h("button", { class: "btn", type: "submit" }, "CHECK IT ↗"));
   // index.html?check=C... opens with the quick check of that contract
   const wanted = new URLSearchParams(location.search).get("check");
@@ -346,8 +321,12 @@ function lookupForm(d) {
       return;
     }
     const v = pasted.toUpperCase();
+    if (isAccount(v)) {
+      location.href = `wallet.html#a=${v}`;
+      return;
+    }
     if (!STRKEY_C.test(v)) {
-      out.textContent = "Enter a contract address (56 characters, starting with C) or a whole transaction (XDR).";
+      out.textContent = "Enter a contract address (starting with C), your own address (starting with G) or a whole transaction (XDR).";
       return;
     }
     if (d.reports.has(v)) {
@@ -360,7 +339,7 @@ function lookupForm(d) {
     const b = h("button", { type: "button", class: "btn outline small" }, label);
     b.addEventListener("click", () => { input.value = id; form.requestSubmit(); });
     return b;
-  }));
+  }), h("a", { class: "proof-link", href: "wallet.html" }, "Check your own wallet ↗"));
   return [form, examples, out];
 }
 
@@ -577,6 +556,7 @@ function signerPanel(d, r) {
     h("div", { class: "eyebrow" }, `${role.path}${held.kind === "contract" ? " (a contract)" : ""}`),
     h("p", { class: "mono", style: "font-size:12px;overflow-wrap:anywhere" }, role.address),
     /^G[A-Z2-7]{55}$/.test(role.address) ? h("a", { class: "proof-link", href: explorerAccount(role.address), rel: "noopener", target: "_blank" }, "See its signers and thresholds on StellarChain ↗") : null,
+    h("a", { class: "proof-link", href: `signer.html?a=${role.address}`, style: "display:block" }, "See everything this address controls ↗"),
     meter,
     k ? h("div", { class: "facts" },
       h("span", {}, "Keys needed to authorize a contract call"), h("b", {}, keysText(k.n, k.of)),
@@ -833,12 +813,12 @@ function upgradesPanel(d) {
   const list = d.upgrades.upgrades || [];
   return h("section", { class: "panel", id: "upgrades", style: "margin-bottom:18px" },
     h("div", { class: "eyebrow" }, "Checked against real upgrades / every code replacement on mainnet the RPC keeps"),
-    h("h2", { class: "panel-title" }, s.checked ? `${s.consistent} of ${s.checked} upgrades matched who Lever names.` : "No upgrade could be checked."),
-    h("p", { class: "summary", style: "margin-top:0" }, `${plural(s.total, "code upgrade")} in ${plural(s.contracts, "contract")}, ledgers ${fmt(s.from)} to ${fmt(s.to)} (public RPC keeps about 7 days). For each one Lever read the transaction's own authorization entries and compared them with the signer its simulation names for that contract's upgrade function today: the named key signed it, the contract (a smart wallet) authorized itself, or the transaction went through the contract Lever names, such as a governance vote. ${s.consistent ? `The matches: ${matchSplit(s)}. ` : ""}${s.notChecked ? `${plural(s.notChecked, "upgrade")} could not be checked because Lever named no signer. ` : ""}An admin changed since an upgrade would show as a mismatch.`),
+    h("h2", { class: "panel-title" }, s.checked ? `${s.consistent} of ${s.checked} upgrades matched who Lever names${s.then ? ", or named at the time" : ""}.` : "No upgrade could be checked."),
+    h("p", { class: "summary", style: "margin-top:0" }, `${plural(s.total, "code upgrade")} in ${plural(s.contracts, "contract")}, ledgers ${fmt(s.from)} to ${fmt(s.to)} (public RPC keeps about 7 days). For each one Lever read the transaction's own authorization entries and compared them with the signer its simulation names for that contract's upgrade function today: the named key signed it, the contract (a smart wallet) authorized itself, or the transaction went through the contract Lever names, such as a governance vote. ${s.consistent ? `The matches: ${matchSplit(s)}. ` : ""}${s.notChecked ? `${plural(s.notChecked, "upgrade")} could not be checked because Lever named no signer. ` : ""}If the signer has changed since an upgrade, Lever's own earlier published readings are compared instead.`),
     list.map((x) => h("div", { class: "event", style: "grid-template-columns:auto 1fr auto auto" },
       h("time", {}, `L ${fmt(x.ledger)}`),
       h("div", {}, h("span", { class: "mono" }, d.reports.has(x.contract) ? nameOf(d, x.contract) : short(x.contract)),
-        h("div", { class: "muted tiny" }, `authorized by ${x.authorized_by.length ? x.authorized_by.map(short).join(", ") : "nobody read"} · Lever names ${x.named.length ? x.named.map(short).join(", ") : "nobody"}${x.note ? ` · ${x.note}` : ""}`)),
+        h("div", { class: "muted tiny" }, `authorized by ${x.authorized_by.length ? x.authorized_by.map(short).join(", ") : "nobody read"} · Lever names ${x.named.length ? x.named.map(short).join(", ") : "nobody"}${x.then ? ` now, and named the one that signed on ${dateOf(`${x.then.slice(0, 4)}-${x.then.slice(4, 6)}-${x.then.slice(6, 8)}`)}` : ""}${x.note ? ` · ${x.note}` : ""}`)),
       badge(UPGRADE_VERDICT[x.verdict] || { cls: "uncertain", text: x.verdict }),
       h("a", { class: "status neutral", href: explorerMainnetTx(x.tx), rel: "noopener", target: "_blank" }, `Tx ${short(x.tx)} ↗`))));
 }
@@ -881,10 +861,6 @@ function alertsPage(d) {
 }
 
 // ---------- check before you sign ----------
-
-const signerLine = (k) => `Upgrade signer, confirmed by simulation on ${k.on}: ${k.signers}${k.skipped ? `. ${k.skipped}` : ""}`;
-
-const LEVEL = { danger: ["danger", "Can change now"], warn: ["uncertain", "Can change"], unknown: ["uncertain", "Not read"], fixed: ["good", "Fixed"], asset: ["neutral", "Stellar asset"] };
 
 function signResult(d, r) {
   const roleLine = (c) => {
@@ -1041,7 +1017,7 @@ function directoryPage(d) {
         return h("div", { class: "rrow" },
           h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
           h("div", { "data-label": "Code" }, badge(censusCode(e))),
-          h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : upgradeSigner(e), skipped ? h("div", { class: "muted tiny" }, skipped) : null),
+          h("div", { class: "owner", "data-label": "Upgrade signer" }, e.pending ? `New code ${e.pending.code ? `${e.pending.code.slice(0, 8)}… ` : ""}ready from ${utcMinute(e.pending.ready_at)}; ${(e.can_cancel || []).map((x) => `${short(x.address)} · ${x.keys}`).join("; ") || "no signer read"} can call it off` : upgradeSigner(e), skipped ? h("div", { class: "muted tiny" }, skipped) : null, signerLinks(d, e.contract)),
           h("div", { "data-label": "At once" }, badge(atOnce(e))),
           h("div", { "data-label": "Look closer" }, h("a", { class: "proof-link", href: mapped ? `contract.html?id=${e.contract}` : `index.html?check=${e.contract}` }, mapped ? "Full report ↗" : "Quick check ↗")));
       }));
@@ -1060,6 +1036,7 @@ function directoryPage(d) {
     h("section", { style: "margin-bottom:55px" },
       h("div", { class: "search", style: "margin:0 0 6px" }, input), count,
       h("p", { class: "summary" }, (d.census.limits || []).join(" ")),
+      h("p", {}, h("a", { class: "proof-link", href: "signer.html" }, "See which signers have a part in the most contracts ↗")),
       body),
   ];
 }
@@ -1086,7 +1063,7 @@ document.addEventListener("click", async (e) => {
   try {
     const d = await loadData();
     chrome(d);
-    const render = { register, contract: contractPage, sign: signPage, directory: directoryPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
+    const render = { register, contract: contractPage, sign: signPage, directory: directoryPage, wallet: walletPage, signer: signerPage, manifests: manifestsPage, alerts: alertsPage }[PAGE];
     main.replaceChildren(...[await render(d)].flat(Infinity).filter(Boolean));
     // the page is drawn after load, so the browser could not jump to a linked section itself
     document.getElementById(location.hash.slice(1))?.scrollIntoView();

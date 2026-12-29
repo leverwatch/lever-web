@@ -17,7 +17,7 @@ const json = (p) => {
 };
 const CID = /^C[A-Z2-7]{55}$/;
 
-for (const page of ["index", "sign", "directory", "contract", "manifests", "alerts"]) {
+for (const page of ["index", "sign", "wallet", "signer", "directory", "contract", "manifests", "alerts"]) {
   const html = readFileSync(join(root, `${page}.html`), "utf8");
   for (const tag of ["og:title", "og:description", "og:image", "twitter:card", 'rel="icon"']) if (!html.includes(tag)) fail(`${page}.html: no ${tag}`);
 }
@@ -108,14 +108,14 @@ if (existsSync(join(root, "data/anchors.json"))) {
 }
 
 // page code: data goes in through textContent only, and the site copy has no em dashes
-for (const f of ["assets/app.js", "assets/read.js", "assets/quick.js", "assets/guard.js", "assets/pins.js", "assets/loss.js", "assets/next.js"]) {
+for (const f of ["assets/app.js", "assets/dom.js", "assets/people.js", "assets/wallet.js", "assets/reach.js", "assets/read.js", "assets/quick.js", "assets/guard.js", "assets/pins.js", "assets/loss.js", "assets/next.js"]) {
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(readFileSync(join(root, f), "utf8"))) fail(`${f} writes HTML from strings`);
 }
 const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css|md)$/.test(f)).map((f) => join(dir, f));
 for (const f of [...text("."), ...text("assets"), ...text("scripts")]) {
   if (readFileSync(join(root, f), "utf8").includes("\u2014")) fail(`${f}: contains an em dash`);
 }
-for (const page of ["index.html", "contract.html", "sign.html", "directory.html", "manifests.html", "alerts.html"]) {
+for (const page of ["index.html", "contract.html", "sign.html", "wallet.html", "signer.html", "directory.html", "manifests.html", "alerts.html"]) {
   if (!existsSync(join(root, page))) fail(`${page} is missing`);
 }
 

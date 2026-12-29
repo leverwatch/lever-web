@@ -32,10 +32,12 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | [Check page](https://leverwatch.pages.dev/sign.html): press "A real swap", or paste your own transaction | Every contract that transaction can run, nested ones included (17 for that swap), who can change each one, and new code already scheduled. Under it, the most that can leave your account (10 XLM), and what your signature does not promise; read live, nothing signed or sent | 1 minute | nothing |
 | Check page: press "A swap with new code waiting" | What 1 XLM buys today, and what it would buy with the scheduled code of 2 contracts in place, from two simulations. If that upgrade has landed or been called off since, there is nothing waiting and no such box | 1 minute | nothing |
 | [Home page, Lever Guard](https://leverwatch.pages.dev/#guard): press "Run this test now" | Your browser makes test accounts on Stellar testnet and sends the same approved payment with and without the guard, after a fee is raised to 90% and after code is replaced. With the guard, both are refused. Each transaction is linked | 1 minute | nothing |
+| [Wallet page](https://leverwatch.pages.dev/wallet.html): press "A wallet that swaps", or paste your own address | Every contract its latest 200 transactions ran, the ones inside a swap included, who can change each one, which waits can be skipped, and what changed since Lever's published reading of 26 Dec 2026. On your next visit it says what changed since your last one | 1 minute | nothing |
+| [Signer page](https://leverwatch.pages.dev/signer.html): press "See them" on any row | Every contract one signer has a part in changing, what it can do to each, and whether it needs anyone else | 1 minute | nothing |
 | Check page, after checking a transaction: press "Make the pins" | The code and settings, such as fee and admin, that the guard would hold each contract to, read live from mainnet | 1 minute | nothing |
 | [Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
-| Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match | 1 minute | nothing |
+| Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match. When a signer changed after an upgrade, Lever compares with its own earlier published readings | 1 minute | nothing |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs https://leverwatch.pages.dev/` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | about 30 seconds | Node 18+ |
 
@@ -50,6 +52,8 @@ Depositors and wallets deciding where money goes; integrators choosing which con
 | `index.html` | The live quick check for any contract, the headline finding computed from the data, the track record counter, and the register: one row per contract (code, who controls it, pause, issuer freeze). |
 | `contract.html?id=C...` | One contract: the authority path down to the keys behind it, signer thresholds, every admin function with its mainnet simulation (where a function names its caller, every role and an outsider are tried), asset powers, docs against chain, evidence and limits. |
 | `sign.html` | Check before you sign: paste a transaction (XDR) and see every contract it can run and who can change each one, then make the guard's pins for them. The contracts come from the transaction's own footprint, or from a simulation when it has none. |
+| `wallet.html` | Paste an account address: every contract its latest 200 transactions ran, read live, and what changed since the last visit. |
+| `signer.html?a=G...` | One signer: every contract it has power over, in the directory and the mapped set. Without an address, the signers with a part in the most contracts. |
 | `directory.html` | The census: every contract in StellarExpert's public directory, searchable by project, domain or address, each linked to its full report or the live quick check. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait. Made once a day by `.github/workflows/census.yml` with `lever census`. |
 | `manifests.html` | Each powers manifest checked claim by claim, the powers it leaves out, and any declaration on the Lever registry by an address that holds a role. |
 | `alerts.html` | The anchored track record, the watcher runs and any recorded changes. An example alert is shown and labelled as an example. |
@@ -138,6 +142,16 @@ const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
 It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard is on testnet only and has had no outside audit.
 
 The npm package is built from the same files the site uses, with types. `scripts/pack-npm.sh` puts it together in `npm/dist` and tries it.
+
+## Your wallet, and what changed since you last looked
+
+`assets/wallet.js` reads the account's latest 200 transactions from public Horizon and takes the contracts from each one's own footprint, so a pool called by a router is there too. It reads up to 60 of them live in a few requests: the code, the stored roles and any upgrade that is waiting. Who must sign comes from the last published directory pass.
+
+It then compares each contract with an earlier reading: the code hash, the waiting upgrade and the upgrade's signers. The first time, that is the published directory of 26 Dec 2026. After that it is your own last visit, kept in your browser's local storage, for the last five addresses, until you press "Forget this address". A signer that could not be read is never reported as a change.
+
+What it does not do: it does not see contracts used before those 200 transactions, does not know how much of your money a contract holds, and does not run while the page is closed.
+
+`assets/reach.js` answers the opposite question: everything one signer has power over. It counts upgrade calls and skipped waits confirmed in simulation, the right to call off a waiting upgrade, and roles in the mapped contracts, and follows multisigs and timelocks to the signers behind them.
 
 ## The live quick check
 
