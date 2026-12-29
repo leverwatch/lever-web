@@ -1072,8 +1072,11 @@ async function signPage(d) {
     b.addEventListener("click", () => { box.value = x.xdr; run(); });
     return b;
   }));
-  const given = new URLSearchParams(location.hash.slice(1)).get("tx");
-  if (given) { box.value = given; setTimeout(run, 0); }
+  // sign.html#tx=<XDR> checks a transaction, and #try=1 the first example, with no click
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const given = hash.get("tx") || (examples[Number(hash.get("try")) - 1] || {}).xdr;
+  // opened from a link, so bring the answer into view when it is ready
+  if (given) { box.value = given; setTimeout(async () => { await run(); out.scrollIntoView({ block: "start" }); }, 0); }
   return [
     h("section", { class: "pagehead" },
       h("div", {}, h("div", { class: "crumb" }, h("a", { href: "index.html" }, "REGISTER"), " / CHECK A TRANSACTION"), h("div", { class: "eyebrow" }, "Live, in your browser"), h("h1", { class: "h1" }, "Check before", h("br"), h("span", { class: "serif" }, "you sign.")),
