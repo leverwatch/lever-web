@@ -1,0 +1,104 @@
+{
+  "checks": [
+    {
+      "name": "blend",
+      "ok": true
+    },
+    {
+      "name": "soroswap",
+      "ok": true
+    },
+    {
+      "name": "defindex",
+      "ok": true
+    },
+    {
+      "name": "aquarius",
+      "ok": true
+    },
+    {
+      "name": "demo-protocol",
+      "ok": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+      "name": "backstop v2.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "name": "emitter",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+      "name": "pool factory v2.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+      "name": "Comet BLND:USDC v1.1",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+      "name": "lending pool \"Fixed v2.1\"",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "name": "lending pool \"Fixed\"",
+      "ok": true,
+      "protocol": "Blend v2"
+    },
+    {
+      "id": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
+      "name": "factory",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+      "name": "router",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+      "name": "aggregator v3",
+      "ok": true,
+      "protocol": "Soroswap"
+    },
+    {
+      "id": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK",
+      "name": "AMM router",
+      "ok": true,
+      "protocol": "Aquarius"
+    },
+    {
+      "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+      "name": "factory",
+      "ok": true,
+      "protocol": "DeFindex"
+    },
+    {
+      "id": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+      "name": "strategy: Blend autocompound USDC Fixed",
+      "ok": true,
+      "protocol": "DeFindex"
+    }
+  ],
+  "generated": "2026-12-22T23:21:32Z",
+  "network": "mainnet",
+  "watch_files": [
+    "alerts.json",
+    "runs.json"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "check": {
+    "author": "Drafted by Lever from DeFindex's public docs on 20 Dec 2026. Not published by DeFindex. The docs do not say who the factory admin is or how many keys it needs.",
+    "protocol": "DeFindex",
+    "results": [
+      {
+        "claim": "role Admin",
+        "contract": "factory (CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI)",
+        "observed": "Admin held by GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P, 1 of 1 key",
+        "verdict": "matches"
+      }
+    ],
+    "unclaimed": []
+  },
+  "declarations": {
+    "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI": []
+  },
+  "declarations_unread": {},
+  "manifest": {
+    "author": "Drafted by Lever from DeFindex's public docs on 20 Dec 2026. Not published by DeFindex. The docs do not say who the factory admin is or how many keys it needs.",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "address": null,
+            "keys_needed": null,
+            "kind": "role",
+            "of": null,
+            "path": "Admin",
+            "source": {
+              "quote": "the factory admin can change that default for future vaults with `set_defindex_fee`.",
+              "url": "https://docs.defindex.io/integration-guide/vault-roles"
+            }
+          }
+        ],
+        "id": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+        "name": "factory"
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "DeFindex"
+  },
+  "manifest_sha256": "bdcfe7f246cee1d3c3b1db3ddac9e960bfbec5834a25a16748b782e05661674d",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

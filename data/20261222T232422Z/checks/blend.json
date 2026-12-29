@@ -1,0 +1,168 @@
+{
+  "check": {
+    "author": "Drafted by Lever from Blend's public docs on 20 Dec 2026. Not published by Blend.",
+    "protocol": "Blend v2",
+    "results": [
+      {
+        "claim": "code can be replaced: false",
+        "contract": "backstop v2.1 (CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ)",
+        "observed": "code can be replaced: false",
+        "verdict": "matches"
+      },
+      {
+        "claim": "no role can act",
+        "contract": "backstop v2.1 (CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ)",
+        "observed": "no role can act",
+        "verdict": "matches"
+      },
+      {
+        "claim": "code can be replaced: false",
+        "contract": "emitter (CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR)",
+        "observed": "code can be replaced: false",
+        "verdict": "matches"
+      },
+      {
+        "claim": "swapping the backstop the emitter pays waits 2678400 seconds",
+        "contract": "emitter (CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR)",
+        "observed": "delays are not read from storage generically",
+        "verdict": "cannot_check"
+      },
+      {
+        "claim": "code can be replaced: false",
+        "contract": "pool factory v2.1 (CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL)",
+        "observed": "code can be replaced: false",
+        "verdict": "matches"
+      },
+      {
+        "claim": "code can be replaced: false",
+        "contract": "lending pool \"Fixed\" (CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD)",
+        "observed": "code can be replaced: false",
+        "verdict": "matches"
+      },
+      {
+        "claim": "role Admin",
+        "contract": "lending pool \"Fixed\" (CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD)",
+        "observed": "Admin held by GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC, locked: no keys can sign",
+        "verdict": "matches"
+      },
+      {
+        "claim": "reserve changes between queue_set_reserve and set_reserve waits 604800 seconds",
+        "contract": "lending pool \"Fixed\" (CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD)",
+        "observed": "delays are not read from storage generically",
+        "verdict": "cannot_check"
+      }
+    ],
+    "unclaimed": [
+      "lending pool \"Fixed\" (CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD): has pause-like admin functions"
+    ]
+  },
+  "declarations": {
+    "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL": [],
+    "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD": [],
+    "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR": [],
+    "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ": []
+  },
+  "declarations_unread": {},
+  "manifest": {
+    "author": "Drafted by Lever from Blend's public docs on 20 Dec 2026. Not published by Blend.",
+    "contracts": [
+      {
+        "claims": [
+          {
+            "kind": "replaceable_code",
+            "source": {
+              "quote": "Blend is segmented into 4 immutable core contracts",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts"
+            },
+            "value": false
+          },
+          {
+            "kind": "no_active_roles",
+            "source": null
+          }
+        ],
+        "id": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+        "name": "backstop v2.1"
+      },
+      {
+        "claims": [
+          {
+            "kind": "replaceable_code",
+            "source": {
+              "quote": "Blend is segmented into 4 immutable core contracts",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts"
+            },
+            "value": false
+          },
+          {
+            "kind": "delay",
+            "seconds": 2678400,
+            "source": {
+              "quote": "takes 31 days",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts/emitter/backstop-management"
+            },
+            "what": "swapping the backstop the emitter pays"
+          }
+        ],
+        "id": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+        "name": "emitter"
+      },
+      {
+        "claims": [
+          {
+            "kind": "replaceable_code",
+            "source": {
+              "quote": "Blend is segmented into 4 immutable core contracts",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts"
+            },
+            "value": false
+          }
+        ],
+        "id": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+        "name": "pool factory v2.1"
+      },
+      {
+        "claims": [
+          {
+            "kind": "replaceable_code",
+            "source": {
+              "quote": "Blend is segmented into 4 immutable core contracts",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts"
+            },
+            "value": false
+          },
+          {
+            "address": null,
+            "keys_needed": null,
+            "kind": "role",
+            "of": null,
+            "path": "Admin",
+            "source": {
+              "quote": "Pools may set a designated admin that has the authority to change pool status or update asset risk/interest rate parameters.",
+              "url": "https://docs.blend.capital/pool-creators/pool-management"
+            }
+          },
+          {
+            "kind": "delay",
+            "seconds": 604800,
+            "source": {
+              "quote": "After 7 days have passed the admin calls `set_reserve()`",
+              "url": "https://docs.blend.capital/tech-docs/core-contracts/lending-pool/pool-management"
+            },
+            "what": "reserve changes between queue_set_reserve and set_reserve"
+          }
+        ],
+        "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+        "name": "lending pool \"Fixed\""
+      }
+    ],
+    "manifest": 1,
+    "network": "mainnet",
+    "protocol": "Blend v2"
+  },
+  "manifest_sha256": "be1dacd04d3ce736ecf10c57909a7d86eb05fc5e6f6c19e1981759e126e6dccf",
+  "registry": {
+    "contract": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+    "network": "testnet"
+  }
+}

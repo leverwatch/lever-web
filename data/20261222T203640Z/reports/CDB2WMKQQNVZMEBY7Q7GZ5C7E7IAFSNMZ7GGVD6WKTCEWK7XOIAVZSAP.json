@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CDB2WMKQQNVZMEBY7Q7GZ5C7E7IAFSNMZ7GGVD6WKTCEWK7XOIAVZSAP",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "11329c2469455f5a3815af1383c0cdddb69215b1668a17ef097516cde85da988",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "Keeper",
+      "address": "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "Config.asset",
+      "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    },
+    {
+      "path": "Config.blend_token",
+      "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY"
+    },
+    {
+      "path": "Config.pool",
+      "address": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"
+    },
+    {
+      "path": "Config.router",
+      "address": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "set_keeper",
+      "signature": "set_keeper(new_keeper: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP (Keeper) (simulated at ledger 66136121)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP (Keeper)"
+        ],
+        "error": null,
+        "ledger": 66136121,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "Config.asset",
+      "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 4,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": true,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "blocklist",
+          "configure_minter",
+          "get_admin",
+          "get_blocklister",
+          "get_mint_asset",
+          "get_minter_allow_asset",
+          "get_minter_asset_controller",
+          "get_owner",
+          "get_pauser",
+          "get_pending_admin",
+          "get_pending_owner",
+          "is_blocklisted",
+          "pause",
+          "paused",
+          "remove_minter",
+          "swap_mint",
+          "transfer_admin",
+          "transfer_ownership",
+          "unblocklist",
+          "unpause",
+          "update_blocklister",
+          "update_minter_asset_controller",
+          "update_pauser",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=admin",
+            "address": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=blocklister",
+            "address": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=minter_asset_controller",
+            "address": "GBPAINTUTPWAHL5ZXC3S2HZA3SN6M5T7CKWWBP2IFLGIJTNRHO73XZPM",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=pauser",
+            "address": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": {
+        "amount": "0",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "Config.blend_token",
+      "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+      "asset": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer": "GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": false,
+        "functions": [
+          "initialize",
+          "distribute",
+          "get_last_distro",
+          "get_backstop",
+          "queue_swap_backstop",
+          "get_queued_swap",
+          "cancel_swap_backstop",
+          "swap_backstop",
+          "drop"
+        ],
+        "inner": [],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 66136116",
+      "source": "getLedgerEntries key AAAABgAAAAHDqzFQg2uWEDj8Pmz0XyfQAsmsz8xqj9ZUxEsr93IBXAAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm 11329c2469455f5a3815af1383c0cdddb69215b1668a17ef097516cde85da988"
+    },
+    {
+      "claim": "signers and thresholds of GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP",
+      "source": "https://horizon.stellar.org/accounts/GC7LSNNCRW4PNLLHIXE53RB7N5BKSQVXTGWYHIYBA7LAWY7XYPC4JGCP (last modified at ledger 66135937)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66136121; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

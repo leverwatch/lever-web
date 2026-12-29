@@ -41,8 +41,7 @@ anchors.append({
 json.dump(anchors, open(path, "w"), indent=2)
 PY
 
-# keep the last 40 versions for the next run; older ones stay checkable through their anchors
+# every version is kept for the next run, so that the whole record stays checkable
 cp "$site/data/anchors.json" "$track/anchors.json"
 cp -r "$site/data/$version" "$track/data/"
-ls -1d "$track"/data/2*/ 2>/dev/null | sort | head -n -40 | xargs -r rm -rf
 echo "anchored $version $hash $tx"

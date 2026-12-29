@@ -155,12 +155,9 @@ const shown = JSON.parse(latestRaw).version;
 const byVersion = new Map(anchors.map((a) => [a.version, a]));
 
 // all versions are read side by side and reported in order
-const results = await Promise.all(anchors.map(async (a) => {
-  if (!(await read(`data/${a.version}/SHA256SUMS`)) && a.version !== shown) return null;
-  return { a, problems: await checkAnchor(a) };
-}));
+const results = await Promise.all(anchors.map(async (a) => ({ a, problems: await checkAnchor(a) })));
 let checked = 0;
-for (const { a, problems } of results.filter(Boolean)) {
+for (const { a, problems } of results) {
   checked++;
   const link = `https://stellar.expert/explorer/testnet/tx/${a.tx}`;
   if (problems.length) {

@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f",
+    "can_replace_own_code": true,
+    "replace_via": [
+      "update_current_contract_wasm"
+    ],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "Config.admin",
+      "address": "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [
+    {
+      "path": "Config.paused",
+      "value": "false"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "Config.aqua_router",
+      "address": "CBQDHNBFBZYE4MKPWBSJOPIYLW4SFSXAXUTSXJN76GNKYVYPCKWC6QUK"
+    },
+    {
+      "path": "Config.soroswap_router",
+      "address": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH"
+    },
+    {
+      "path": "Config.treasury",
+      "address": "CCIGFRCEKN33YOGN37URMPPCWLJ43U2BXNHCLKH7LKUXJJAUTJMFVASK"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "pause",
+      "signature": "pause()",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "sweep",
+      "signature": "sweep(token: Address)",
+      "category": "move_funds",
+      "meaning": "moves funds out",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Context, InvalidAction)",
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "unpause",
+      "signature": "unpause()",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "upgrade",
+      "signature": "upgrade(wasm_hash: BytesN<32>)",
+      "category": "replace_code",
+      "meaning": "replaces this contract's code",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_fees",
+      "signature": "set_fees(protocol_bps: u32, min_partner_bps: u32)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_routers",
+      "signature": "set_routers(soroswap_router: Address, aqua_router: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "accept_admin",
+      "signature": "accept_admin()",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "not known: listed by name and signature",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(Contract, #9)",
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_treasury",
+      "signature": "set_treasury(treasury: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "transfer_admin",
+      "signature": "transfer_admin(new_admin: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin) (simulated at ledger 66138094)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (Config.admin)"
+        ],
+        "error": null,
+        "ledger": 66138094,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 65628395",
+      "source": "getLedgerEntries key AAAABgAAAAEjWFyv4kvSLXejIeGBcd89ipgsg44eEaD8pVuDAA3WEQAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports update_current_contract_wasm",
+      "source": "import section of Wasm 72138d720c2d89831906a5f6e88dcf832abda02125fa32e9f0ebf1714041901f"
+    },
+    {
+      "claim": "signers and thresholds of GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER",
+      "source": "https://horizon.stellar.org/accounts/GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER (last modified at ledger 66114264)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66138094; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

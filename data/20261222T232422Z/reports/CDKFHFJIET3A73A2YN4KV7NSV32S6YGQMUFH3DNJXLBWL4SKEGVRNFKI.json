@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CDKFHFJIET3A73A2YN4KV7NSV32S6YGQMUFH3DNJXLBWL4SKEGVRNFKI",
+  "protocol": null,
+  "code": {
+    "kind": "wasm",
+    "hash": "b0fe36b2b294d0af86846ccc4036279418907b60f6f74dae752847ae9d3bca0e",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": true
+  },
+  "roles": [
+    {
+      "path": "Admin",
+      "address": "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P",
+      "held_by": {
+        "kind": "keys",
+        "needed": 1,
+        "of": 1,
+        "threshold": 0,
+        "rewire_needed": 1,
+        "other_signers": []
+      },
+      "pending": false
+    }
+  ],
+  "switches": [],
+  "dependencies": [
+    {
+      "path": "DeFindexReceiver",
+      "address": "GCTQL76FD4EHJJ6V7NQO4BA2CHRALBLEVPD5EANNQYIOZLO3LIW7EAQ6"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "set_new_admin",
+      "signature": "set_new_admin(new_admin: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66138101)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
+        ],
+        "error": null,
+        "ledger": 66138101,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_defindex_receiver",
+      "signature": "set_defindex_receiver(new_fee_receiver: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66138101)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
+        ],
+        "error": null,
+        "ledger": 66138101,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_defindex_fee",
+      "signature": "set_defindex_fee(defindex_fee: u32)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66138101)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
+        ],
+        "error": null,
+        "ledger": 66138101,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_vault_wasm_hash",
+      "signature": "set_vault_wasm_hash(new_vault_wasm_hash: BytesN<32>)",
+      "category": "set_deploy_code",
+      "meaning": "changes code for contracts it deploys",
+      "who": "authorization from GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin) (simulated at ledger 66138101)",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (Admin)"
+        ],
+        "error": null,
+        "ledger": 66138101,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [],
+  "notes": [],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 66060265",
+      "source": "getLedgerEntries key AAAABgAAAAHUU5UoJPYP7BrDeKr9sq71L2DQZQp9jam6w2XySiGrFgAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm b0fe36b2b294d0af86846ccc4036279418907b60f6f74dae752847ae9d3bca0e"
+    },
+    {
+      "claim": "signers and thresholds of GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P",
+      "source": "https://horizon.stellar.org/accounts/GAJZKZVWJ237N23KAGBRIFNVE7KOUF27OTIKQPXF3TIJEGYM776WL35P (last modified at ledger 65951214)"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66138101; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}

@@ -1,0 +1,573 @@
+{
+  "schema": 1,
+  "network": "mainnet",
+  "contract": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+  "protocol": "Blend v2 lending pool",
+  "code": {
+    "kind": "wasm",
+    "hash": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+    "can_replace_own_code": false,
+    "replace_via": [],
+    "deploys_contracts": false
+  },
+  "roles": [
+    {
+      "path": "Admin",
+      "address": "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK",
+      "held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": false,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "get_owner",
+          "renounce_ownership",
+          "set_status",
+          "transfer_ownership"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+            "held_by": {
+              "kind": "keys",
+              "needed": 4,
+              "of": 7,
+              "threshold": 4,
+              "rewire_needed": 4,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "pending": false
+    }
+  ],
+  "switches": [
+    {
+      "path": "Config.status",
+      "value": "0"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "BLNDTkn",
+      "address": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY"
+    },
+    {
+      "path": "Backstop",
+      "address": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ"
+    },
+    {
+      "path": "Config.oracle",
+      "address": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS"
+    },
+    {
+      "path": "ResList[0]",
+      "address": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+    },
+    {
+      "path": "ResList[1]",
+      "address": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    },
+    {
+      "path": "ResList[2]",
+      "address": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV"
+    }
+  ],
+  "admin_functions": [
+    {
+      "name": "propose_admin",
+      "signature": "propose_admin(new_admin: Address)",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143019,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "accept_admin",
+      "signature": "accept_admin()",
+      "category": "change_control",
+      "meaning": "changes who holds control",
+      "who": "the proposed admin, after propose_admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143019,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "update_pool",
+      "signature": "update_pool(backstop_take_rate: u32, max_positions: u32, min_collateral: i128)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143020,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "queue_set_reserve",
+      "signature": "queue_set_reserve(asset: Address, metadata: ReserveConfig)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": null
+    },
+    {
+      "name": "cancel_set_reserve",
+      "signature": "cancel_set_reserve(asset: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143019,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_reserve",
+      "signature": "set_reserve(asset: Address)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "anyone, once a change the Admin queued is unlocked (7 days) (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": false,
+        "needs_auth_from": [],
+        "error": "HostError: Error(WasmVm, InvalidAction)",
+        "ledger": 66143019,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "update_status",
+      "signature": "update_status()",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "anyone: it sets the status from the backstop's health (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [],
+        "error": null,
+        "ledger": 66143019,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_status",
+      "signature": "set_status(pool_status: u32)",
+      "category": "pause",
+      "meaning": "pauses or restricts use",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143020,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    },
+    {
+      "name": "set_emissions_config",
+      "signature": "set_emissions_config(res_emission_metadata: Vec<ReserveEmissionMetadata>)",
+      "category": "set_parameters",
+      "meaning": "changes settings",
+      "who": "the pool Admin (blend-contracts-v2 pool/src/contract.rs (require_auth per function))",
+      "simulation": {
+        "succeeded": true,
+        "needs_auth_from": [
+          "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK (Admin)"
+        ],
+        "error": null,
+        "ledger": 66143020,
+        "callers": [],
+        "outsider_succeeded": null
+      }
+    }
+  ],
+  "asset_powers": [
+    {
+      "path": "BLNDTkn",
+      "token": "CD25MNVTZDL4Y3XBCPCJXGXATV5WUHHOWMYFF4YBEGU5FCPGMYTVG5JY",
+      "asset": "BLND:GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer": "GDJEHTBE6ZHUXSWFI642DCGLUOECLHPF3KSXHPXTSTJ7E3JF6MQ5EZYY",
+      "issuer_held_by": {
+        "kind": "locked",
+        "rewire_needed": null
+      },
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCOQM6S7ICIUWA225O5PSJWUBEMXGFSSW2PQFO6FP4DQEKMS5DASRGRR",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "unknown",
+        "can_replace_own_code": false,
+        "functions": [
+          "initialize",
+          "distribute",
+          "get_last_distro",
+          "get_backstop",
+          "queue_swap_backstop",
+          "get_queued_swap",
+          "cancel_swap_backstop",
+          "swap_backstop",
+          "drop"
+        ],
+        "inner": [],
+        "truncated": false
+      },
+      "balance": null,
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "ResList[0]",
+      "token": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+      "asset": "native",
+      "issuer": null,
+      "issuer_held_by": null,
+      "can_freeze_balance": false,
+      "can_claw_back_balance": false,
+      "sac_admin": null,
+      "sac_admin_held_by": null,
+      "balance": {
+        "amount": "6996015595909140",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": "Native XLM has no issuer: only a CAP-77 quorum freeze by tier-1 validators can lock it.",
+      "unresolved": null
+    },
+    {
+      "path": "ResList[1]",
+      "token": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 4,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": true,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "blocklist",
+          "configure_minter",
+          "get_admin",
+          "get_blocklister",
+          "get_mint_asset",
+          "get_minter_allow_asset",
+          "get_minter_asset_controller",
+          "get_owner",
+          "get_pauser",
+          "get_pending_admin",
+          "get_pending_owner",
+          "is_blocklisted",
+          "pause",
+          "paused",
+          "remove_minter",
+          "swap_mint",
+          "transfer_admin",
+          "transfer_ownership",
+          "unblocklist",
+          "unpause",
+          "update_blocklister",
+          "update_minter_asset_controller",
+          "update_pauser",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=admin",
+            "address": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=blocklister",
+            "address": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=minter_asset_controller",
+            "address": "GBPAINTUTPWAHL5ZXC3S2HZA3SN6M5T7CKWWBP2IFLGIJTNRHO73XZPM",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=pauser",
+            "address": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": {
+        "amount": "14560268545331",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    },
+    {
+      "path": "ResList[2]",
+      "token": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+      "asset": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "issuer": "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2",
+      "issuer_held_by": {
+        "kind": "keys",
+        "needed": 2,
+        "of": 4,
+        "threshold": 2,
+        "rewire_needed": 2,
+        "other_signers": []
+      },
+      "can_freeze_balance": true,
+      "can_claw_back_balance": false,
+      "sac_admin": "CDCGJQS74ZKTL6TSP6JCXLEKOFO7RSA76QQCJD7PIIRZ2RLKPRZRHLRP",
+      "sac_admin_held_by": {
+        "kind": "contract",
+        "contract_kind": "ownable",
+        "can_replace_own_code": true,
+        "functions": [
+          "accept_admin",
+          "accept_ownership",
+          "blocklist",
+          "configure_minter",
+          "get_admin",
+          "get_blocklister",
+          "get_mint_asset",
+          "get_minter_allow_asset",
+          "get_minter_asset_controller",
+          "get_owner",
+          "get_pauser",
+          "get_pending_admin",
+          "get_pending_owner",
+          "is_blocklisted",
+          "pause",
+          "paused",
+          "remove_minter",
+          "swap_mint",
+          "transfer_admin",
+          "transfer_ownership",
+          "unblocklist",
+          "unpause",
+          "update_blocklister",
+          "update_minter_asset_controller",
+          "update_pauser",
+          "upgrade"
+        ],
+        "inner": [
+          {
+            "path": "Owner",
+            "address": "GAB3GOQZK74OJSUDDTFRI4FY7W7Y3CZRJXC76VCCLAB5GLOB2GEDCGT2",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=admin",
+            "address": "GA6RXS3WYT5564QBLEBFLUD7VKOQ7U6DLAMIIJH5FFBZVQTFPCFI3PQ3",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=blocklister",
+            "address": "GBEWBMSCUHAVNGJVIEWHOXMJR7IJLJQVUR75TQ62NENNMS7UHRL3MZCF",
+            "held_by": {
+              "kind": "keys",
+              "needed": 1,
+              "of": 1,
+              "threshold": 0,
+              "rewire_needed": 1,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=minter_asset_controller",
+            "address": "GC2ER4H5OTC32MOQVCDSCWUFNEPFN3K565I26GOKTXPPUJSOLDDG6AKD",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          },
+          {
+            "path": "role=pauser",
+            "address": "GBVNYCOYHB5GDCVY3OBKZKSMER6ETGGYUCIW5BTTJUQG2YJDSCXJP2UN",
+            "held_by": {
+              "kind": "keys",
+              "needed": 2,
+              "of": 4,
+              "threshold": 2,
+              "rewire_needed": 2,
+              "other_signers": []
+            },
+            "pending": false
+          }
+        ],
+        "truncated": false
+      },
+      "balance": {
+        "amount": "80557802426",
+        "authorized": true,
+        "clawback": false
+      },
+      "note": null,
+      "unresolved": null
+    }
+  ],
+  "network_freeze": {
+    "frozen_keys_on_network": 4,
+    "bypass_txs": 0,
+    "touching_this": [],
+    "read": true,
+    "error": null
+  },
+  "delays": [
+    {
+      "text": "Reserve changes (new assets, risk and rate parameters) wait 7 days between queue_set_reserve and set_reserve, and the Admin can cancel them meanwhile.",
+      "source": "https://docs.blend.capital/tech-docs/core-contracts/lending-pool/pool-management"
+    }
+  ],
+  "notes": [
+    {
+      "text": "The oracle is fixed when the pool is created; the Admin cannot change it.",
+      "source": "https://docs.blend.capital/pool-creators/selecting-an-oracle"
+    },
+    {
+      "text": "Pool status 0, Admin Active: functioning normally.",
+      "source": "https://docs.blend.capital/tech-docs/core-contracts/lending-pool/pool-management"
+    }
+  ],
+  "evidence": [
+    {
+      "claim": "instance storage as of ledger entry last modified at ledger 65408539",
+      "source": "getLedgerEntries key AAAABgAAAAFAoGaESEBQaGIwYy1ZSZ7K1DEhPMq/+Bj92AqRDYNaiAAAABQAAAAB via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "the Wasm imports no host function that replaces the contract's code",
+      "source": "import section of Wasm a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e"
+    },
+    {
+      "claim": "CAP-77 frozen keys (config setting 17), last changed at ledger 65273932",
+      "source": "getLedgerEntries config settings 17 and 19 via https://rpc.lightsail.network"
+    },
+    {
+      "claim": "callers of admin functions checked with simulateTransaction against ledger 66143020; nothing was signed or submitted",
+      "source": "simulateTransaction via https://rpc.lightsail.network"
+    }
+  ],
+  "limits": [
+    "Admin functions are candidates by name and signature; the spec does not say whose authorization each one checks.",
+    "Roles are addresses in instance storage under role-like names (plus what protocol adapters add); a role under an unusual name is listed as a dependency, and one kept in persistent storage does not appear.",
+    "A simulation that fails (for example, nothing pending to accept) leaves that function's caller unconfirmed; arguments are current storage values or placeholders, so a call that only fails for those arguments is not proof of who may call it."
+  ]
+}
