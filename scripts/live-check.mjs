@@ -89,12 +89,12 @@ await shot("desktop-wallet");
 // the home page's first example, in one click
 await send("Page.navigate", { url: site });
 await until(`document.querySelectorAll(".sign-examples.try button").length === 3`, 20);
-for (const [n, wants] of [[0, "at once"], [1, "normally after 3 days"], [2, "cannot be replaced"]]) {
+for (const [n, wants] of [[0, /at once/], [1, /normally after 3 days|New code is scheduled/], [2, /cannot be replaced/]]) {
   await evaluate(`document.querySelector("#lookup-result").replaceChildren(), document.querySelectorAll(".sign-examples.try button")[${n}].click()`);
   await until(`Boolean(document.querySelector(".quick-says, #lookup-result .quick"))`, 30);
   const answer = await evaluate(`(document.querySelector(".quick-says") || document.querySelector("#lookup-result .quick"))?.innerText || ""`);
   console.log(`home example ${n + 1}: ${answer}`);
-  if (!answer.includes(wants)) problems.push(`home example ${n + 1} did not say "${wants}": ${answer || "no answer"}`);
+  if (!wants.test(answer)) problems.push(`home example ${n + 1} did not say ${wants}: ${answer || "no answer"}`);
   await shot(`desktop-example-${n + 1}`);
 }
 ws.close();

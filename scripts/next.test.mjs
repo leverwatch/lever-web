@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseEnvelope } from "../assets/guard.js";
 import { b64, u32, encodeStrkey, decodeStrkey } from "../assets/quick.js";
-import { val, batchEnvelope, finishing, movements, compare, nextVersion, BATCH } from "../assets/next.js";
+import { val, batchEnvelope, finishing, movements, compare, nextVersion, withoutMinimum, BATCH } from "../assets/next.js";
 
 const id = (n, v = 2 << 3) => encodeStrkey(new Uint8Array(32).fill(n), v);
 const [ME, ADMIN, EMERGENCY] = [1, 2, 3].map((n) => id(n, 6 << 3));
@@ -144,4 +144,39 @@ test("one contract whose code cannot be tried is named, and the other is still t
   const r = await nextVersion(checked(pool(), other), opts);
   assert.deepEqual([r.same, r.tried, r.left.length], [true, [POOL], 1]);
   assert.match(r.lines.at(-1), /^Not tried: Router \(/);
+});
+
+// a swap that asks for at least `least` back, by an argument the contract names min_out
+const SWAPS = [...FNS, fn("swap", "amount_in", "min_out")];
+const minimum = (least) => {
+  const r = checked(pool());
+  r.tx.call.args = [{ t: "int", v: "10000000" }, { t: "int", v: String(least) }];
+  r.tx.call.xdr = Uint8Array.from([...u32(2), ...i128(10_000_000n), ...i128(least)]);
+  return r;
+};
+
+test("only the minimum is lowered, and only when its bytes are found once", () => {
+  const { call } = minimum(45_000_000n).tx;
+  const out = withoutMinimum(call, ["amount_in", "min_out"]);
+  assert.deepEqual([...out.call.xdr], [...u32(2), ...i128(10_000_000n), ...i128(1n)]);
+  assert.equal(out.back.amount, 45_000_000n);
+  assert.deepEqual([...call.xdr.slice(-1)], [...i128(45_000_000n).slice(-1)]); // the original is untouched
+  assert.equal(withoutMinimum(call, ["amount_in", "least"]), null);
+  assert.equal(withoutMinimum(minimum(10_000_000n).tx.call, ["amount_in", "min_out"]), null); // the amount paid has the same bytes
+  assert.equal(withoutMinimum(minimum(1n).tx.call, ["amount_in", "min_out"]), null);
+});
+
+test("a swap whose price moved is compared without its minimum, and says so", async () => {
+  let swaps = 0;
+  const asked = network((calls) => (calls.includes("swap") && ++swaps === 1 ? { error: "HostError: too little" } : { events: calls.includes("swap") ? swap(calls.length > 1 ? 40_000_000n : 42_000_000n) : [] }), SWAPS);
+  const r = await nextVersion(minimum(45_000_000n), opts);
+  assert.equal(r.title, "With the new code, you would get 4 AQUA instead of 4.2 AQUA.");
+  assert.ok(r.lines.some((x) => /^As written, this call fails today: it asks for at least 45,000,000 back/.test(x)));
+  assert.deepEqual(asked.slice(0, 2), [["swap"], ["swap"]]);
+});
+
+test("a call that fails for another reason still says so", async () => {
+  network(() => ({ error: "HostError: paused" }), SWAPS);
+  const r = await nextVersion(minimum(45_000_000n), opts);
+  assert.deepEqual([r.same, r.lines], [null, ["This call already fails today: HostError: paused"]]);
 });

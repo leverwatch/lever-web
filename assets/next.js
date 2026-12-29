@@ -12,7 +12,7 @@
 
 import { Reader, scval, address, unb64, b64, u32, rpc, RPCS, decodeStrkey } from "./quick.js";
 import { functionsOf } from "./pins.js";
-import { tokenInfo, units } from "./loss.js";
+import { askedBack, tokenInfo, units } from "./loss.js";
 
 export const BATCH = "CBZX5A64HWVYXGGXSSWGYZZTUYFNGVKLAESK3XOZDJXYKLOY7MTCFAEV";
 const MAX_TRIED = 8;
@@ -128,6 +128,23 @@ export function compare(now, next, sum) {
   };
 }
 
+// The same call asking for at least 1 unit back, whatever the price now. Null when it names no
+// minimum, or when its bytes are not in the argument list exactly once.
+export function withoutMinimum(call, args) {
+  const back = args && askedBack(call, args);
+  if (!back || back.amount <= 1n || !call.xdr) return null;
+  const at = [];
+  for (const tag of [9, 10]) { // u128, i128
+    const want = [...u32(tag), ...Array.from({ length: 16 }, (_, i) => Number((back.amount >> BigInt(8 * (15 - i))) & 255n))];
+    for (let i = 0; i + want.length <= call.xdr.length; i += 4) if (want.every((b, j) => call.xdr[i + j] === b)) at.push(i);
+  }
+  if (at.length !== 1) return null;
+  const xdr = Uint8Array.from(call.xdr);
+  xdr.fill(0, at[0] + 4, at[0] + 20);
+  xdr[at[0] + 19] = 1;
+  return { call: { ...call, xdr }, back };
+}
+
 // Null when no contract in the transaction has new code waiting.
 export async function nextVersion(result, { rpcUrl = RPCS } = {}) {
   const { tx } = result;
@@ -137,7 +154,17 @@ export async function nextVersion(result, { rpcUrl = RPCS } = {}) {
   const nameOf = (c) => (c.known && c.known.name) || short(c.id);
   const left = waiting.slice(MAX_TRIED).map((c) => ({ id: c.id, name: nameOf(c), why: "there were too many to try" }));
   const ready = [];
-  const now = await run(tx.source, owner, [tx.call], rpcUrl);
+  let call = tx.call;
+  let now = await run(tx.source, owner, [call], rpcUrl);
+  let dropped = null;
+  if (now.error) {
+    // an older swap often fails only because the price moved past the minimum it asked for
+    const code = (result.contracts.find((c) => c.id === call.contract) || {}).code;
+    const fn = code && code.hash && (await functionsOf(code.hash, rpcUrl).then((fns) => fns.find((f) => f.name === call.function)).catch(() => null));
+    const open = fn && withoutMinimum(call, fn.args);
+    const again = open && (await run(tx.source, owner, [open.call], rpcUrl));
+    if (again && !again.error) [call, now, dropped] = [open.call, again, open.back];
+  }
   if (now.error) return { same: null, title: "The new code could not be compared.", lines: [`This call already fails today: ${now.error}`], tried: [], left, ledger: now.ledger };
   // each one alone first, so one that cannot be put in place does not hide the others
   await Promise.all(waiting.slice(0, MAX_TRIED).map(async (c, i) => {
@@ -148,14 +175,15 @@ export async function nextVersion(result, { rpcUrl = RPCS } = {}) {
   }));
   if (!ready.length) return { same: null, title: "The new code could not be tried.", lines: left.map((x) => `${x.name}: ${x.why}.`), tried: [], left, ledger: now.ledger };
   ready.sort((a, b) => a.i - b.i);
-  const next = await run(tx.source, owner, [...ready.flatMap((x) => x.calls), tx.call], rpcUrl);
+  const next = await run(tx.source, owner, [...ready.flatMap((x) => x.calls), call], rpcUrl);
   const tokens = new Map();
-  await Promise.all([...new Set([...now.moved.keys(), ...(next.moved || new Map()).keys()])].map(async (id) => {
+  await Promise.all([...new Set([...now.moved.keys(), ...(next.moved || new Map()).keys(), ...(dropped && dropped.token ? [dropped.token] : [])])].map(async (id) => {
     const info = await tokenInfo(result.contracts.find((c) => c.id === id) || { id }, rpcUrl).catch(() => null);
     if (info) tokens.set(id, info);
   }));
   const sum = (id, n) => (tokens.has(id) ? `${units(n, tokens.get(id).decimals)} ${tokens.get(id).symbol}` : `${n.toLocaleString("en-US")} of the smallest units of ${short(id)}`);
   const said = compare(now, next, sum);
+  if (dropped) said.lines.push(`As written, this call fails today: it asks for at least ${dropped.token ? sum(dropped.token, dropped.amount) : dropped.amount.toLocaleString("en-US")} back, and the price has moved. Both runs leave that minimum out.`);
   const n = ready.length;
   said.lines.push(`${n === 1 ? "One contract here has" : `${n} contracts here have`} new code waiting. A simulation put it in place first, then made your call.`);
   if (left.length) said.lines.push(`Not tried: ${left.map((x) => `${x.name} (${x.why})`).join("; ")}.`);
