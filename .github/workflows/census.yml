@@ -107,7 +107,15 @@ jobs:
       - if: steps.find.outputs.n != '0'
         run: |
           mkdir out
-          ./lever/target/release/lever census --directory again --out out/census-again.json --workers 2
+          ./lever/target/release/lever census --directory again --out out/census-again-1.json --workers 2
+          # what was turned away once more gets two more tries
+          for i in 2 3; do
+            n=$(node scripts/census-again.mjs directory/accounts "again-$i/accounts" "out/census-again-$((i - 1)).json")
+            echo "$n still to read"
+            if [ "$n" = 0 ]; then break; fi
+            sleep 60
+            ./lever/target/release/lever census --directory "again-$i" --out "out/census-again-$i.json" --workers 1 || break
+          done
       - if: steps.find.outputs.n != '0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -145,7 +153,7 @@ jobs:
         run: |
           mkdir -p census
           if [ -f census/census.json ]; then mv census/census.json previous.json; fi
-          PREVIOUS_CENSUS=previous.json node scripts/merge-census.mjs census/census.json parts/*/*.json $(find again -name '*.json' 2>/dev/null)
+          PREVIOUS_CENSUS=previous.json node scripts/merge-census.mjs census/census.json parts/*/*.json $(find again -name '*.json' 2>/dev/null | sort)
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: census
