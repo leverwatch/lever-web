@@ -120,7 +120,7 @@ export function explain(approval, { result, tokens, back, yours = true }) {
   return { owner, until, moves, allowances, title, lines, guard: Boolean(until && open) };
 }
 
-async function tokenInfo(c, rpcUrl) {
+export async function tokenInfo(c, rpcUrl) {
   if (c.sac) return { symbol: c.asset ? c.asset.split(":")[0] : short(c.id), decimals: 7 };
   const [symbol, decimals] = await Promise.all([readSetting(c.id, "symbol", rpcUrl), readSetting(c.id, "decimals", rpcUrl)]);
   if (!symbol || !decimals || !/^\d{1,2}$/.test(decimals.shown)) return null;

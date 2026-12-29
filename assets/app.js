@@ -7,12 +7,13 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, dateOf, nameOf, knownContract, skippedLine,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, dateOf, nameOf, knownContract, waitLines,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 import { checkTransaction, verdict, stillKnown } from "./guard.js";
 import { pinsFor } from "./pins.js";
 import { worstCase } from "./loss.js";
+import { nextVersion } from "./next.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -904,6 +905,7 @@ function signResult(d, r) {
         : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Code, storage and keys were read live just now; nothing was signed or sent."),
       r.more ? h("p", { class: "tiny muted" }, `${r.more} more contracts were not read.`) : null),
     lossPanel(r),
+    r.contracts.some((c) => c.pending) ? nextPanel(r) : null,
     h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
       h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
       h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null),
@@ -928,6 +930,18 @@ function lossPanel(r) {
       ].filter(Boolean)),
       h("p", { class: "muted tiny" }, "Not counted: the network fee, allowances you gave earlier, and money these contracts already hold for you."));
   }).catch((e) => panel.replaceChildren(h("div", { class: "eyebrow" }, "Worst case"), h("p", {}, `Could not work it out: ${String(e.message || e)}`)));
+  return panel;
+}
+
+// The same call under code that is scheduled but not live yet. Drawn when both simulations are done.
+function nextPanel(r) {
+  const title = () => h("div", { class: "eyebrow" }, "Next version");
+  const panel = h("section", { class: "panel worst", "aria-live": "polite" }, title(), h("p", { class: "quick-wait" }, "Trying the waiting code on this call…"));
+  nextVersion(r).then((n) => {
+    if (!n) return panel.remove();
+    panel.replaceChildren(title(), h("h2", { class: "panel-title" }, n.title), ...n.lines.map((x) => h("p", {}, x)),
+      h("p", { class: "muted tiny" }, `Simulated on mainnet at ledger ${fmt(n.ledger)}; nothing was signed or sent. ${n.same ? "The same result for this call does not prove the new code is safe." : "The result can change with the amount and the moment."}`));
+  }).catch((e) => panel.replaceChildren(title(), h("p", {}, `Could not try it: ${String(e.message || e)}`)));
   return panel;
 }
 
@@ -1023,7 +1037,7 @@ function directoryPage(d) {
       h("div", { class: "thead", "aria-hidden": "true" }, h("span", {}, "Project / contract"), h("span", {}, "Code"), h("span", {}, "Who must sign an upgrade"), h("span", {}, "At once"), h("span", {}, "Look closer")),
       ...rows.slice(0, 600).map((e) => {
         const mapped = d.reports.has(e.contract);
-        const skipped = e.wait_seconds && !e.pending ? skippedLine(d, (e.upgrade || []).flatMap((u) => u.needs.map((n) => n.address))) : "";
+        const skipped = e.wait_seconds && !e.pending ? waitLines(d, e, (e.upgrade || []).flatMap((u) => u.needs.map((n) => n.address))) : "";
         return h("div", { class: "rrow" },
           h("div", {}, h("div", { class: "protocol" }, e.name || short(e.contract)), h("div", { class: "muted tiny" }, e.domain || ""), idLine(e.contract)),
           h("div", { "data-label": "Code" }, badge(censusCode(e))),

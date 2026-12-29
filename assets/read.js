@@ -672,12 +672,26 @@ export function knownContract(d, id) {
     one_key: Boolean((full && full.one_key) || (e && oneKeyAtOnce(e))),
     signers: full ? full.signers : e ? censusSigners(e).join("; ") : "",
     wait,
-    skipped: wait ? skippedLine(d, full ? full.addresses : e.upgrade.flatMap((u) => u.needs.map((n) => n.address))) : "",
+    skipped: wait ? waitLines(d, e && e.wait_skip ? e : d.reports.get(id), full ? full.addresses : e.upgrade.flatMap((u) => u.needs.map((n) => n.address))) : "",
     wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
     on: dateOf(e && !full ? d.census.generated : d.index.generated),
     calls_off: off,
   };
 }
+
+// What the simulated skip showed, from the census or a full report. Signers come with their keys
+// in the census and with their role in a report. Data from before this test gives nothing.
+export function skipTest(t) {
+  if (!t) return "";
+  if (t.outcome === "refused") return t.tried && t.tried.length ? "Lever tried to skip this wait in simulation and was refused" : "";
+  if (t.outcome !== "skipped") return "";
+  const who = (t.needs || []).map((n) => (typeof n === "string" ? short(n.split(" ")[0]) : `${short(n.address)} (${n.behind ? behindText(n.behind) : keyCount(n.keys)})`));
+  const one = t.needs && t.needs.length === 1 && /^1 of \d+$/.test(t.needs[0].keys || "");
+  return `${one ? "One key can skip this wait" : "This wait can be skipped"}: signed by ${who.join(" and ")}, a simulated upgrade took effect in a single transaction`;
+}
+
+// Both lines about a wait: what the simulation showed, then what the history showed.
+export const waitLines = (d, e, addresses) => [skipTest(e && e.wait_skip), skippedLine(d, addresses)].filter(Boolean).join(". ");
 
 // "This signer skipped that wait ...", when the history Lever read shows it did.
 export function skippedLine(d, addresses) {

@@ -81,7 +81,14 @@ function credentials(r) {
 
 function hostFunction(r) {
   const t = r.u32();
-  if (t === 0) return { kind: "call", ...invocation(r) };
+  if (t === 0) {
+    const from = r.o;
+    const call = invocation(r);
+    // the argument list as it came, to make the same call again
+    const args = new Reader(r.b.slice(from, r.o));
+    address(args); args.text();
+    return { kind: "call", ...call, xdr: args.b.slice(args.o) };
+  }
   if (t === 2) { r.var(); return { kind: "upload" }; }
   if (t === 1 || t === 3) { createContract(r, t === 3); return { kind: "create" }; }
   throw new Error("unknown host function");

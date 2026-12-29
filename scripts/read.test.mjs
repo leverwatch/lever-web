@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, waitLines, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -384,4 +384,24 @@ test("an unread contract is never described as one that cannot be replaced", () 
   assert.equal(upgradeSigner({ replaceable: null, error: "http 503", upgrade: [] }), "Not read: http 503");
   assert.match(upgradeSigner({ replaceable: false, upgrade: [] }), /cannot be replaced/);
   assert.equal(matchSplit({ named: 8, through: 7, self: 15 }), "8 signed by the key Lever names, 7 through the contract it names, 15 smart wallets upgrading themselves");
+});
+
+test("a wait that was skipped in simulation says who signs, and older data says nothing", () => {
+  const n = (address, keys) => ({ address, keys });
+  const both = { outcome: "skipped", needs: [n(OPERATOR, "1 of 1"), n(ADMIN, "2 of 3")] };
+  assert.match(skipTest(both), /^This wait can be skipped: signed by \S+ \(1 of 1 key\) and \S+ \(2 of 3 keys\), a simulated upgrade/);
+  assert.match(skipTest({ outcome: "skipped", needs: [n(ADMIN, "1 of 2")] }), /^One key can skip this wait/);
+  // two separate keys are not "one key"
+  assert.match(skipTest({ outcome: "skipped", needs: [n(OPERATOR, "1 of 1"), n(ADMIN, "1 of 1")] }), /^This wait can be skipped/);
+  assert.match(skipTest({ outcome: "skipped", needs: [`${ADMIN} (Admin)`] }), /^This wait can be skipped: signed by \S+, a/);
+  assert.equal(skipTest({ outcome: "refused", tried: ["set_delay(0)"] }), "Lever tried to skip this wait in simulation and was refused");
+  for (const t of [undefined, null, { outcome: "not_tested" }, { outcome: "refused", tried: [] }]) assert.equal(skipTest(t), "");
+});
+
+test("the quick check shows the skip only for a contract with a wait", () => {
+  const e = { contract: "CX", name: "X", replaceable: true, upgrade: [{ function: "commit_upgrade", at_once: false, needs: [{ address: ADMIN, keys: "2 of 3" }] }], wait_seconds: 259200, wait_skip: { outcome: "skipped", needs: [{ address: ADMIN, keys: "2 of 3" }] } };
+  const d = (x) => ({ index: { contracts: [], generated: "2026-12-29T00:00:00Z" }, reports: new Map(), keys: { accounts: [] }, census: { generated: "2026-12-29T00:00:00Z", contracts: [x] } });
+  assert.match(knownContract(d(e), "CX").skipped, /^This wait can be skipped/);
+  assert.equal(knownContract(d({ ...e, wait_skip: undefined }), "CX").skipped, "");
+  assert.equal(knownContract(d({ ...e, wait_seconds: null }), "CX").skipped, "");
 });
