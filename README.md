@@ -1,6 +1,6 @@
 # lever-web
 
-**The site: see who can change, pause or drain a Stellar contract before you trust it with money.**
+**Lever's live site. Who can drain the Stellar contract holding your money? See the keys. Stop the payment. Get out in time.**
 
 Paste a contract address or a transaction. In a few seconds you see whether the code can be replaced, by whom, and how many keys that takes. No wallet needed, and nothing is signed or sent.
 
