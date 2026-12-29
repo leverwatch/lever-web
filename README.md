@@ -123,7 +123,7 @@ next.title; // "With the new code, you would get the same."
 next.lines; // "You would pay 1 XLM and get 606.4305127 AQUA, now and with the new code." (29 Dec 2026)
 ```
 
-It simulates your call twice, once as it is and once after the calls that put the waiting code in place, and compares the money that moves in and out of your account. Both run through a batch contract already on mainnet, which has no owner and cannot be changed. If an upgrade still has to wait, it can be tried only when the contract has an emergency switch. A contract whose upgrade cannot be tried is named. `nextVersion` returns null when nothing is waiting. It is not in the npm package yet.
+It simulates your call twice, once as it is and once after the calls that put the waiting code in place, and compares the money that moves in and out of your account. Both run through a batch contract already on mainnet, which has no owner and cannot be changed. If an upgrade still has to wait, it can be tried only when the contract has an emergency switch. A contract whose upgrade cannot be tried is named. If the call fails today only because the price moved past the minimum it asks for, both runs leave that minimum out, and the result says so. `nextVersion` returns null when nothing is waiting. It is not in the npm package yet.
 
 The answer is for this call, at this moment. The same result does not prove the new code is safe.
 
