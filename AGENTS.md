@@ -11,6 +11,7 @@ Instructions for working on this repository.
 - `assets/next.js`: the same call under code that is scheduled but not live, by simulating the upgrade first.
 - `assets/wallet.js`: every contract an account's latest 200 transactions ran, read live, and what changed since the last visit (kept in this browser only) or since a published reading. `assets/reach.js`: everything one signer has power over. `assets/people.js` draws both pages; `assets/dom.js` holds the DOM helpers.
 - `assets/guard-test/`: the guard's testnet test for the home page. `run.js` and the two `.wasm` files are copies of `demo/run.mjs` and `contracts/guard/fixtures/` in lever-contracts: change them there first. `stellar-sdk.min.js` is the published browser build of @stellar/stellar-sdk 17.5.0, unchanged; it loads only when the test is started.
+- `assets/exit-test/`: the exit's testnet test, in the same way: copies of `demo/exit-run.mjs` and `contracts/exit/fixtures/` in lever-contracts. It uses the SDK file in `assets/guard-test/`.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
 - `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh. `scripts/verify.mjs`: rechecks every published version against testnet, no keys. `scripts/live-check.mjs`: opens every page of a running site in Chrome.

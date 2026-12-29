@@ -21,7 +21,7 @@ Four internal review rounds covered the engine and the site. On the site, the la
 ## Known limitations
 
 - The live check trusts the public RPC and Horizon servers it reads from.
-- Fonts come from Google Fonts. Everything else is served from this repository, including an unchanged copy of the Stellar SDK's browser build, which loads only when the guard test is started; `scripts/check-site.mjs` compares its SHA-256 with the published file's.
+- Fonts come from Google Fonts. Everything else is served from this repository, including an unchanged copy of the Stellar SDK's browser build, which loads only when the guard test or the exit test is started; `scripts/check-site.mjs` compares its SHA-256 with the published file's.
 - The site sets no Content Security Policy.
 - The records on testnet prove when data was published, not that it is right. Stellar resets its testnet a few times a year.
 - A Cloudflare tool file with an account ID was committed by mistake on 26 Dec 2026 and removed the same day. It held no password or key.

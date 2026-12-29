@@ -278,6 +278,74 @@ function guardTest() {
     h("div", { class: "quick-row" }, button, h("span", { class: "muted tiny" }, "About a minute, on Stellar testnet. No wallet: it makes its own test accounts.")), out);
 }
 
+// Lever's own testnet run of the exit, recorded in lever-contracts/deployments/testnet-exit-proof.json.
+const EXIT_REPO = "https://github.com/leverwatch/lever-contracts#exit";
+const EXIT = {
+  id: "CCGOE7GA6UG6EBA2PAKCCSYZCP3IOYPIE7PYTSMRMRG4NUVMOZCGJYV2",
+  out: "945d932def68d721646531195a44793901e8a0927d89121fb6efc7760be5e472",
+  late: "84e1b1d35ac7c09b1c868eca0ff1142aa17465f742b9f4a0909bb38f4c069cac",
+};
+
+function exitSection() {
+  const card = (ok, title, verdict, text, hash) => h("div", { class: `finding-card${ok ? " held" : ""}` },
+    h("div", { class: "eyebrow" }, title),
+    h("p", {}, status(ok ? "good" : "danger", verdict)),
+    h("p", {}, text),
+    h("div", { class: "finding-links" }, h("a", { class: "proof-link", href: explorerTx(hash), rel: "noopener", target: "_blank" }, "The withdrawal ↗")));
+  return h("section", { id: "exit", style: "margin-bottom:56px" },
+    h("div", { class: "sectiontop" },
+      h("div", {}, h("div", { class: "eyebrow" }, "Lever Exit · testnet"), h("h2", {}, "Get out before the new code arrives.")),
+      h("p", {}, "Some pools announce new code days before it goes live. That helps only the people who notice. With Lever Exit you sign your withdrawal in advance. Once new code is waiting, anyone can send it for you: the money goes to you, and they earn the small tip you chose. Here two people saved 1,000 XLM each in the same pool, and its admin scheduled code that keeps every withdrawal.")),
+    h("div", { class: "finding-grid" },
+      card(false, "Signed nothing", "Too late", "The new code goes live. This person withdraws 1,000 XLM and gets nothing. The admin gets it all.", EXIT.late),
+      card(true, "Signed an exit order", "Out in time", "A stranger sends the withdrawal while the new code is still waiting. This person gets 1,000 XLM back and pays a tip of 0.5.", EXIT.out)),
+    exitTest(),
+    h("p", { class: "muted tiny" }, "It helps only if the new code has to wait, and if one of the watchers you named reports it in time. The first three watchers are all run by Lever. No outside audit. ",
+      h("a", { class: "proof-link", href: EXIT_REPO, rel: "noopener", target: "_blank" }, "How it works ↗")));
+}
+
+// The same test, run by the visitor's browser with throwaway testnet accounts.
+function exitTest() {
+  const out = h("div", { "aria-live": "polite" });
+  const button = h("button", { type: "button", class: "btn outline small" }, "RUN THIS TEST NOW");
+  const xlm = (n) => `${(Math.round(Math.max(0, n) * 100) / 100).toLocaleString("en-US")} XLM`;
+  const lines = {
+    saved: () => "Two people saved 1,000 XLM each in the same pool",
+    signed: () => "One of them signed an exit order, named three watchers and left it on chain",
+    early: () => "A stranger tried to send it before any alarm",
+    scheduled: (e) => `The pool's admin scheduled new code. Here it waits ${e.wait} seconds`,
+    alarm: () => "Two watchers stayed silent. The third saw the new code and raised the alarm",
+    out: (e) => `The stranger sent the order. Its owner got ${xlm(e.got)}, and the stranger earned ${xlm(e.earned)} after the network fee`,
+    live: () => "The new code went live",
+    late: (e) => `The other person withdrew 1,000 XLM and got ${xlm(e.got)}. The admin got ${xlm(e.taken)}`,
+  };
+  const marks = { early: ["good", "Refused"], out: ["good", "Out in time"], late: ["danger", "Too late"] };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const waiting = h("p", { class: "quick-wait" }, "Loading the Stellar SDK…");
+    const list = h("ul", { class: "quick-roles" });
+    out.replaceChildren(h("div", { class: "quick" }, list, waiting));
+    const started = performance.now();
+    try {
+      const at = (f) => new URL(`assets/${f}`, location.href);
+      const bytes = async (f) => new Uint8Array(await (await fetch(at(f))).arrayBuffer());
+      const [{ runExitTest }, pool, swapped] = await Promise.all([import(at("exit-test/run.js")), bytes("exit-test/pool.wasm"), bytes("exit-test/pool-swapped.wasm"), loadScript(at("guard-test/stellar-sdk.min.js"))]);
+      waiting.textContent = "Making test accounts and sending transactions on Stellar testnet, about a minute and a half…";
+      await runExitTest(window.StellarSdk, { exit: EXIT.id, pool, swapped }, (e) => {
+        const mark = marks[e.step];
+        list.append(h("li", {}, mark ? [status(...mark), " "] : null, lines[e.step](e), e.hash ? [" ", h("a", { class: "proof-link", href: explorerTx(e.hash), rel: "noopener", target: "_blank" }, "transaction ↗")] : null));
+      });
+      waiting.textContent = `Done in ${Math.round((performance.now() - started) / 1000)} seconds. Every transaction above was just sent from this page.`;
+    } catch (e) {
+      waiting.textContent = `The test stopped: ${String(e.message || e).split("\n")[0]} Testnet may be busy; you can run it again.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return h("div", { style: "margin:16px 0 10px;display:grid;gap:10px" },
+    h("div", { class: "quick-row" }, button, h("span", { class: "muted tiny" }, "About a minute and a half, on Stellar testnet. No wallet: it makes its own test accounts.")), out);
+}
+
 const loadScript = (src) => new Promise((ok, no) => {
   const s = document.createElement("script");
   s.src = src;
@@ -482,6 +550,7 @@ function register(d) {
     stats(d),
     findingsSection(d),
     guardSection(),
+    exitSection(),
     moneySection(d),
     h("section", { id: "register" },
       h("div", { class: "sectiontop" },

@@ -123,6 +123,7 @@ for (const page of ["index.html", "contract.html", "sign.html", "wallet.html", "
 const SDK = "22e181ee26d454b446b6ce1906842d007d59a3747d9e6a87109c45749eb367d7"; // @stellar/stellar-sdk 17.5.0, dist/stellar-sdk.min.js
 if (createHash("sha256").update(readFileSync(join(root, "assets/guard-test/stellar-sdk.min.js"))).digest("hex") !== SDK) fail("assets/guard-test/stellar-sdk.min.js is not the published file");
 for (const f of ["run.js", "pay.wasm", "pay-swapped.wasm"]) if (!existsSync(join(root, "assets/guard-test", f))) fail(`assets/guard-test/${f} is missing`);
+for (const f of ["run.js", "pool.wasm", "pool-swapped.wasm"]) if (!existsSync(join(root, "assets/exit-test", f))) fail(`assets/exit-test/${f} is missing`);
 
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join("\n"));

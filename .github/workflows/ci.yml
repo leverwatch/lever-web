@@ -18,6 +18,7 @@ jobs:
       - run: node --check assets/quick.js
       - run: node --check assets/people.js
       - run: node --check assets/guard-test/run.js
+      - run: node --check assets/exit-test/run.js
       - run: node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs scripts/loss.test.mjs scripts/next.test.mjs scripts/wallet.test.mjs scripts/reach.test.mjs
       - run: node scripts/check-site.mjs
       - run: scripts/pack-npm.sh
