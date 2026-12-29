@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { merge, problems } from "./merge-census.mjs";
+import { merge, problems, turnedAway } from "./merge-census.mjs";
 
 const c = (contract, error = null) => ({ contract, error, replaceable: false, upgrade: [] });
 
@@ -13,6 +13,13 @@ test("parts are joined once per contract, dated by the earliest part", () => {
   const m = merge([{ generated: "2026-12-26T05:00:00Z", source: "s", contracts: [c("CB")] }, { generated: "2026-12-26T04:00:00Z", source: "s", contracts: [c("CA"), c("CB")] }]);
   assert.deepEqual(m.contracts.map((x) => x.contract), ["CA", "CB"]);
   assert.equal(m.generated, "2026-12-26T04:00:00Z");
+});
+
+test("only what the server turned away is read again, and the second reading counts", () => {
+  const busy = c("CA", "simulating apply_upgrade: http 429 from x");
+  assert.deepEqual([busy, c("CB"), c("CC", "no such code")].filter(turnedAway), [busy]);
+  const part = (contracts) => ({ generated: "2026-12-26T04:00:00Z", contracts });
+  assert.deepEqual(merge([part([busy, c("CB")]), part([c("CA")])]).contracts, [c("CA"), c("CB")]);
 });
 
 test("a census full of rate limits, or nearly empty, is refused", () => {
