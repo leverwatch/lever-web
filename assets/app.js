@@ -7,7 +7,7 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, settleChanged, versionsToAsk, dateOf, nameOf, knownContract, waitLines, signerLine,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, settleChanged, versionsToAsk, dateOf, nameOf, knownContract, waitLines, signerLine, waitingNow,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
 import { checkTransaction, verdict, stillKnown } from "./guard.js";
@@ -91,6 +91,27 @@ function stats(d) {
   return h("section", { class: "stats stats4", "aria-label": "Summary" },
     cell(s.replaceable, "Code can be replaced", true), cell(s.oneKey, "Contracts with a 1-key role"),
     cell(s.locked, "Admins nobody can sign for", true), cell(s.signedCalls, "Admin calls whose signer simulation confirmed"));
+}
+
+// The largest upgrade waiting on mainnet now, with the time left before it can go live.
+function waitingBanner(d) {
+  const read = () => waitingNow(d.census, Date.now() / 1000);
+  const w = read();
+  if (!w) return null;
+  const clock = h("b", { class: "waiting-left" });
+  const tick = () => {
+    const now = read();
+    clock.textContent = now.left ? `Can go live in ${now.left}` : "Its wait is over: it may be live already";
+  };
+  tick();
+  setInterval(tick, 30_000);
+  return h("section", { class: "finding-card waiting", "aria-label": "New code waiting now" },
+    h("div", { class: "eyebrow" }, `Happening now · read ${utcMinute(Date.parse(d.census.generated) / 1000)}`),
+    h("h2", { class: "panel-title" }, w.title),
+    h("p", {}, clock, ` (${w.ready}).`, w.who ? ` ${w.who}` : "", w.skippable ? " The wait can also be skipped: Lever did it in a simulation." : ""),
+    h("div", { class: "finding-links" },
+      h("a", { class: "proof-link", href: `directory.html?q=${encodeURIComponent(w.domain)}` }, "See the contracts and who signs ↗"),
+      h("a", { class: "proof-link", href: "sign.html" }, "See what it changes for a swap ↗")));
 }
 
 // What the product has already done, each part linked to where it can be checked.
@@ -449,6 +470,7 @@ function register(d) {
       h("div", { class: "mono" }, runs.length ? `LAST RUN · ${dateOf(runs[0].time).toUpperCase()}` : "NO RUNS")));
 
   return [
+    waitingBanner(d),
     h("section", { class: "hero" },
       h("div", {},
         h("div", { class: "eyebrow" }, `01 / Stellar authority register · ${d.reports.size} contracts mapped`),

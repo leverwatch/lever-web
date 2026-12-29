@@ -128,6 +128,9 @@
 .finding-card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--red);padding:16px 18px}
 .finding-card.held{border-left-color:var(--green)}
 .finding-card p{font-size:14px;line-height:1.55;margin:8px 0 10px}
+.waiting{margin-top:28px}
+.waiting .panel-title{margin:6px 0 0}
+.waiting+.hero{padding-top:36px}
 .finding-links{display:flex;flex-wrap:wrap;gap:6px 14px}
 @media(max-width:420px){.top .nav{gap:8px}.top .nav a{font-size:12px;letter-spacing:-.045em}.top .brand{gap:7px;font-size:16px}.top .brandmark{width:24px;height:24px}}
 .sign-form{display:grid;gap:10px;max-width:860px}

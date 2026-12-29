@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, settleChanged, versionsToAsk, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, waitLines, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, settleChanged, versionsToAsk, censusCode, censusSigners, censusSummary, censusFilter, scheduled, waitingNow, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, waitLines, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -317,6 +317,20 @@ test("scheduled upgrades are joined by project and signer, soonest first", () =>
   assert.equal(utcMinute(1798304604), "26 Dec 2026, 17:03 UTC");
   assert.equal(censusCode(p("C1", 1798304604)).text, "Upgrade scheduled");
   assert.deepEqual(scheduled(null), []);
+});
+
+test("the largest waiting upgrade is counted down, and never called live", () => {
+  const p = (contract, ready_at, domain, keys = "2 of 3", more = {}) => ({ contract, name: contract, domain, pending: { ready_at, code: "aa" }, can_cancel: [{ address: ADMIN, keys }], ...more });
+  const T = 1798792476; // 1 Jan 2027, 08:34:36 UTC
+  const census = { contracts: [p("C1", T - 500000, "x.io"), p("C2", T, "aqua.network"), p("C3", T + 90, "aqua.network", "2 of 3", { wait_skip: { outcome: "skipped" } })] };
+  const at = (now) => waitingNow(census, now);
+  assert.deepEqual([at(T - 180000).title, at(T - 180000).left, at(T - 180000).ready], ["New code is waiting for 2 aqua.network contracts.", "2 d 2 h 0 min", "1 Jan 2027, 08:34 UTC"]);
+  assert.deepEqual([at(T - 3700).left, at(T - 59).left, at(T + 1).left], ["1 h 1 min", "0 min", null]);
+  assert.deepEqual([at(T).who, at(T).skippable], ["2 of 3 keys can still call it off.", true]);
+  const one = waitingNow({ contracts: [p("C1", T, "x.io", "1 of 1")] }, T);
+  assert.deepEqual([one.title, one.who, one.skippable], ["New code is waiting for a x.io contract.", "One signature can still call it off.", false]);
+  assert.equal(waitingNow({ contracts: [{ contract: "C4", pending: null }] }, T), null);
+  assert.equal(waitingNow(null, T), null);
 });
 
 test("a timelock or multisig behind an upgrade is told as its wait and its ways to the keys", () => {

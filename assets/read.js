@@ -637,10 +637,28 @@ export function scheduled(census) {
     const g = groups.get(k) || { domain: e.domain, who, first: e.pending.ready_at, last: e.pending.ready_at, contracts: [] };
     g.first = Math.min(g.first, e.pending.ready_at);
     g.last = Math.max(g.last, e.pending.ready_at);
-    g.contracts.push({ contract: e.contract, name: e.name, ready: e.pending.ready_at, code: e.pending.code });
+    g.contracts.push({ contract: e.contract, name: e.name, ready: e.pending.ready_at, code: e.pending.code, skippable: (e.wait_skip || {}).outcome === "skipped" });
     groups.set(k, g);
   }
   return [...groups.values()].sort((a, b) => a.first - b.first);
+}
+
+// The largest scheduled upgrade, worded for the reader's clock. Null when nothing is waiting.
+// `left` is null once the wait is over: Lever then no longer knows whether the code is live.
+export function waitingNow(census, now) {
+  const g = scheduled(census).sort((a, b) => b.contracts.length - a.contracts.length)[0];
+  if (!g) return null;
+  const n = g.contracts.length;
+  const minutes = Math.floor((g.first - now) / 60);
+  const [d, h, m] = [Math.floor(minutes / 1440), Math.floor(minutes / 60) % 24, minutes % 60];
+  return {
+    domain: g.domain,
+    title: `New code is waiting for ${n === 1 ? "a" : n} ${g.domain} contract${n === 1 ? "" : "s"}.`,
+    left: minutes < 0 ? null : [d && `${d} d`, (d || h) && `${h} h`, `${m} min`].filter(Boolean).join(" "),
+    ready: utcMinute(g.first),
+    who: g.who && `${/^1 of/.test(g.who.keys) ? "One signature" : `${g.who.keys} keys`} can still call it off.`,
+    skippable: g.contracts.some((c) => c.skippable),
+  };
 }
 
 export const utcMinute = (unix) => {
