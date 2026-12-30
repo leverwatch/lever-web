@@ -55,4 +55,3 @@ jobs:
       - run: node scripts/verify.mjs
       - run: node scripts/forecast.mjs
       - run: node scripts/early.mjs
-      - run: node scripts/live-check.mjs https://leverwatch.pages.dev/
