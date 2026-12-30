@@ -13,14 +13,31 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node --version
-      - run: node --check assets/app.js
-      - run: node --check assets/read.js
-      - run: node --check assets/quick.js
-      - run: node --check assets/people.js
-      - run: node --check assets/guard-test/run.js
-      - run: node --check assets/exit-test/run.js
-      - run: node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs scripts/loss.test.mjs scripts/next.test.mjs scripts/wallet.test.mjs scripts/reach.test.mjs scripts/forecast.test.mjs scripts/early.test.mjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
       - run: node scripts/check-site.mjs
       - run: scripts/pack-npm.sh
       - run: node scripts/verify.mjs
       - run: bash -n scripts/build-data.sh scripts/track-run.sh scripts/track-anchor.sh
+
+  # every page of this commit in a real browser, before it can go live
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the wallet page compares with this version, which is on the site and not in the repo
+      - run: curl -sSf --retry 3 --create-dirs -o data/20261226T181914Z/census.json https://leverwatch.github.io/lever-web/data/20261226T181914Z/census.json
+      # it reads mainnet live, so one failed try is repeated
+      - name: open every page at desktop and phone width, and check a real swap
+        run: |
+          python3 -m http.server 8000 > /dev/null 2>&1 &
+          sleep 2
+          node scripts/live-check.mjs http://localhost:8000/ shots || node scripts/live-check.mjs http://localhost:8000/ shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pages
+          path: shots
+          retention-days: 7

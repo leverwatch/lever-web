@@ -2,7 +2,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-site.mjs && node --test scripts/read.test.mjs scripts/quick.test.mjs scripts/merge-census.test.mjs scripts/guard.test.mjs scripts/pins.test.mjs scripts/loss.test.mjs scripts/next.test.mjs scripts/wallet.test.mjs scripts/reach.test.mjs scripts/forecast.test.mjs scripts/early.test.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "lint": "eslint .",
+    "test": "node --test scripts/*.test.mjs",
+    "check": "npm run lint && node scripts/check-site.mjs && npm test",
+    "serve": "python3 -m http.server 8000",
+    "pages": "node scripts/live-check.mjs http://localhost:8000/"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
   }
 }

@@ -1,6 +1,6 @@
-// Opens every page of the live site in Chrome, at desktop and phone width, and fails on a page
-// that shows an error, throws in the console or scrolls sideways. Then it checks a real swap on
-// the Check page, end to end against mainnet. Usage: node scripts/live-check.mjs <site URL> [shots folder]
+// Opens every page of a running site in Chrome, at desktop and phone width, and fails on a page
+// that shows an error, throws in the console, asks the site for a file it does not have or scrolls
+// sideways. Then it checks a real swap on the Check page, end to end against mainnet. Usage: node scripts/live-check.mjs <site URL> [shots folder]
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,6 +22,7 @@ const pages = [
   ["manifests", "manifests.html", "Trust, then"],
   ["alerts", "alerts.html", "Track record"],
   ["forecast", "forecast.html", "Recorded before"],
+  ["early", "early.html", "before they happen"],
 ];
 const chrome = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,6 +43,7 @@ ws.addEventListener("message", (m) => {
   const d = JSON.parse(m.data);
   if (waiting.has(d.id)) { waiting.get(d.id)(d.result || {}); waiting.delete(d.id); }
   if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+  if (d.method === "Network.responseReceived" && d.params.response.status >= 400 && d.params.response.url.startsWith(site)) errors.push(`HTTP ${d.params.response.status} for ${d.params.response.url}`);
 });
 const send = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
@@ -53,6 +55,7 @@ const shot = async (name) => { if (shots) writeFileSync(join(shots, `${name}.png
 
 await send("Runtime.enable");
 await send("Page.enable");
+await send("Network.enable");
 const problems = [];
 for (const [width, kind] of [[1440, "desktop"], [360, "phone"]]) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 500 });
@@ -101,5 +104,5 @@ for (const [n, wants] of [[0, /at once/], [1, /normally after 3 days|New code is
 ws.close();
 chrome.kill();
 if (problems.length) { console.error(problems.map((p) => `FAIL ${p}`).join("\n")); process.exit(1); }
-console.log("PASS every page of the live site works");
+console.log("PASS every page works");
 process.exit(0);

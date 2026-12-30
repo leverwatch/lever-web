@@ -213,6 +213,8 @@ The site is live at [leverwatch.pages.dev](https://leverwatch.pages.dev/). To ru
 python3 -m http.server 8000                                   # then open http://localhost:8000
 node scripts/check-site.mjs                                   # data and page code checks, as in CI
 node --test scripts/*.test.mjs                                # page wording, quick check, transaction check, census rules
+npm ci && npm run lint                                        # the code checker, the only thing npm installs here
+node scripts/live-check.mjs https://leverwatch.pages.dev/     # every page in Chrome, and a real swap; CI runs it on each push before anything goes live
 node scripts/verify.mjs                                       # the track record, against testnet
 node scripts/forecast.mjs                                     # the forecast, against testnet and mainnet
 node scripts/status.mjs <live site URL>                       # is the live demo usable today (a repo copy's data is not refreshed)

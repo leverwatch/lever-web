@@ -77,6 +77,7 @@ test("the called contract is pinned even when its code is fixed; other fixed one
 
 test("the guard's arguments carry the pins, in the order the contract stores its fields", () => {
   const S = {};
+  // eslint-disable-next-line no-new-func -- the SDK's own browser build, checked by its hash in check-site.mjs
   new Function("exports", "module", file("stellar-sdk.min.js"))(S, { exports: S });
   const pins = [{ contract: ID, code: HASH, settings: [{ read: "fee", value: U32(100) }] }];
   const user = "GAYID3HFPR7XC7CIOYOEVEHZ6A2MDEYIUEA4BAWAB2OBSSYHQHRIPPER";
