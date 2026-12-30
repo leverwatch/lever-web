@@ -70,6 +70,8 @@ for (const [width, kind] of [[1440, "desktop"], [360, "phone"]]) {
     await send("Page.navigate", { url: site + path });
     const ready = await until(`!document.querySelector("main")?.hasAttribute("aria-busy") && document.body.innerText.replace(/\\s+/g," ").toLowerCase().includes(${JSON.stringify(text.toLowerCase())})`, 25);
     const broken = await evaluate(`Boolean(document.querySelector("main .err")) || document.body.innerText.includes("[object HTML")`);
+    // fonts can still be settling, so only a page that stays too wide fails
+    await until(`document.documentElement.scrollWidth <= ${width}`, 3);
     const wide = await evaluate("document.documentElement.scrollWidth");
     if (!ready) problems.push(`${kind} ${name}: "${text}" did not appear`);
     if (broken) problems.push(`${kind} ${name}: shows an error`);
