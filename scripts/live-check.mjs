@@ -24,7 +24,11 @@ const pages = [
   ["forecast", "forecast.html", "Recorded before"],
   ["early", "early.html", "before they happen"],
 ];
-const chrome = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
+const CHROME = process.env.CHROME || {
+  win32: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+}[process.platform] || "google-chrome";
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) {

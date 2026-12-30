@@ -65,7 +65,7 @@ async function read(path) {
 function filesUnder(dir, base = dir) {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
-    return statSync(p).isDirectory() ? filesUnder(p, base) : [p.slice(base.length + 1)];
+    return statSync(p).isDirectory() ? filesUnder(p, base) : [p.slice(base.length + 1).replaceAll("\\", "/")]; // Windows writes \
   });
 }
 
