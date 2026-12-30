@@ -1,7 +1,8 @@
 // Watches mainnet for new code. For each upload it works out which contract the code is for and
 // records that on Stellar testnet, so the call can be checked against what happens later.
 // Usage: node scripts/early-watch.mjs <folder>   (a checkout of the `early` branch)
-// Needs the stellar CLI and STELLAR_ACCOUNT, a testnet key that does nothing else.
+// Needs the stellar CLI and STELLAR_ACCOUNT, a testnet key that does nothing else. With EARLY_BIN
+// (lever-contracts/forecast) it also works out what the code changes for the contract's users.
 // UNTIL is when to stop, in Unix seconds; PUSH=no keeps everything local.
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -9,7 +10,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { promisify } from "node:util";
-import { called, functions, hex, isUpload, match, preimage, switchOf, uploadedCode, PUBLISHER, SUBJECT } from "../assets/early.js";
+import { called, functions, held, hex, isUpload, match, outcome, preimage, switchOf, uploadedCode, PUBLISHER, SUBJECT } from "../assets/early.js";
+import { effects, requestFor } from "./early-effects.mjs";
 import { REGISTRY, anchorOperation } from "../assets/forecast.js";
 import { codeKey, decodeStrkey, encodeStrkey, instanceKey, parseCode, parseInstance, rpc, RPCS } from "../assets/quick.js";
 
@@ -19,6 +21,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HORIZON = "https://horizon.stellar.org";
 const UPDATED = "AAAADwAAABFleGVjdXRhYmxlX3VwZGF0ZQAAAA=="; // the symbol executable_update
 const HISTORY = 3; // pages of 200 operations read for each uploader
+const CHECKED = 3; // contracts of one call whose users are looked at
 const CATCH_UP = 3600; // a longer gap is not read again, but noted
 
 const dir = process.argv[2];
@@ -80,7 +83,15 @@ async function candidates(op) {
   return list.map((c) => ({ ...c, functions: by.get(c.code) }));
 }
 
-async function record(path, ledger) {
+// one at a time: two records of one account must not share a sequence number
+let recording = Promise.resolve();
+const record = (path, ledger) => {
+  const done = recording.then(() => send(path, ledger));
+  recording = done.catch(() => {});
+  return done;
+};
+
+async function send(path, ledger) {
   const body = readFileSync(path);
   const hash = sha256(body);
   const args = ["contract", "invoke", "--id", REGISTRY, "--network", "testnet", "--", "publish", "--publisher", PUBLISHER, "--subject", SUBJECT, "--data_ledger", String(ledger), "--report_hash", hash, "--uri", `leverwatch/lever-web early ${hash.slice(0, 8)}`];
@@ -105,7 +116,7 @@ async function record(path, ledger) {
 }
 
 const state = read("state.json", null) || { since: new Date().toISOString().replace(/\.\d+Z/, "Z"), gaps: [] };
-const [uploads, calls, switches, missed] = ["uploads.json", "calls.json", "switches.json", "missed.json"].map((f) => read(f, []));
+const [uploads, calls, switches, missed, checks] = ["uploads.json", "calls.json", "switches.json", "missed.json", "effects.json"].map((f) => read(f, []));
 const queue = [];
 let dirty = true;
 
@@ -133,6 +144,57 @@ async function onUpload(op) {
   write("uploads.json", uploads);
   write("calls.json", calls);
   dirty = true;
+}
+
+// ---------- what the code changes for users, slower than the call and never in its way ----------
+
+const bin = process.env.EARLY_BIN;
+const tried = new Map();
+let checking = null;
+
+/** The next thing to work out: a call not looked at yet, or one whose contract has switched since. */
+function nextCheck() {
+  for (const call of calls.slice(-40)) {
+    const { result, at } = outcome(call, switches);
+    const wanted = result === "right" ? [at.contract, ...call.contracts.filter((c) => c !== at.contract)] : call.contracts;
+    for (const contract of wanted.slice(0, CHECKED)) {
+      const done = checks.find((e) => e.call === call.file && e.contract === contract);
+      const landed = switches.some((s) => s.contract === contract && s.code === call.code && Date.parse(s.time) > Date.parse(call.recorded));
+      const id = `${call.file} ${contract} ${landed && done ? "after" : "before"}`;
+      if ((tried.get(id) || 0) >= 2) continue;
+      if (!done) return { id, call, contract };
+      if (landed && !done.after) return { id, call, contract, done };
+    }
+  }
+  return null;
+}
+
+async function checkUsers({ id, call, contract, done }) {
+  tried.set(id, (tried.get(id) || 0) + 1);
+  const name = `effects/${call.file.slice(6, -5)}-${contract.slice(0, 8)}`;
+  if (!done) {
+    const request = await requestFor(contract, call.from, call.code);
+    const answer = await effects(bin, request);
+    writeFileSync(file(`${name}.json`), JSON.stringify(answer, null, 1));
+    const anchor = await record(file(`${name}.json`), answer.ledgers[0]);
+    writeFileSync(file(`${name}.request.json`), JSON.stringify(request));
+    checks.push({ call: call.file, contract, file: `${name}.json`, ...anchor });
+    log(`${contract}: ${answer.items.length} calls and questions tried with both codes`);
+  } else {
+    // the same calls on mainnet as the switch left it
+    const answer = await effects(bin, read(`${name}.request.json`));
+    writeFileSync(file(`${name}.after.json`), JSON.stringify(answer, null, 1));
+    done.after = { file: `${name}.after.json`, ...held(read(done.file), answer) };
+    log(`${contract}: after the switch ${done.after.same} as expected, ${done.after.other} not`);
+  }
+  write("effects.json", checks);
+  dirty = true;
+}
+
+function startCheck() {
+  const next = bin && !checking && nextCheck();
+  if (!next) return;
+  checking = checkUsers(next).catch((e) => { log(`${next.contract}: not checked, ${String(e.stderr || e.message).slice(0, 200)}`); }).then(push).then(() => { checking = null; });
 }
 
 async function readSwitches() {
@@ -171,7 +233,7 @@ const push = () => (pushing = pushing.then(async () => {
   log("the push failed; the next one sends it");
 }));
 
-mkdirSync(file("calls"), { recursive: true });
+for (const folder of ["calls", "effects"]) mkdirSync(file(folder), { recursive: true });
 const newest = async () => (await horizon("/operations?order=desc&limit=1"))._embedded.records[0];
 if (state.cursor && Date.now() - Date.parse(state.read) > CATCH_UP * 1000) {
   const now = await newest();
@@ -210,6 +272,7 @@ while (!stopped && Date.now() / 1000 < until) {
     lastSwitches = Date.now();
     await readSwitches().catch((e) => { log(`switches: ${e.message}`); failed++; });
   }
+  startCheck();
   if (Date.now() - lastPush > 600_000) {
     lastPush = Date.now();
     log(`${operations} operations read, last from ${state.read}; ${uploads.length} uploads, ${calls.length} calls, ${switches.length} switches`);
@@ -220,6 +283,7 @@ while (!stopped && Date.now() / 1000 < until) {
   if (!full) await sleep(3000);
 }
 await work;
+await checking;
 await readSwitches().catch(() => {});
 dirty = true;
 await push();

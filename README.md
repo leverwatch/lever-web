@@ -41,6 +41,8 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match. When a signer changed after an upgrade, Lever compares with its own earlier published readings | 1 minute | nothing |
 | [Forecast page](https://leverwatch.pages.dev/forecast.html) | What the code scheduled for 205 Aquarius contracts will pay, pool by pool, recorded on Stellar before it goes live. Once it is live, the real numbers and any miss | 1 minute | nothing |
 | `node scripts/forecast.mjs` | Every forecast checked against its hash on testnet, and every result against a forecast recorded before the upgrade's own transaction, ending in PASS or FAIL | under 1 minute | Node 18+ |
+| [Early calls](https://leverwatch.pages.dev/early.html) | Upgrades named from the moment their code is uploaded, recorded on Stellar before the contract switches, with what they change for users. Wrong and late ones stay on the page | 1 minute | nothing |
+| `node scripts/early.mjs` | Every early call checked against its hash on testnet, its upload on mainnet and the switch that followed, ending in PASS or FAIL | under 1 minute | Node 18+ |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs https://leverwatch.pages.dev/` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | about 30 seconds | Node 18+ |
 
@@ -60,6 +62,7 @@ Depositors and wallets deciding where money goes; integrators choosing which con
 | `directory.html` | The census: every contract in StellarExpert's public directory, searchable by project, domain or address, each linked to its full report or the live quick check. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait. Made once a day by `.github/workflows/census.yml` with `lever census`. |
 | `manifests.html` | Each powers manifest checked claim by claim, the powers it leaves out, and any declaration on the Lever registry by an address that holds a role. |
 | `forecast.html` | The forecast of the scheduled Aquarius upgrade, and how it turned out. |
+| `early.html` | Upgrades Lever named before they happened, and how each one turned out. |
 | `alerts.html` | The anchored track record, the watcher runs and any recorded changes. An example alert is shown and labelled as an example. |
 
 Every number and sentence about a contract is rendered from the JSON that `lever publish` writes into `data/`, or, for the quick check, read live from public endpoints. Nothing about a contract is typed into the pages. `assets/read.js` decides what each page says and is tested in `scripts/read.test.mjs`.
@@ -188,6 +191,19 @@ When a contract's code is replaced, the round compares its real answers with the
 | As forecast; the pool traded in between | The amounts moved with the pool. On the pool as it is now, the old and the new code differ exactly as forecast |
 | Code as forecast | The pool holds no money, so only its code could be compared |
 | Missed | Anything else. Misses are listed first |
+
+## Early calls
+
+The forecast needs an upgrade that waits. Most contracts have no wait, but their new code still has to be uploaded first. `.github/workflows/early.yml` reads every operation on mainnet, a few seconds after it happens. For each upload it:
+
+1. lists the contracts the uploader used or made before, and picks those whose code offers the functions most like the new one's, at least half of them shared;
+2. records that on Stellar testnet with subject `early` and pushes it to the [`early` branch](https://github.com/leverwatch/lever-web/tree/early);
+3. takes up to 15 calls people really made to the contract, runs each with the old and the new code on a copy of mainnet, and records what differs;
+4. once the contract switches, marks the call right or late and runs the same calls again.
+
+Before going live the rule was tried on the 21 new codes that contracts on mainnet took in the week to 30 December 2026, using only what was visible before each upload: 14 right, 1 wrong, 6 without a match. Those are not counted on the page.
+
+It has its own testnet key, `GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG`. It cannot beat someone who uploads and switches within seconds, and an upload that never goes live stays on the page as "no switch yet".
 
 ## How to run
 

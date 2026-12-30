@@ -37,13 +37,28 @@ jobs:
         with:
           ref: early
           path: out
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: leverwatch/lever-contracts
+          path: contracts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: contracts/forecast -> target
+          shared-key: forecast
       - name: install stellar cli 30.0.1
         run: |
           curl -sSfL -o cli.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
           echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
           tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
+      - run: cargo build --release --locked
+        working-directory: contracts/forecast
       - name: watch mainnet
         env:
+          EARLY_BIN: ${{ github.workspace }}/contracts/forecast/target/release/lever-forecast
           MINUTES: ${{ inputs.minutes || '330' }}
           STELLAR_ACCOUNT: ${{ secrets.EARLY_KEY }}
         run: |

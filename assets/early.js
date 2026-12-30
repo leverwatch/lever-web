@@ -6,6 +6,7 @@ import { Reader, decodeStrkey, scval, unb64 } from "./quick.js";
 
 export const PUBLISHER = "GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG";
 export const SUBJECT = "early";
+export const SOURCE = "https://raw.githubusercontent.com/leverwatch/lever-web/early/";
 export const NETWORK = "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979";
 
 /** How much of two function lists must be shared for the new code to count as the next version. */
@@ -125,4 +126,20 @@ export function score({ calls, switches, uploads }) {
     // code that was on the ledger before Lever started watching could not be called
     older: uncalled.filter((s) => !seen.has(s.code)).length, unmatched: uncalled.filter((s) => seen.has(s.code)).length,
   };
+}
+
+/** The calls and questions of one check, counted by what the new code changes. */
+export function tally(items) {
+  const count = (list) => Object.fromEntries(["same", "value", "money", "refused", "unusable"].map((k) => [k, list.filter((i) => i.change === k).length]));
+  return { calls: count(items.filter((i) => i.tx)), questions: count(items.filter((i) => !i.tx)) };
+}
+
+/** After the switch: how many changes are the ones worked out before it. */
+export function held(before, after) {
+  const key = (i) => `${i.tx || ""} ${i.function}`;
+  const was = new Map(before.items.map((i) => [key(i), i.change]));
+  // a call that cannot be made any more, as its offer is gone or its money is spent, says nothing
+  const both = after.items.filter((i) => i.change !== "unusable" && was.has(key(i)) && was.get(key(i)) !== "unusable");
+  const same = both.filter((i) => was.get(key(i)) === i.change).length;
+  return { same, other: both.length - same };
 }

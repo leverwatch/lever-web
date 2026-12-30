@@ -30,7 +30,8 @@ export function forecastCard() {
         now && next ? ` ${now.gives} gives ${now.gets} now and ${next.gets} with the new code.` : ""),
       h("div", { class: "finding-links" },
         h("a", { class: "proof-link", href: "forecast.html" }, s.live ? "Forecast beside the real numbers ↗" : "See every pool and check it yourself ↗"),
-        h("a", { class: "proof-link", href: txTestnet(s.first.tx) }, "The first forecast on Stellar ↗")));
+        h("a", { class: "proof-link", href: txTestnet(s.first.tx) }, "The first forecast on Stellar ↗"),
+        h("a", { class: "proof-link", href: "early.html" }, "Upgrades called before they happen ↗")));
     card.removeAttribute("hidden");
   }).catch(() => {});
   return card;

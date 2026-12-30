@@ -18,6 +18,7 @@ import { isAccount } from "./wallet.js";
 import { h, explorerAccount, safeUrl, fmt, status, badge, pad2, h2, getJSON, idLine, LEVEL } from "./dom.js";
 import { walletPage, signerPage, signerLinks } from "./people.js";
 import { forecastCard, forecastPage } from "./forecast-page.js";
+import { earlyPage } from "./early-page.js";
 
 const PAGE = document.body.dataset.page;
 const STRKEY_C = /^C[A-Z2-7]{55}$/;
@@ -1159,7 +1160,7 @@ document.addEventListener("click", async (e) => {
   try {
     const d = await loadData();
     chrome(d);
-    const render = { register, contract: contractPage, sign: signPage, directory: directoryPage, wallet: walletPage, signer: signerPage, manifests: manifestsPage, alerts: alertsPage, forecast: forecastPage }[PAGE];
+    const render = { register, contract: contractPage, sign: signPage, directory: directoryPage, wallet: walletPage, signer: signerPage, manifests: manifestsPage, alerts: alertsPage, forecast: forecastPage, early: earlyPage }[PAGE];
     main.replaceChildren(...[await render(d)].flat(Infinity).filter(Boolean));
     // the page is drawn after load, so the browser could not jump to a linked section itself
     document.getElementById(location.hash.slice(1))?.scrollIntoView();

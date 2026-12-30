@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { called, functions, isUpload, match, outcome, preimage, score, shared, switchOf, uploadedCode } from "../assets/early.js";
+import { called, functions, held, isUpload, match, outcome, preimage, score, shared, switchOf, tally, uploadedCode } from "../assets/early.js";
 import { encodeStrkey } from "../assets/quick.js";
+import { transactionsOf } from "./early-effects.mjs";
 
 const real = JSON.parse(readFileSync(new URL("early.fixtures.json", import.meta.url)));
 const TARGET = "CBI5TAWZE6IIVIA7IXVZBA43O6CSN7NLOGK44Y5F3NVEZPUXVM2EIZO3";
@@ -81,4 +82,19 @@ test("releases that were not called are counted too", () => {
     switches: [{ contract: "C1", from: "o", code: "a", time: T(5) }, { contract: "C5", from: "o", code: "c", time: T(6) }, { contract: "C6", from: "o", code: "d", time: T(7) }, { contract: "C7", from: "o", code: "d", time: T(8) }],
   });
   assert.deepEqual([s.right, s.waiting, s.wrong, s.releases, s.unmatched, s.older], [1, 1, 0, 3, 1, 1]);
+});
+
+test("changes are counted, and compared again after the switch", () => {
+  const item = (tx, f, change) => ({ ...(tx && { tx }), function: f, change });
+  const before = { items: [item("t1", "swap", "same"), item("t2", "swap", "money"), item("t3", "swap", "same"), item(null, "fee", "value")] };
+  assert.deepEqual(tally(before.items).calls, { same: 2, value: 0, money: 1, refused: 0, unusable: 0 });
+  assert.equal(tally(before.items).questions.value, 1);
+  const after = { items: [item("t1", "swap", "same"), item("t2", "swap", "same"), item("t3", "swap", "unusable"), item(null, "fee", "value"), item(null, "new", "same")] };
+  assert.deepEqual(held(before, after), { same: 2, other: 1 });
+});
+
+test("a contract's transactions come latest first, once each, without the failed ones", async () => {
+  const pages = [{ events: [{ txHash: "a" }, { txHash: "b" }, { txHash: "a" }], cursor: `${100n << 32n}-1`, latestLedger: 200 }, { events: [{ txHash: "c" }], cursor: `${200n << 32n}-1`, latestLedger: 200 }];
+  const ask = async (method, p) => method === "getHealth" ? { oldestLedger: 1, latestLedger: 200 } : method === "getEvents" ? pages.shift() : { status: p.hash === "a" ? "FAILED" : "SUCCESS", envelopeXdr: p.hash };
+  assert.deepEqual(await transactionsOf("C", ask), [{ tx: "c", envelope: "c" }, { tx: "b", envelope: "b" }]);
 });
