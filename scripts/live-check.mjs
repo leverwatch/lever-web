@@ -87,6 +87,7 @@ const done = await until(`/This transaction can run \\d+ contracts/.test(documen
 const said = await evaluate(`(document.querySelector("#sign-out h2") || document.querySelector("#sign-out"))?.innerText || ""`);
 console.log(`real swap: ${said}`);
 if (!done) problems.push("the real swap was not checked");
+if (done && !await evaluate(`/Can pause or restrict it, confirmed by simulation on/.test(document.querySelector("#sign-out").innerText)`)) problems.push("the real swap does not say who can pause the contract it calls");
 if (!await until(`/At most 10 XLM can leave your account/.test(document.querySelector(".worst")?.innerText || "")`, 40)) problems.push("the worst case of the real swap was not shown");
 await shot("desktop-real-swap");
 // a sample wallet, read live and compared with the published reading

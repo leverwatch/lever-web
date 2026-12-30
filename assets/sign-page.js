@@ -1,7 +1,7 @@
 // The Check page: every contract a transaction can run, before it is signed.
 
 import { short, keysText, knownContract, signerLine, waitingLine } from "./read.js";
-import { h, fmt, status, getJSON, idLine, levelOf, explorerContract } from "./dom.js";
+import { h, fmt, status, getJSON, idLine, levelOf, pausedBy, explorerContract } from "./dom.js";
 import { checkTransaction, stillKnown, whatToDo } from "./guard.js";
 import { pinsFor } from "./pins.js";
 import { worstCase } from "./loss.js";
@@ -30,7 +30,7 @@ function signResult(d, r) {
     r.contracts.some((c) => c.pending) ? nextPanel(r) : null,
     h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
       h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
-      h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null),
+      h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null, pausedBy(c) ? h("div", { class: "muted tiny" }, pausedBy(c)) : null),
       h("div", {}, status(...levelOf(c.verdict))),
       h("div", {}, h("a", { class: "proof-link", href: c.known && c.known.mapped ? `contract.html?id=${c.id}` : `index.html?check=${c.id}` }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"), h("div", { class: "tiny links" }, h("a", { class: "proof-link", href: explorerContract(c.id), rel: "noopener", target: "_blank" }, "Explorer ↗")))))),
     h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe or honest. A contract that cannot be changed can still have bugs."),

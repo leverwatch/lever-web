@@ -702,6 +702,33 @@ export function confirmedUpgrade(report) {
   return { one_key: oneKey, addresses: [...signers.keys()], signers: [...signers.entries()].map(([a, k]) => `${short(a)}${k ? ` · ${k}` : ""}`).join("; "), wait: w ? waitText(w.seconds) : "" };
 }
 
+// Who can pause or restrict a mapped contract, from the simulated calls. Left out: calls that undo a
+// pause, emergency modes, which skip a wait, and admins whose account is locked for good.
+export function pauseLine(report, on) {
+  const calls = (report.admin_functions || []).filter((f) => f.category === "pause" && !/^(un|resume)|emergency/.test(f.name));
+  const holder = (a) => activeRoles(report).find((x) => x.address === a.split(" ")[0]);
+  const locked = (a) => ((holder(a) || {}).held_by || {}).kind === "locked";
+  const named = (a) => {
+    const role = holder(a);
+    const n = role && finalKeys(role.held_by);
+    const k = n ? keysText(n.n, n.of) : role ? controlVerdict(role) : "";
+    return `${short(a.split(" ")[0])}${k ? ` · ${k}` : ""}`;
+  };
+  const groups = new Map();
+  const unknown = [];
+  for (const f of calls) {
+    if (!needsSomeone(f)) { unknown.push(f.name); continue; }
+    const callers = f.simulation.callers || [];
+    const any = callers.length > 1;
+    const who = any ? callers.filter((a) => !locked(a)) : f.simulation.needs_auth_from;
+    if (!who.length || (!any && who.some(locked))) continue;
+    const text = `${who.length > 1 && any ? "any one of " : ""}${who.map(named).join(any ? ", " : " and ")}`;
+    groups.set(text, [...(groups.get(text) || []), f.name]);
+  }
+  if (groups.size) return `Can pause or restrict it, confirmed by simulation on ${on}: ${[...groups].map(([who, names]) => `${who} (${names.join(", ")})`).join("; ")}`;
+  return unknown.length ? `It can be paused or restricted (${unknown.join(", ")}); who can do that was not confirmed` : "";
+}
+
 export function dateOf(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -731,6 +758,7 @@ export function knownContract(d, id) {
     wasm: full ? (d.reports.get(id).code || {}).hash : e ? e.wasm : "",
     on: dateOf(e && !full ? d.census.generated : d.index.generated),
     calls_off: off,
+    pause: mapped ? pauseLine(d.reports.get(id), dateOf(d.index.generated)) : "",
     skippable: Boolean(wait) && ((e && e.wait_skip) || (mapped && d.reports.get(id).wait_skip) || {}).outcome === "skipped",
   };
 }

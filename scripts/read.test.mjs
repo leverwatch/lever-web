@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   canCallAlone, callerText, runVerdict, runsSummary, docsHeading, headlineFinding, finalKeys,
   statsOf, freezeLabel, networkFreeze, primaryRole, pauseVerdict, declarationState, controlVerdict, trackRecord,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, settleChanged, versionsToAsk, censusCode, censusSigners, censusSummary, censusFilter, scheduled, waitingNow, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, rolesSummary, waitText, upgradeWait, codeLabel, upgradeSummary, settleChanged, versionsToAsk, censusCode, censusSigners, censusSummary, censusFilter, scheduled, waitingNow, utcMinute, behindText, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, waitSkippers, skipTest, matchSplit, knownContract, money, priced, moneyRows, heldElsewhere, pauseLine,
 } from "../assets/read.js";
 
 const ADMIN = "GAV5FBMKD2ZF4X2MGWDNQYUP7KFL7MRM6HZBY7HKQLB4BRHSCCX5J6VS";
@@ -391,6 +391,28 @@ test("at once is No only for fixed code, and says how many keys otherwise", () =
   assert.equal(atOnce(by("CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4", "contract")).text, "Yes, by a contract");
   assert.equal(atOnce(by(ADMIN, "missing account")).text, "Not now: the signer account does not exist");
   assert.equal(atOnce(by(ADMIN, "not read")).text, "Not confirmed");
+});
+
+test("who can pause a contract is named only as far as the simulations showed", () => {
+  const MULTI = "CARVQXFP4JF5ELLXUMQ6DALR346YVGBMQOHB4ENA7SSVXAYABXLBDDC4";
+  const role = (path, address, held_by) => ({ path, address, held_by, pending: false });
+  const f = (name, simulation, category = "pause") => ({ name, category, simulation });
+  const line = (roles, ...admin_functions) => pauseLine({ roles, admin_functions }, "30 Dec 2026");
+  const [a, o] = [role("Admin", ADMIN, keys(2, 3)), role("Pauser", OPERATOR, keys(1, 1))];
+  const both = sim([`${ADMIN} (Admin)`], { callers: [`${ADMIN} (Admin)`, `${OPERATOR} (Pauser)`], outsider_succeeded: false });
+  const start = "Can pause or restrict it, confirmed by simulation on 30 Dec 2026: ";
+  assert.equal(line([a, o], f("pause", sim([`${OPERATOR} (Pauser)`])), f("unpause", sim([`${ADMIN} (Admin)`]))), `${start}GCXYK…JH3X · 1 of 1 key (pause)`);
+  assert.equal(line([a, o], f("kill_swap", both), f("kill_claim", both), f("unkill_swap", both)), `${start}any one of GAV5F…J6VS · 2 of 3 keys, GCXYK…JH3X · 1 of 1 key (kill_swap, kill_claim)`);
+  assert.equal(line([role("Admin", MULTI, { kind: "contract" })], f("set_status", sim([`${MULTI} (Admin)`]))), `${start}CARVQ…DDC4 · A contract (set_status)`);
+  assert.equal(line([a, o], f("pause", sim([`${ADMIN} (Admin)`, `${OPERATOR} (Pauser)`]))), `${start}GAV5F…J6VS · 2 of 3 keys and GCXYK…JH3X · 1 of 1 key (pause)`);
+  // not confirmed: a failed or missing simulation, or one that nobody in particular had to sign
+  for (const s of [null, sim([], { succeeded: false, error: "HostError" }), sim([])]) assert.equal(line([a], f("set_status", s)), "It can be paused or restricted (set_status); who can do that was not confirmed");
+  // emergency modes skip a wait, a locked admin can sign nothing, and other calls are not pauses
+  assert.equal(line([a], f("set_emergency_mode", sim([`${ADMIN} (Admin)`])), f("set_fee", sim([`${ADMIN} (Admin)`]), "set_parameters")), "");
+  assert.equal(line([role("Controller", ADMIN, { kind: "locked" })], f("pause", sim([`${ADMIN} (Controller)`]))), "");
+  const d = { index: { generated: "2026-12-30T12:00:00Z", contracts: [] }, reports: new Map([["CA", { roles: [o], code: { hash: "aa" }, admin_functions: [f("pause", sim([`${OPERATOR} (Pauser)`]))] }]]), keys: null, census: { generated: "2026-12-30T11:00:00Z", contracts: [{ contract: "CB", name: "B", wasm: "bb", upgrade: [] }] } };
+  assert.equal(knownContract(d, "CA").pause, `${start}GCXYK…JH3X · 1 of 1 key (pause)`);
+  assert.equal(knownContract(d, "CB").pause, "");
 });
 
 test("what is known about a contract still reads when no census was published", () => {

@@ -5,7 +5,7 @@ import { short, plural, dateOf, utcMinute, knownContract, signerLine, waitingLin
 import { stillKnown } from "./guard.js";
 import { checkWallet, walletSummary, visit, forget, remembered, noted, isAccount } from "./wallet.js";
 import { reachOf, reachSummary, widest, grouped, upgradeSigners } from "./reach.js";
-import { h, fmt, status, getJSON, idLine, explorerAccount, explorerContract, levelOf } from "./dom.js";
+import { h, fmt, status, getJSON, idLine, explorerAccount, explorerContract, levelOf, pausedBy } from "./dom.js";
 
 // The oldest published version that holds the whole directory: a first visit is compared with it.
 const FIRST_DIRECTORY = "20261226T181914Z";
@@ -54,7 +54,7 @@ function walletRow(d, c) {
   const use = c.times ? `In ${plural(c.times, "call")}, last on ${dateOf(c.last)}${c.called ? "" : " · run by another contract"}` : "From an earlier visit";
   return h("div", { class: "sign-row" },
     h("div", {}, h("div", { class: "protocol" }, nameIn(c) || "Contract"), sameCode(d, c), h("div", { class: "muted tiny" }, use), idLine(c.id)),
-    h("div", {}, h("div", {}, c.verdict.text), line && c.verdict.level !== "unknown" ? h("div", { class: "muted tiny" }, line) : null, signerLinks(d, c.id)),
+    h("div", {}, h("div", {}, c.verdict.text), line && c.verdict.level !== "unknown" ? h("div", { class: "muted tiny" }, line) : null, pausedBy(c) ? h("div", { class: "muted tiny" }, pausedBy(c)) : null, signerLinks(d, c.id)),
     h("div", {}, status(...levelOf(c.verdict))),
     h("div", {}, h("a", { class: "proof-link", href: lookHref(c) }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"), h("div", { class: "tiny links" }, h("a", { class: "proof-link", href: explorerContract(c.id), rel: "noopener", target: "_blank" }, "Explorer ↗"))));
 }
@@ -112,6 +112,7 @@ function walletResult(d, r, v, onForget) {
     v ? changesPanel(v, onForget) : null,
     open.length ? h("div", { class: "register" }, walletRows(d, open)) : null,
     quiet("fixed").length ? h("p", { class: "summary" }, `Code that cannot be replaced (${quiet("fixed").length}): `, names(quiet("fixed")), ".") : null,
+    ...quiet("fixed").filter(pausedBy).map((c) => h("p", { class: "summary" }, names([c]), `: its code cannot be replaced. ${pausedBy(c)}.`)),
     quiet("asset").length ? h("p", { class: "summary" }, `Stellar assets, whose code is part of the network (${quiet("asset").length}): `, names(quiet("asset")), ".") : null,
     h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe, and not how much of your money is in it. Contracts you used before these transactions are not listed."),
   ].filter(Boolean);

@@ -1,6 +1,7 @@
 // The small pieces every page is built from. Text always goes in through textContent.
 
 import { short } from "./read.js";
+import { stillKnown } from "./guard.js";
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -36,6 +37,8 @@ export function idLine(id) {
 }
 
 // how a contract check is labelled, by verdict level
+// Who can pause it, while it still runs the code that was read. Known for the contracts Lever maps in full.
+export const pausedBy = (c) => (c.verdict.level !== "unknown" && (stillKnown(c) || {}).pause) || "";
 export const levelOf = (v) => [LEVEL[v.level][0], v.label || LEVEL[v.level][1]];
 export const explorerContract = (id) => `https://stellar.expert/explorer/public/contract/${id}`;
 export const LEVEL = { danger: ["danger", "Can change now"], warn: ["uncertain", "Can change"], unknown: ["uncertain", "Not read"], fixed: ["good", "Fixed"], asset: ["neutral", "Stellar asset"] };
