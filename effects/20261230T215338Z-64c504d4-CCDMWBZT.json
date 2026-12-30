@@ -1,0 +1,139 @@
+{
+ "time": 1798667653,
+ "ledgers": [
+  66275227,
+  66275227
+ ],
+ "contract": "CCDMWBZT24D2CILSLIKWFVEXDTEZOBWWPXIYU4GBZ7GTOZ72PEGRONHA",
+ "from": "ae3981eacd117663eda0c897e138aa63c06487eb045e9d9a7fc88f968ac0a5ea",
+ "code": "64c504d47dd70e33135a92022a5d34990bd0004c48c7b87d0943db1236f88d4a",
+ "items": [
+  {
+   "tx": "21a5417a3fe4041a380bdc411dc9fb6f3f8bde3f053a2b1630cbaadc9373da50",
+   "function": "mint_inline",
+   "change": "unusable",
+   "before": {
+    "value": null,
+    "hash": null,
+    "money": []
+   },
+   "after": {
+    "value": null,
+    "hash": null,
+    "money": []
+   }
+  },
+  {
+   "function": "administrator",
+   "change": "same",
+   "before": {
+    "value": "GAGJR45VLH7NL4TEOP63FFSBX7M4C74ZLQT6DBL4RZJTS7MFBOU6U7WT",
+    "hash": "b6a72a8460405f1cb95346a37e952aa0a8a6cd4b79c691aba3f47a451948f40a",
+    "money": []
+   },
+   "after": {
+    "value": "GAGJR45VLH7NL4TEOP63FFSBX7M4C74ZLQT6DBL4RZJTS7MFBOU6U7WT",
+    "hash": "b6a72a8460405f1cb95346a37e952aa0a8a6cd4b79c691aba3f47a451948f40a",
+    "money": []
+   }
+  },
+  {
+   "function": "name",
+   "change": "same",
+   "before": {
+    "value": "\"AIM by TravelVerse\"",
+    "hash": "0ec881af21e5eafdf19b59ea636c43a0d38ae68bb6c1215c65faae6422a8604a",
+    "money": []
+   },
+   "after": {
+    "value": "\"AIM by TravelVerse\"",
+    "hash": "0ec881af21e5eafdf19b59ea636c43a0d38ae68bb6c1215c65faae6422a8604a",
+    "money": []
+   }
+  },
+  {
+   "function": "paused",
+   "change": "same",
+   "before": {
+    "value": "false",
+    "hash": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "money": []
+   },
+   "after": {
+    "value": "false",
+    "hash": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "money": []
+   }
+  },
+  {
+   "function": "scheduled",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "scope",
+   "change": "same",
+   "before": {
+    "value": "ALL",
+    "hash": "ece4d7a54303d97210351440cb2870e4c0de4f186bc14c0dac9cbf57133fb2ed",
+    "money": []
+   },
+   "after": {
+    "value": "ALL",
+    "hash": "ece4d7a54303d97210351440cb2870e4c0de4f186bc14c0dac9cbf57133fb2ed",
+    "money": []
+   }
+  },
+  {
+   "function": "symbol",
+   "change": "same",
+   "before": {
+    "value": "\"AIM\"",
+    "hash": "e8b70ba9a34c22f591920762034dab0146ca827cc2f05e15f5fb74f330b582f8",
+    "money": []
+   },
+   "after": {
+    "value": "\"AIM\"",
+    "hash": "e8b70ba9a34c22f591920762034dab0146ca827cc2f05e15f5fb74f330b582f8",
+    "money": []
+   }
+  },
+  {
+   "function": "terms",
+   "change": "same",
+   "before": {
+    "value": "a5e8b8352efcc9ee1fc6e204e4eb7632acd3e265279825e6b23d3221956f1096",
+    "hash": "89f63d66c986fec7631b08651cc3713e32d56c5aa3ce2298807b3198a72224d5",
+    "money": []
+   },
+   "after": {
+    "value": "a5e8b8352efcc9ee1fc6e204e4eb7632acd3e265279825e6b23d3221956f1096",
+    "hash": "89f63d66c986fec7631b08651cc3713e32d56c5aa3ce2298807b3198a72224d5",
+    "money": []
+   }
+  },
+  {
+   "function": "version",
+   "change": "value",
+   "before": {
+    "value": "1",
+    "hash": "8f88362ee8034de8dfd2d681d099066cada58b40ee0bbbc2321309d0b4f4d43f",
+    "money": []
+   },
+   "after": {
+    "value": "2",
+    "hash": "6e84f9a5bc0587b940f5ee0dcae0b2e952a871537ed8e36a1360f9de4805b2b2",
+    "money": []
+   }
+  }
+ ]
+}
