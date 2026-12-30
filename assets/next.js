@@ -11,7 +11,7 @@
 // has no owner and cannot be changed. Nothing is signed or sent.
 
 import { Reader, scval, address, unb64, b64, u32, rpc, RPCS, decodeStrkey } from "./quick.js";
-import { functionsOf } from "./pins.js";
+import { errorName, functionsOf } from "./pins.js";
 import { askedBack, tokenInfo, units } from "./loss.js";
 
 export const BATCH = "CBZX5A64HWVYXGGXSSWGYZZTUYFNGVKLAESK3XOZDJXYKLOY7MTCFAEV";
@@ -102,9 +102,40 @@ export function movements(events, owner) {
   return new Map([...net].filter(([, n]) => n !== 0n).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
+// Which contract refused first, and what it said: the first error event of a failed simulation.
+export function causeOf(events) {
+  for (const e of events) {
+    try {
+      const r = new Reader(unb64(e));
+      r.u32(); r.u32();
+      const id = r.u32() ? address(new Reader(Uint8Array.from([...u32(1), ...r.bytes(32)]))).id : null;
+      r.u32(); r.u32();
+      const topics = Array.from({ length: r.u32() }, () => scval(r));
+      if (!id || !topics[0] || topics[0].v !== "error") continue;
+      const data = scval(r);
+      return { id, said: data.t === "vec" ? (data.v.find((x) => x.t === "str") || {}).v || "" : data.t === "str" ? data.v : "" };
+    } catch { /* another kind of event */ }
+  }
+  return null;
+}
+
+// A failed call in words: what is missing, or the name the contract gives its own error.
+async function whyFailed(out, result, rpcUrl) {
+  const { id, said } = out.cause || {};
+  const c = id && result.contracts.find((x) => x.id === id);
+  const token = c && c.sac ? c.asset || "a token" : "";
+  if (/balance is not|insufficient balance|not enough balance/i.test(said || "")) return `the account does not hold enough ${token || "of the token"} for it. A swap that was already made has spent that money`;
+  if (/trustline entry is missing/i.test(said || "")) return `the account has no trustline for ${token || "a token"} any more, so it cannot receive or send it`;
+  const number = Number((/Error\(Contract, #(\d+)\)/.exec(out.error) || [])[1]);
+  const hash = c && c.code && c.code.hash;
+  const name = Number.isInteger(number) && hash && (await errorName(hash, number, rpcUrl).catch(() => null));
+  if (name) return `${(c.known && c.known.name) || short(id)} refuses it with its error "${name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()}"`;
+  return out.error;
+}
+
 async function run(source, owner, calls, rpcUrl) {
   const out = await rpc(rpcUrl, "simulateTransaction", { transaction: batchEnvelope(source, calls), authMode: "record_allow_nonroot" });
-  if (out.error) return { error: String(out.error).split("\n")[0], ledger: out.latestLedger };
+  if (out.error) return { error: String(out.error).split("\n")[0], cause: causeOf(out.events || []), ledger: out.latestLedger };
   const answers = scval(new Reader(unb64(out.results[0].xdr))).v;
   return { answer: JSON.stringify(answers.at(-1)), moved: movements(out.events || [], owner), ledger: out.latestLedger };
 }
@@ -164,8 +195,9 @@ export async function nextVersion(result, { rpcUrl = RPCS } = {}) {
     const open = fn && withoutMinimum(call, fn.args);
     const again = open && (await run(tx.source, owner, [open.call], rpcUrl));
     if (again && !again.error) [call, now, dropped] = [open.call, again, open.back];
+    else if (again) now = again; // the price was not the only reason
   }
-  if (now.error) return { same: null, title: "The new code could not be compared.", lines: [`This call already fails today: ${now.error}`], tried: [], left, ledger: now.ledger };
+  if (now.error) return { same: null, title: "The new code could not be compared.", lines: [`This call already fails today, before any upgrade: ${await whyFailed(now, result, rpcUrl)}.`], tried: [], left, ledger: now.ledger };
   // each one alone first, so one that cannot be put in place does not hide the others
   await Promise.all(waiting.slice(0, MAX_TRIED).map(async (c, i) => {
     const out = await functionsOf(c.code.hash, rpcUrl).then((fns) => finishing(c, fns)).catch(() => ({ why: "its code could not be read" }));

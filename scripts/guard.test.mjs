@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseEnvelope, verdict, summarize, checkTransaction } from "../assets/guard.js";
+import { parseEnvelope, verdict, summarize, checkTransaction, whatToDo } from "../assets/guard.js";
 import { pendingUpgrade } from "../assets/quick.js";
 
 const tx = Object.fromEntries(JSON.parse(readFileSync(new URL("./guard.fixtures.json", import.meta.url))).map((t) => [t.hash.slice(0, 8), t.xdr]));
@@ -79,4 +79,22 @@ test("an impossible operation count is an error, not a transaction without contr
     raw.writeUInt32BE(n, at);
     assert.throws(() => parseEnvelope(raw.toString("base64")), /Could not read this transaction/);
   }
+});
+
+test("code that still has to wait is not labelled as able to change now", () => {
+  const at = (ready_at) => v({ code: { hash: "a", replaceVia: ["x"] }, pending: { ready_at } }).verdict;
+  assert.deepEqual([at(200).level, at(200).label], ["danger", "New code waiting"]);
+  assert.deepEqual([at(50).level, at(50).label], ["danger", undefined]);
+});
+
+test("the advice follows the worst finding", () => {
+  const code = { hash: "a", replaceVia: ["x"] };
+  const fixed = v({ code: { hash: "a", replaceVia: [] } });
+  const waiting = v({ code, now: 100, pending: { ready_at: 1798792440 } });
+  assert.match(whatToDo([fixed]), /^None of this code can change/);
+  assert.match(whatToDo([fixed, v({ code })]), /^Nothing is waiting to change/);
+  assert.match(whatToDo([v({ code }), waiting]), /check again on 1 January, when new code can go live/);
+  assert.match(whatToDo([v({ code, pending: { ready_at: 50 } })]), /^New code can go live at any moment/);
+  assert.match(whatToDo([waiting, v({ error: "busy" })]), /^Not everything could be read/);
+  assert.equal(whatToDo([]), "");
 });

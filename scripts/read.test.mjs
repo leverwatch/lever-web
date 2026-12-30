@@ -445,9 +445,11 @@ test("an admin that changed after an upgrade is checked against an earlier publi
 test("earlier readings are asked for over the days the check covers, ten at most", () => {
   const v = (day, hour) => ({ version: `202612${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}0000Z` });
   const all = Array.from({ length: 28 }, (_, i) => v(i + 1, 6));
-  assert.deepEqual(versionsToAsk(all, "20261228T060000Z").length, 8);
+  assert.deepEqual(versionsToAsk(all, "20261228T060000Z", 8, "").length, 8);
+  // the versions from before this check existed are never asked for
+  assert.ok(versionsToAsk(all, "20261228T060000Z").every((v) => v > "20261226T095758Z"));
   const busy = Array.from({ length: 40 }, (_, i) => v(27, i % 24)).concat(Array.from({ length: 24 }, (_, i) => v(26, i)));
-  const ask = versionsToAsk(busy, "20261228T060000Z");
+  const ask = versionsToAsk(busy, "20261228T060000Z", 8, "");
   assert.deepEqual([ask.length, ask[0], ask[9]], [10, "20261227T230000Z", "20261226T000000Z"]);
   assert.deepEqual(versionsToAsk(null, "20261228T060000Z"), []);
 });

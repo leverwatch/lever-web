@@ -1,11 +1,11 @@
 // Two pages about addresses, not contracts: the wallet check, and everything one signer controls.
 // What they say is decided in wallet.js and reach.js; this file only builds the DOM.
 
-import { short, plural, dateOf, utcMinute, knownContract, signerLine, activityOf, activityLine } from "./read.js";
+import { short, plural, dateOf, utcMinute, knownContract, signerLine, waitingLine, activityOf, activityLine } from "./read.js";
 import { stillKnown } from "./guard.js";
 import { checkWallet, walletSummary, visit, forget, remembered, noted, isAccount } from "./wallet.js";
 import { reachOf, reachSummary, widest, grouped, upgradeSigners } from "./reach.js";
-import { h, fmt, status, getJSON, idLine, explorerAccount, LEVEL } from "./dom.js";
+import { h, fmt, status, getJSON, idLine, explorerAccount, explorerContract, levelOf } from "./dom.js";
 
 // The oldest published version that holds the whole directory: a first visit is compared with it.
 const FIRST_DIRECTORY = "20261226T181914Z";
@@ -48,19 +48,33 @@ function sameCode(d, c) {
 
 function walletRow(d, c) {
   const k = stillKnown(c);
-  const line = c.pending && c.known && c.known.calls_off ? `Can call it off: ${c.known.calls_off}`
+  const line = c.pending && c.known && c.known.calls_off ? waitingLine(c.known)
     : k && k.signers ? signerLine(k)
     : c.roles && c.roles.length ? `Stored roles, not confirmed as the upgrade signer: ${c.roles.map((r) => `${r.path} ${short(r.address)}`).join("; ")}` : null;
   const use = c.times ? `In ${plural(c.times, "call")}, last on ${dateOf(c.last)}${c.called ? "" : " · run by another contract"}` : "From an earlier visit";
   return h("div", { class: "sign-row" },
     h("div", {}, h("div", { class: "protocol" }, nameIn(c) || "Contract"), sameCode(d, c), h("div", { class: "muted tiny" }, use), idLine(c.id)),
     h("div", {}, h("div", {}, c.verdict.text), line && c.verdict.level !== "unknown" ? h("div", { class: "muted tiny" }, line) : null, signerLinks(d, c.id)),
-    h("div", {}, status(...LEVEL[c.verdict.level])),
-    h("div", {}, h("a", { class: "proof-link", href: lookHref(c) }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗")));
+    h("div", {}, status(...levelOf(c.verdict))),
+    h("div", {}, h("a", { class: "proof-link", href: lookHref(c) }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"), h("div", { class: "tiny links" }, h("a", { class: "proof-link", href: explorerContract(c.id), rel: "noopener", target: "_blank" }, "Explorer ↗"))));
+}
+
+// One row for each different answer. Contracts of one project with the same badge and signers fold
+// up behind the first of them.
+function walletRows(d, list) {
+  const groups = new Map();
+  for (const c of list) {
+    const k = c.known && c.known.name ? [c.known.name, levelOf(c.verdict)[1], c.known.calls_off, c.known.signers].join("|") : c.id;
+    groups.set(k, [...(groups.get(k) || []), c]);
+  }
+  return [...groups.values()].flatMap((g) => (g.length < 4 ? g.map((c) => walletRow(d, c)) : [
+    walletRow(d, g[0]),
+    h("details", { class: "more-rows" }, h("summary", {}, `${g.length - 1} more ${g[0].known.name} contracts with the same signers`), g.slice(1).map((c) => walletRow(d, c))),
+  ]));
 }
 
 function changesPanel(v, onForget) {
-  const item = (x) => h("li", {}, h("b", {}, x.name), ` · ${x.text}`, h("span", { class: "muted" }, ` · between ${moment(x.from)} and ${moment(x.to)}`));
+  const item = (x) => h("li", {}, h("b", {}, x.name), x.name === short(x.id) ? null : h("span", { class: "mono muted", title: x.id }, ` ${short(x.id)}`), ` · ${x.text}`, h("span", { class: "muted" }, ` · between ${moment(x.from)} and ${moment(x.to)}`));
   const older = v.log.slice(v.found.length);
   const button = h("button", { type: "button", class: "btn outline small" }, "FORGET THIS ADDRESS");
   button.addEventListener("click", onForget);
@@ -84,18 +98,19 @@ function changesPanel(v, onForget) {
 function walletResult(d, r, v, onForget) {
   const open = r.contracts.filter((c) => !["fixed", "asset"].includes(c.verdict.level));
   const quiet = (level) => r.contracts.filter((c) => c.verdict.level === level);
-  const names = (list) => list.map((c, i) => [i ? ", " : "", h("a", { href: lookHref(c), title: c.id }, nameIn(c) || short(c.id))]);
+  const twice = (list, c) => list.some((x) => x !== c && nameIn(x) === nameIn(c));
+  const names = (list) => list.map((c, i) => [i ? ", " : "", h("a", { href: lookHref(c), title: c.id }, nameIn(c) ? `${nameIn(c)}${twice(list, c) ? ` ${short(c.id)}` : ""}` : short(c.id))]);
   const own = reachOf(d, r.account);
   return [
     h("section", { class: `panel sign-summary${open.length ? "" : " calm"}`, "aria-live": "polite" },
-      h("div", { class: "eyebrow" }, `${short(r.account)} · last ${plural(r.transactions, "transaction")}`),
+      h("div", { class: "eyebrow" }, h("a", { href: explorerAccount(r.account), title: r.account, rel: "noopener", target: "_blank" }, `${short(r.account)} ↗`), ` · last ${plural(r.transactions, "transaction")}`),
       h("h2", { class: "panel-title" }, walletSummary(r)),
       h("p", { class: "summary" }, `The contracts come from each transaction's own list of what it may touch, so the ones inside a swap are here too. Code and storage were read live just now${r.ledger ? `, at ledger ${fmt(r.ledger)}` : ""}; who must sign comes from Lever's last published pass. Nothing was signed or sent.`),
       r.more ? h("p", { class: "tiny muted" }, `${r.more} contracts used less recently were not read.`) : null,
       r.unread ? h("p", { class: "tiny muted" }, `${plural(r.unread, "transaction")} could not be read.`) : null,
       own.contracts.length ? h("p", {}, `This address also holds power itself, over ${plural(own.contracts.length, "contract")}. `, h("a", { class: "proof-link", href: `signer.html?a=${r.account}` }, "See what it controls ↗")) : null),
     v ? changesPanel(v, onForget) : null,
-    open.length ? h("div", { class: "register" }, open.map((c) => walletRow(d, c))) : null,
+    open.length ? h("div", { class: "register" }, walletRows(d, open)) : null,
     quiet("fixed").length ? h("p", { class: "summary" }, `Code that cannot be replaced (${quiet("fixed").length}): `, names(quiet("fixed")), ".") : null,
     quiet("asset").length ? h("p", { class: "summary" }, `Stellar assets, whose code is part of the network (${quiet("asset").length}): `, names(quiet("asset")), ".") : null,
     h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe, and not how much of your money is in it. Contracts you used before these transactions are not listed."),

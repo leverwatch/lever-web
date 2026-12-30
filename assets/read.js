@@ -489,9 +489,12 @@ export function settleChanged(u, earlier) {
 }
 
 // At most ten versions, spread over the days the check covers, newest first.
-export function versionsToAsk(anchors, current, days = 8) {
+const NO_CHECK_UNTIL = "20261226T095758Z";
+
+export function versionsToAsk(anchors, current, days = 8, after = NO_CHECK_UNTIL) {
   const stamp = (v) => Date.parse(v.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, "$1-$2-$3T$4:$5:$6Z"));
-  const list = [...new Set((anchors || []).map((a) => a.version))].filter((v) => v < current && stamp(current) - stamp(v) <= days * 86400e3).sort().reverse();
+  // the first data versions were published before this check existed
+  const list = [...new Set((anchors || []).map((a) => a.version))].filter((v) => v > after && v < current && stamp(current) - stamp(v) <= days * 86400e3).sort().reverse();
   return list.length <= 10 ? list : Array.from({ length: 10 }, (_, i) => list[Math.round((i * (list.length - 1)) / 9)]);
 }
 
@@ -734,6 +737,9 @@ export function knownContract(d, id) {
 
 // Who confirmed upgrades ask for, and what is known about skipping the wait.
 export const signerLine = (k) => `Upgrade signer, confirmed by simulation on ${k.on}: ${k.signers}${k.skipped ? `. ${k.skipped}` : ""}`;
+
+// For code that is waiting: who can stop it, and who can make it live sooner.
+export const waitingLine = (k) => `Can call it off: ${k.calls_off}${k.skipped ? `. ${k.skipped}` : ""}`;
 
 // What the simulated skip showed, from the census or a full report. Signers come with their keys
 // in the census and with their role in a report. Data from before this test gives nothing.

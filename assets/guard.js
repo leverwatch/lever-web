@@ -155,7 +155,8 @@ export const stillKnown = (c) => (c.known && !(c.known.wasm && c.code && c.code.
 export function verdict(c) {
   if (c.error) return { level: "unknown", text: `Could not be read: ${c.error}` };
   if (c.sac) return { level: "asset", text: "A Stellar asset contract: its code is part of the network" };
-  if (c.pending) return { level: "danger", text: `New code is scheduled, ready ${c.pending.ready_at > c.now ? "from" : "since"} ${new Date(c.pending.ready_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC` };
+  // still waiting is not the same as ready: `label` says which
+  if (c.pending) return { level: "danger", ...(c.pending.ready_at > c.now && { label: "New code waiting" }), text: `New code is scheduled, ready ${c.pending.ready_at > c.now ? "from" : "since"} ${new Date(c.pending.ready_at * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC` };
   if (c.externalRef) return { level: "warn", text: "Its code is set by another contract, which can change it" };
   if (!c.code) return { level: "unknown", text: "Its code could not be read" };
   if (!c.code.replaceVia.length) return { level: "fixed", text: "Its code cannot be replaced" };
@@ -186,6 +187,20 @@ export function summarize(contracts, total = contracts.length) {
   if (unread) out.push(`${Word(unread)} could not be read.`);
   if (out.length === 1) out.push(contracts.length === 1 ? "Its code cannot be replaced." : "None of them can have its code replaced.");
   return out.join(" ");
+}
+
+// What the findings mean for this signature, in one line. Not whether the project is honest.
+export function whatToDo(contracts) {
+  if (!contracts.length) return "";
+  const some = (f) => contracts.some(f);
+  if (some((c) => c.verdict.level === "unknown")) return "Not everything could be read. Try again before you sign.";
+  const waiting = contracts.filter((c) => c.pending);
+  const day = (c) => new Date(c.pending.ready_at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  if (waiting.some((c) => c.pending.ready_at > c.now)) return `For this one call, the worst case below is what you risk. Before you leave money in these contracts, check again on ${day(waiting.reduce((a, b) => (a.pending.ready_at < b.pending.ready_at ? a : b)))}, when new code can go live.`;
+  if (waiting.length) return "New code can go live at any moment. If you are leaving money in these contracts, wait until it has, then check again.";
+  if (some((c) => c.verdict.level === "danger")) return "Sign only if you accept that one key can change what happens. Do not leave more money there than you can afford to lose.";
+  if (some((c) => c.verdict.level === "warn")) return "Nothing is waiting to change. For this one call, the worst case below is what you risk. If you leave money there, check again from time to time.";
+  return "None of this code can change. What is left is the worst case below, and any bug in the code.";
 }
 
 // `known(id)` may return { name, one_key, signers, wait, wasm } from Lever's published data; wasm is

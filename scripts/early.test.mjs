@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { called, functions, held, isUpload, match, outcome, preimage, score, shared, switchOf, tally, uploadedCode } from "../assets/early.js";
+import { called, functions, held, isUpload, lasting, match, outcome, preimage, replaceable, score, shared, switchOf, tally, uploadedCode } from "../assets/early.js";
 import { encodeStrkey } from "../assets/quick.js";
 import { transactionsOf } from "./early-effects.mjs";
 
@@ -50,6 +50,8 @@ test("the code goes to the contracts that run the most similar code", () => {
   ];
   assert.deepEqual(match("new", ["a", "b", "c", "d"], list), { from: "y", shared: 0.75, contracts: ["C2", "C3"] });
   assert.equal(match("new", ["z"], list), null);
+  // a contract that cannot change its code is never named
+  assert.equal(match("new", ["a", "b", "c", "d"], [{ ...list[1], fixed: true }]), null);
   // a contract that runs the code already is not waiting for it
   assert.equal(match("y", ["a", "b", "c"], [list[1]]), null);
 });
@@ -72,6 +74,14 @@ test("a call is right only when a named contract switches after it was recorded"
   assert.equal(outcome(call, [to("C2", 2), to("C1", 3)]).result, "right");
   assert.equal(outcome(call, [to("C1", 3, "other")]).result, "waiting");
   assert.equal(outcome(call, [{ ...to("C1", 3), from: "n" }]).result, "waiting");
+});
+
+test("code put back in the same transaction is not an upgrade", () => {
+  const s = (tx, from, code) => ({ tx, contract: "C1", from, code, time: T(5) });
+  assert.deepEqual(lasting([s("t1", "a", "m"), s("t1", "m", "a")]), []);
+  assert.equal(lasting([s("t1", "a", "m"), s("t1", "m", "b")]).length, 2);
+  assert.equal(lasting([s("t1", "a", "m"), s("t2", "m", "a")]).length, 2);
+  assert.equal(replaceable(WASM), false);
 });
 
 test("releases that were not called are counted too", () => {

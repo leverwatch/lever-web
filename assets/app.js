@@ -7,15 +7,15 @@ import {
   controlVerdict, codeLabel, pauseLabel, freezeLabel, networkFreeze, pauseVerdict, callerText,
   canCallAlone, statsOf, headlineFinding, runVerdict, runsSummary, CHANGE_KINDS, docsHeading,
   declarationState, mainnetSigned, trackRecord, explorerTx, explorerMainnetTx, CALL_KIND,
-  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, settleChanged, versionsToAsk, dateOf, nameOf, knownContract, waitLines, signerLine, waitingNow,
+  activityOf, activityLine, historyOf, installedBy, historySplit, switchAround, installFindings, groupedOf, money, priced, holdingsOf, moneyRows, heldElsewhere, rolesSummary, waitText, upgradeWait, upgradeSummary, UPGRADE_VERDICT, censusCode, censusSigners, censusSummary, censusFilter, scheduled, utcMinute, confirmedUpgrade, oneKeyAtOnce, atOnce, upgradeSigner, matchSplit, settleChanged, versionsToAsk, dateOf, nameOf, knownContract, waitLines, signerLine, waitingLine, waitingNow,
 } from "./read.js";
 import { quickCheck } from "./quick.js";
-import { checkTransaction, verdict, stillKnown } from "./guard.js";
+import { checkTransaction, verdict, stillKnown, whatToDo } from "./guard.js";
 import { pinsFor } from "./pins.js";
 import { worstCase } from "./loss.js";
 import { nextVersion } from "./next.js";
 import { isAccount } from "./wallet.js";
-import { h, explorerAccount, safeUrl, fmt, status, badge, pad2, h2, getJSON, idLine, LEVEL } from "./dom.js";
+import { h, explorerAccount, safeUrl, fmt, status, badge, pad2, h2, getJSON, idLine, levelOf, explorerContract } from "./dom.js";
 import { walletPage, signerPage, signerLinks } from "./people.js";
 import { forecastCard, forecastPage } from "./forecast-page.js";
 import { earlyPage } from "./early-page.js";
@@ -959,7 +959,7 @@ function alertsPage(d) {
 function signResult(d, r) {
   const roleLine = (c) => {
     if (c.sac) return null;
-    if (c.pending && c.known && c.known.calls_off) return `Can call it off: ${c.known.calls_off}`;
+    if (c.pending && c.known && c.known.calls_off) return waitingLine(c.known);
     const k = stillKnown(c);
     if (k && k.signers && ["warn", "danger"].includes(c.verdict.level)) return signerLine(k);
     if (c.verdict.level !== "warn" && c.verdict.level !== "danger") return null;
@@ -970,6 +970,7 @@ function signResult(d, r) {
     h("section", { class: `panel sign-summary${r.contracts.some((c) => ["danger", "warn", "unknown"].includes(c.verdict.level)) ? "" : " calm"}`, "aria-live": "polite" },
       h("div", { class: "eyebrow" }, r.tx.call && r.tx.call.function ? `Calls ${r.tx.call.function} on ${(knownContract(d, r.tx.call.contract) || {}).name || short(r.tx.call.contract)}` : "Transaction"),
       h("h2", { class: "panel-title" }, r.summary),
+      r.contracts.length ? h("p", {}, h("b", {}, "Before you sign: "), whatToDo(r.contracts)) : null,
       h("p", { class: "summary" }, r.tx.prepared
         ? "The contracts come from the transaction's own list of what it may touch, including contracts called by other contracts. Code, storage and keys were read live just now; nothing was signed or sent."
         : "This transaction was not prepared yet, so it was simulated to find every contract it would call. Code, storage and keys were read live just now; nothing was signed or sent."),
@@ -979,8 +980,8 @@ function signResult(d, r) {
     h("div", { class: "register" }, r.contracts.map((c) => h("div", { class: "sign-row" },
       h("div", {}, h("div", { class: "protocol" }, c.sac && c.asset ? `${c.asset} asset` : (c.known && c.known.name) || (c.sac ? "Stellar asset contract" : "Contract"), c.called ? h("span", { class: "muted tiny" }, " · the one you call") : null), idLine(c.id)),
       h("div", {}, h("div", {}, c.verdict.text), roleLine(c) ? h("div", { class: "muted tiny" }, roleLine(c)) : null),
-      h("div", {}, status(LEVEL[c.verdict.level][0], LEVEL[c.verdict.level][1])),
-      h("div", {}, h("a", { class: "proof-link", href: c.known && c.known.mapped ? `contract.html?id=${c.id}` : `index.html?check=${c.id}` }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"))))),
+      h("div", {}, status(...levelOf(c.verdict))),
+      h("div", {}, h("a", { class: "proof-link", href: c.known && c.known.mapped ? `contract.html?id=${c.id}` : `index.html?check=${c.id}` }, c.known && c.known.mapped ? "Full report ↗" : "Look closer ↗"), h("div", { class: "tiny links" }, h("a", { class: "proof-link", href: explorerContract(c.id), rel: "noopener", target: "_blank" }, "Explorer ↗")))))),
     h("p", { class: "summary" }, "This says who could change each contract, not whether it is safe or honest. A contract that cannot be changed can still have bugs."),
     r.contracts.length ? pinsPanel(d, r) : null,
   ].filter(Boolean);

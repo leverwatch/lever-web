@@ -2,7 +2,7 @@
 // mainnet, works out which contract it is for, and records that on testnet before the switch.
 // This file holds the rules, with no network access: the job, the checker and the page share them.
 
-import { Reader, decodeStrkey, scval, unb64 } from "./quick.js";
+import { Reader, decodeStrkey, replaceVia, scval, unb64 } from "./quick.js";
 
 export const PUBLISHER = "GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG";
 export const SUBJECT = "early";
@@ -55,6 +55,11 @@ export function functions(wasm) {
   } catch { return []; }
 }
 
+/** Whether code can replace itself. A contract that runs other code can never take an upgrade. */
+export function replaceable(wasm) {
+  try { return replaceVia(WebAssembly.Module.imports(new WebAssembly.Module(wasm))).length > 0; } catch { return false; }
+}
+
 export function shared(a, b) {
   const both = a.filter((x) => b.includes(x)).length;
   const all = a.length + b.length - both;
@@ -63,12 +68,12 @@ export function shared(a, b) {
 
 /**
  * Which contracts the new code is for: those the uploader used before that run the code most like it.
- * `candidates`: [{ contract, code, functions }], the ones used last first.
+ * `candidates`: [{ contract, code, functions, fixed }], the ones used last first.
  */
 export function match(code, names, candidates) {
   let best = null;
   for (const c of candidates) {
-    if (!c.code || c.code === code) continue;
+    if (!c.code || c.code === code || c.fixed) continue;
     const s = shared(names, c.functions);
     if (s >= ENOUGH && (!best || s > best.shared)) best = { code: c.code, shared: s };
   }
@@ -97,6 +102,13 @@ export function switchOf(event) {
   return { contract: event.contractId, tx: event.txHash, ledger: event.ledger, time: event.ledgerClosedAt, from: codes[0] || null, code: codes[1] || null };
 }
 
+/** Without code that was put back in the same transaction: that moves a contract's data, no more. */
+export function lasting(switches) {
+  const groups = new Map();
+  for (const s of switches) { const k = `${s.tx} ${s.contract}`; groups.set(k, [...(groups.get(k) || []), s]); }
+  return [...groups.values()].flatMap((g) => (g.length > 1 && g[0].from === g.at(-1).code ? [] : g));
+}
+
 /**
  * How one call turned out. `call.recorded` is when testnet recorded it.
  * right: a named contract took the code after that. late: it took it before that.
@@ -113,7 +125,8 @@ export function outcome(call, switches) {
 }
 
 /** Every call beside what happened, and every release on mainnet that no call was made for. */
-export function score({ calls, switches, uploads }) {
+export function score({ calls, switches: all, uploads }) {
+  const switches = lasting(all);
   const rows = calls.map((c) => ({ ...c, ...outcome(c, switches) }));
   const count = (r) => rows.filter((x) => x.result === r).length;
   const releases = new Map();

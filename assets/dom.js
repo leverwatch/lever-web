@@ -36,4 +36,6 @@ export function idLine(id) {
 }
 
 // how a contract check is labelled, by verdict level
+export const levelOf = (v) => [LEVEL[v.level][0], v.label || LEVEL[v.level][1]];
+export const explorerContract = (id) => `https://stellar.expert/explorer/public/contract/${id}`;
 export const LEVEL = { danger: ["danger", "Can change now"], warn: ["uncertain", "Can change"], unknown: ["uncertain", "Not read"], fixed: ["good", "Fixed"], asset: ["neutral", "Stellar asset"] };

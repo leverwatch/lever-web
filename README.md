@@ -196,14 +196,14 @@ When a contract's code is replaced, the round compares its real answers with the
 
 The forecast needs an upgrade that waits. Most contracts have no wait, but their new code still has to be uploaded first. `.github/workflows/early.yml` reads every operation on mainnet, a few seconds after it happens. For each upload it:
 
-1. lists the contracts the uploader used or made before, and picks those whose code offers the functions most like the new one's, at least half of them shared;
+1. lists the contracts the uploader used or made before, and picks those whose code offers the functions most like the new one's, at least half of them shared. A contract that cannot replace its code is left out;
 2. records that on Stellar testnet with subject `early` and pushes it to the [`early` branch](https://github.com/leverwatch/lever-web/tree/early);
 3. takes up to 15 calls people really made to the contract, runs each with the old and the new code on a copy of mainnet, and records what differs;
 4. once the contract switches, marks the call right or late and runs the same calls again.
 
 Before going live the rule was tried on the 21 new codes that contracts on mainnet took in the week to 30 December 2026, using only what was visible before each upload: 14 right, 1 wrong, 6 without a match. In 12 of the 14 the switch came more than 25 seconds after the upload, about what a record takes. None of these count on the page. `node scripts/early-past.mjs` runs the same test on the week before today.
 
-It has its own testnet key, `GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG`. It cannot beat someone who uploads and switches within seconds, and an upload that never goes live stays on the page as "no switch yet".
+It has its own testnet key, `GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG`. It cannot beat someone who uploads and switches within seconds, and an upload that never goes live stays on the page as "no switch yet". The first call, on 30 Dec at 04:43 UTC, will stay that way: it named a contract that cannot replace its code, before the rule left those out. Code that is put back in the same transaction moves data and is not counted as an upgrade.
 
 ## How to run
 

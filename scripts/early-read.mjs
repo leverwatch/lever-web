@@ -1,6 +1,6 @@
 // What the early calls read from mainnet: an uploader's past, and the code of the contracts in it.
 import { createHash } from "node:crypto";
-import { called, functions, hex, preimage } from "../assets/early.js";
+import { called, functions, hex, preimage, replaceable } from "../assets/early.js";
 import { codeKey, decodeStrkey, encodeStrkey, instanceKey, parseCode, parseInstance, rpc, RPCS } from "../assets/quick.js";
 
 const HORIZON = "https://horizon.stellar.org";
@@ -29,11 +29,16 @@ async function entries(keys) {
 }
 
 const known = new Map();
+const fixed = new Set();
 export async function functionsOf(codes) {
   const need = codes.filter((c) => !known.has(c));
   const key = (c) => codeKey(Uint8Array.from(Buffer.from(c, "hex")));
   const got = await entries(need.map(key));
-  for (const c of need) if (got.has(key(c))) known.set(c, functions(parseCode(got.get(key(c)))));
+  for (const c of need) if (got.has(key(c))) {
+    const wasm = parseCode(got.get(key(c)));
+    known.set(c, functions(wasm));
+    if (!replaceable(wasm)) fixed.add(c);
+  }
   return codes.map((c) => known.get(c) || []);
 }
 
@@ -60,5 +65,5 @@ export async function candidates(op, then = (_, code) => code) {
   }).filter((c) => c.code);
   const names = await functionsOf([...new Set(list.map((c) => c.code))]);
   const by = new Map([...new Set(list.map((c) => c.code))].map((c, i) => [c, names[i]]));
-  return list.map((c) => ({ ...c, functions: by.get(c.code) }));
+  return list.map((c) => ({ ...c, functions: by.get(c.code), fixed: fixed.has(c.code) }));
 }

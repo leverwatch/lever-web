@@ -27,9 +27,14 @@ function skipType(r) {
 const field = (r) => { r.var(); const name = r.text(); skipType(r); return name; };
 
 // The functions a contract declares in its Wasm: name, number of arguments and their names.
-export function declaredFunctions(section) {
+export const declaredFunctions = (section) => declared(section).functions;
+// The names it gives its own errors, by number.
+export const declaredErrors = (section) => declared(section).errors;
+
+function declared(section) {
   const r = new Reader(section);
   const out = [];
+  const errors = new Map();
   while (r.o < section.length) {
     const kind = r.u32();
     r.var(); // the doc text, first in every entry
@@ -43,10 +48,10 @@ export function declaredFunctions(section) {
     r.var(); r.var(); // library and name
     if (kind === 1) many(r, field);
     else if (kind === 2) many(r, (x) => { const tuple = x.u32(); x.var(); x.var(); if (tuple) many(x, skipType); });
-    else if (kind === 3 || kind === 4) many(r, (x) => { x.var(); x.var(); x.u32(); });
+    else if (kind === 3 || kind === 4) many(r, (x) => { x.var(); const name = x.text(); const n = x.u32(); if (kind === 4 && !errors.has(n)) errors.set(n, name); });
     else if (kind === 5) { many(r, (x) => x.var()); many(r, (x) => { field(x); x.u32(); }); r.u32(); } else throw new Error(`unknown spec entry ${kind}`);
   }
-  return out;
+  return { functions: out, errors };
 }
 
 // Reads worth holding: who is in charge, what it charges, what it relies on. Running totals are left
@@ -85,10 +90,15 @@ export async function readSetting(contract, fn, rpcUrl) {
 }
 
 // The functions declared by the code with this hash.
-export async function functionsOf(hash, rpcUrl = RPCS) {
+export const functionsOf = async (hash, rpcUrl = RPCS) => (await sectionsOf(hash, rpcUrl)).flatMap(declaredFunctions);
+export async function errorName(hash, number, rpcUrl = RPCS) {
+  return (await sectionsOf(hash, rpcUrl)).map((s) => declaredErrors(s).get(number)).find(Boolean) || null;
+}
+
+async function sectionsOf(hash, rpcUrl) {
   const code = await rpc(rpcUrl, "getLedgerEntries", { keys: [codeKey(hash.match(/../g).map((x) => parseInt(x, 16)))] });
   const module = new WebAssembly.Module(parseCode(code.entries[0].xdr));
-  return WebAssembly.Module.customSections(module, "contractspecv0").flatMap((s) => declaredFunctions(new Uint8Array(s)));
+  return WebAssembly.Module.customSections(module, "contractspecv0").map((s) => new Uint8Array(s));
 }
 
 async function settingsOf(c, rpcUrl) {

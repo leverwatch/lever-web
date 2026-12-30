@@ -2,21 +2,22 @@
 // show: for each new code, was the right contract named from what was visible before the upload?
 // Nothing here is counted or published. Usage: node scripts/early-past.mjs
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
-import { isUpload, match, switchOf } from "../assets/early.js";
+import { isUpload, lasting, match, switchOf } from "../assets/early.js";
 import { codeKey, rpc, RPCS } from "../assets/quick.js";
 import { candidates, functionsOf, horizon, UPDATED } from "./early-read.mjs";
 
 setDefaultAutoSelectFamilyAttemptTimeout(5000);
 const RECORDED = 25; // seconds from an upload to its record
 const filters = [{ type: "system", topics: [[UPDATED, "**"]] }];
-const switches = [];
+const events = [];
 const { oldestLedger } = await rpc(RPCS, "getHealth", {});
 for (let cursor = null, i = 0; i < 60; i++) {
   const r = await rpc(RPCS, "getEvents", cursor ? { filters, pagination: { cursor, limit: 1000 } } : { startLedger: oldestLedger + 100, filters, pagination: { limit: 1000 } });
-  switches.push(...(r.events || []).map(switchOf).filter((s) => s.code && s.code !== s.from));
+  events.push(...(r.events || []).map(switchOf));
   if (!r.cursor || r.cursor === cursor || Number(BigInt(r.cursor.split("-")[0]) >> 32n) >= r.latestLedger - 1) break;
   cursor = r.cursor;
 }
+const switches = lasting(events).filter((s) => s.code && s.code !== s.from);
 const codes = [...new Set(switches.map((s) => s.code))];
 const uploadedAt = new Map();
 for (const e of (await rpc(RPCS, "getLedgerEntries", { keys: codes.map((c) => codeKey(Uint8Array.from(Buffer.from(c, "hex")))) })).entries || []) {

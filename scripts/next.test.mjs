@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseEnvelope } from "../assets/guard.js";
 import { b64, u32, encodeStrkey, decodeStrkey } from "../assets/quick.js";
-import { val, batchEnvelope, finishing, movements, compare, nextVersion, withoutMinimum, BATCH } from "../assets/next.js";
+import { causeOf, val, batchEnvelope, finishing, movements, compare, nextVersion, withoutMinimum, BATCH } from "../assets/next.js";
 
 const id = (n, v = 2 << 3) => encodeStrkey(new Uint8Array(32).fill(n), v);
 const [ME, ADMIN, EMERGENCY] = [1, 2, 3].map((n) => id(n, 6 << 3));
@@ -106,7 +106,7 @@ function network(play, fns = FNS) {
       const calls = parseEnvelope(params.transaction).call.args[1].v.map((c) => c.v[1].v);
       asked.push(calls);
       const { error, events = [] } = play(calls);
-      result = error ? { error, latestLedger: 9 } : { results: [{ xdr: b64(val.list(calls.map(() => val.bool(true)))) }], events, latestLedger: 9 };
+      result = error ? { error, events, latestLedger: 9 } : { results: [{ xdr: b64(val.list(calls.map(() => val.bool(true)))) }], events, latestLedger: 9 };
     }
     return { ok: true, status: 200, json: async () => ({ result }) };
   };
@@ -132,7 +132,7 @@ test("no waiting code means no answer and no requests", async () => {
 test("a call that already fails, or code that cannot be put in place, is never called the same", async () => {
   network(() => ({ error: "HostError: too little\nmore" }));
   const failing = await nextVersion(checked(pool()), opts);
-  assert.deepEqual([failing.same, failing.lines[0]], [null, "This call already fails today: HostError: too little"]);
+  assert.deepEqual([failing.same, failing.lines[0]], [null, "This call already fails today, before any upgrade: HostError: too little."]);
   network((calls) => (calls.includes("apply_upgrade") ? { error: "refused" } : { events: swap(5n) }));
   const refused = await nextVersion(checked(pool()), opts);
   assert.deepEqual([refused.same, refused.title, refused.tried.length], [null, "The new code could not be tried.", 0]);
@@ -178,5 +178,23 @@ test("a swap whose price moved is compared without its minimum, and says so", as
 test("a call that fails for another reason still says so", async () => {
   network(() => ({ error: "HostError: paused" }), SWAPS);
   const r = await nextVersion(minimum(45_000_000n), opts);
-  assert.deepEqual([r.same, r.lines], [null, ["This call already fails today: HostError: paused"]]);
+  assert.deepEqual([r.same, r.lines], [null, ["This call already fails today, before any upgrade: HostError: paused."]]);
+});
+
+// a failed simulation's own error event, as the network writes it
+const refusal = (contract, words) => {
+  const bytes = (t) => { const b = new TextEncoder().encode(t); return [...u32(b.length), ...b, ...Array((4 - (b.length % 4)) % 4).fill(0)]; };
+  return Buffer.from([...u32(0), ...u32(0), ...u32(1), ...decodeStrkey(contract, 2 << 3), ...u32(2), ...u32(0), ...u32(1), ...u32(15), ...bytes("error"), ...u32(16), ...u32(1), ...u32(1), ...u32(14), ...bytes(words)]).toString("base64");
+};
+
+test("a call that fails today is explained in words", async () => {
+  const token = { id: id(9), sac: true, asset: "USDC", verdict: {}, roles: [] };
+  for (const [words, said] of [["resulting balance is not within the allowed range", /does not hold enough USDC/], ["trustline entry is missing for account", /no trustline for USDC any more/]]) {
+    network(() => ({ error: "HostError: Error(Contract, #10)", events: [refusal(token.id, words)] }));
+    const r = await nextVersion(checked(pool(), token), opts);
+    assert.equal(r.same, null);
+    assert.match(r.lines[0], said);
+    assert.doesNotMatch(r.lines[0], /HostError/);
+  }
+  assert.equal(causeOf(["AAAA"]), null);
 });
