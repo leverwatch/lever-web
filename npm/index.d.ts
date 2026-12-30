@@ -16,7 +16,9 @@ export interface CheckedContract {
   /** A Stellar asset contract, whose code is part of the network. */
   sac?: boolean;
   code?: { hash: string; replaceVia: string[] } | null;
-  verdict: { level: Level; text: string };
+  verdict: { level: Level; text: string; label?: string };
+  /** New code this contract has scheduled and does not run yet. */
+  pending?: { code: string | null; ready_at: number } | null;
   error?: string;
 }
 
@@ -72,6 +74,22 @@ export interface Approval {
 
 /** The most each signature lets leave its owner's account. Null when no contract is called. */
 export function worstCase(result: CheckResult, options?: { rpcUrl?: string | string[] }): Promise<Approval[] | null>;
+
+export interface NextVersion {
+  /** True when you would pay and get the same, false when not, null when it could not be compared. */
+  same: boolean | null;
+  /** "With the new code, you would get the same." */
+  title: string;
+  lines: string[];
+  /** The contracts whose waiting code was put in place in the simulation. */
+  tried: string[];
+  /** Contracts with waiting code that could not be tried, and why. */
+  left: { id: string; name: string; why: string }[];
+  ledger?: number;
+}
+
+/** The same call under code that is scheduled but not live. Null when nothing is waiting. */
+export function nextVersion(result: CheckResult, options?: { rpcUrl?: string | string[] }): Promise<NextVersion | null>;
 
 /** Arguments for the guard's `call`, as ScVals of the @stellar/stellar-sdk you pass in. */
 export function guardArgs<ScVal>(

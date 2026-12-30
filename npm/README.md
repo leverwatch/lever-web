@@ -30,6 +30,23 @@ approval.lines; // "... The call asks for at least 1.0850164 USDC back. Your sig
 
 It does not count the network fee, allowances given earlier, or money the contracts already hold.
 
+## Your call under code that is not live yet
+
+Some Stellar contracts announce new code days before it runs. That code is already on the ledger, so `nextVersion` can put it in place in a simulation, make the same call, and compare the money that moves in and out of the account:
+
+```js
+import { checkTransaction, nextVersion } from "lever-check";
+
+const next = await nextVersion(await checkTransaction(envelopeXdr));
+if (next) {
+  next.same;  // true, false, or null when it could not be compared
+  next.title; // "With the new code, you would get the same."
+  next.lines; // "You would pay 1 XLM and get 606.4305127 AQUA, now and with the new code. ..."
+}
+```
+
+It is null when no contract in the transaction has new code waiting. The answer is for this call at this moment, on mainnet; the same result does not prove the new code is safe. A transaction that already fails today cannot be compared, and it says why. It asks the RPC for several simulations, so call it after the first check is on the screen.
+
 ## Hold them to what you checked
 
 A contract can still change after the check. `pinsFor` takes the code each one runs now and the settings it lets others read, such as its fee and admin. [Lever's guard contract](https://github.com/leverwatch/lever-contracts#guard) refuses the call if any of it is different when the call arrives.
