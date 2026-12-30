@@ -16,6 +16,8 @@
 .pedge:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--red)}
 .pedge span{position:relative;top:-14px;font:12px var(--mono);color:#e08a72;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:transparent}
 .panel.dark .summary{color:#c8c9bf}
+/* a full address in a sentence must not push a phone page sideways */
+.summary{overflow-wrap:break-word}
 
 .keyrow{display:flex;gap:4px;margin:16px 0 8px}
 .keyrow i{width:22px;height:6px;background:var(--soft);display:block}
