@@ -39,6 +39,8 @@ Since 22 Dec 2026 (the site's first screen shows the live count):
 | [Directory page](https://leverwatch.pages.dev/directory.html): search a project by name | For every contract in StellarExpert's public directory: whether its code can be replaced, whose signature that takes, whether there is a wait, and upgrades already scheduled with the time they unlock | 1 minute | nothing |
 | Alerts page, "History" | Each code, control and fund call on a mapped contract in the last 90 days, including calls inside batches, with its mainnet transaction; the call that installed each contract's running code is marked; everything else grouped by function | 1 minute | nothing |
 | Alerts page, "Checked against real upgrades" | Every code upgrade on mainnet the RPC keeps (about 7 days), each with its transaction, the addresses that authorized it, the signer Lever names, and whether they match. When a signer changed after an upgrade, Lever compares with its own earlier published readings | 1 minute | nothing |
+| [Forecast page](https://leverwatch.pages.dev/forecast.html) | What the code scheduled for 205 Aquarius contracts will pay, pool by pool, recorded on Stellar before it goes live. Once it is live, the real numbers and any miss | 1 minute | nothing |
+| `node scripts/forecast.mjs` | Every forecast checked against its hash on testnet, and every result against a forecast recorded before the upgrade's own transaction, ending in PASS or FAIL | under 1 minute | Node 18+ |
 | Alerts page, "Track record" | Every anchored data version with its testnet transaction | 30 seconds | nothing |
 | `node scripts/verify.mjs https://leverwatch.pages.dev/` | The version the site shows and every anchored version checked against Lever's registry and key on testnet, ending in PASS or FAIL | about 30 seconds | Node 18+ |
 
@@ -57,6 +59,7 @@ Depositors and wallets deciding where money goes; integrators choosing which con
 | `signer.html?a=G...` | One signer: every contract it has power over, in the directory and the mapped set. Without an address, the signers with a part in the most contracts. |
 | `directory.html` | The census: every contract in StellarExpert's public directory, searchable by project, domain or address, each linked to its full report or the live quick check. Where a timelock or multisig signs, it is followed to its wait, its signers and any role that can skip the wait. Made once a day by `.github/workflows/census.yml` with `lever census`. |
 | `manifests.html` | Each powers manifest checked claim by claim, the powers it leaves out, and any declaration on the Lever registry by an address that holds a role. |
+| `forecast.html` | The forecast of the scheduled Aquarius upgrade, and how it turned out. |
 | `alerts.html` | The anchored track record, the watcher runs and any recorded changes. An example alert is shown and labelled as an example. |
 
 Every number and sentence about a contract is rendered from the JSON that `lever publish` writes into `data/`, or, for the quick check, read live from public endpoints. Nothing about a contract is typed into the pages. `assets/read.js` decides what each page says and is tested in `scripts/read.test.mjs`.
@@ -173,6 +176,19 @@ The anchor is appended to `data/anchors.json`. The job commits nothing: the run 
 
 If an anchor fails, the run's new version is dropped and the site stays on the last anchored one.
 
+## The forecast
+
+`.github/workflows/forecast.yml` runs [lever-contracts/forecast](https://github.com/leverwatch/lever-contracts/tree/main/forecast) every half hour, and every 5 minutes once the new code can go live. Each round records the SHA-256 of its forecast on Stellar testnet, with subject `forecast`, and pushes the file to the [`forecast` branch](https://github.com/leverwatch/lever-web/tree/forecast). It has its own testnet key, `GBC7MINLIOGKVFPINNVALJBBSLTM4OAH4HT5XBVBB3LZCDZIUKDWVO2O`, and never touches `data/` or the site.
+
+When a contract's code is replaced, the round compares its real answers with the last forecast recorded before that:
+
+| Result | What it means |
+| --- | --- |
+| Exact | Every amount is the one forecast, to the last digit |
+| As forecast; the pool traded in between | The amounts moved with the pool. On the pool as it is now, the old and the new code differ exactly as forecast |
+| Code as forecast | The pool holds no money, so only its code could be compared |
+| Missed | Anything else. Misses are listed first |
+
 ## How to run
 
 The site is live at [leverwatch.pages.dev](https://leverwatch.pages.dev/). To run it from a clone (no build step, no keys):
@@ -182,6 +198,7 @@ python3 -m http.server 8000                                   # then open http:/
 node scripts/check-site.mjs                                   # data and page code checks, as in CI
 node --test scripts/*.test.mjs                                # page wording, quick check, transaction check, census rules
 node scripts/verify.mjs                                       # the track record, against testnet
+node scripts/forecast.mjs                                     # the forecast, against testnet and mainnet
 node scripts/status.mjs <live site URL>                       # is the live demo usable today (a repo copy's data is not refreshed)
 ```
 

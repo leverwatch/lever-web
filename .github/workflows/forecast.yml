@@ -1,0 +1,70 @@
+name: forecast
+
+# Forecasts what the code scheduled for Aquarius will pay, before it goes live, and compares it with
+# what it really pays. Results go to the `forecast` branch; nothing here touches the site or its data.
+# Each run lasts hours and the next one waits for it, because GitHub delays and drops scheduled runs.
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to run (default: 330)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'leverwatch/lever-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write # to push to the forecast branch
+    env:
+      PUBLISHER: GBC7MINLIOGKVFPINNVALJBBSLTM4OAH4HT5XBVBB3LZCDZIUKDWVO2O
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: forecast
+          path: out
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: leverwatch/lever-contracts
+          path: contracts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: contracts/forecast -> target
+          shared-key: forecast
+      - name: install stellar cli 30.0.1
+        run: |
+          curl -sSfL -o cli.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
+          tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
+      - run: cargo build --release --locked
+        working-directory: contracts/forecast
+      - name: forecast, record and compare
+        env:
+          MINUTES: ${{ inputs.minutes || '330' }}
+          STELLAR_ACCOUNT: ${{ secrets.FORECAST_KEY }}
+          FORECAST_DIR: ${{ github.workspace }}/out
+          FORECAST_BIN: ${{ github.workspace }}/contracts/forecast/target/release/lever-forecast
+          FORECAST_TARGETS: ${{ github.workspace }}/contracts/forecast/aquarius.json
+        run: |
+          git -C out config user.name "github-actions[bot]"
+          git -C out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          UNTIL=$(($(date +%s) + MINUTES * 60)) site/scripts/forecast-run.sh

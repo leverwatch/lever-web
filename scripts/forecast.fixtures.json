@@ -1,0 +1,37 @@
+{
+ "anchor": {
+  "file": "forecasts/20261230T000552Z.json",
+  "sha256": "92f95a5cb3a9c510fef39fa091d77b90f2f6cf76e0dbeca71d81635d6fc91661",
+  "tx": "73bf1b6edcd6bd90df028f21510560dd988b6d80cceb151641085c1910380f3f",
+  "time": "2026-12-30T00:06:04Z"
+ },
+ "operation": {
+  "transaction_successful": true,
+  "type": "invoke_host_function",
+  "source_account": "GBC7MINLIOGKVFPINNVALJBBSLTM4OAH4HT5XBVBB3LZCDZIUKDWVO2O",
+  "created_at": "2026-12-30T00:06:02Z",
+  "parameters": [
+   {
+    "value": "AAAAEgAAAAFHmA7Pf0yB0W5xAve1fRldXxhjKdcdfrOFjXpyWNdUwA=="
+   },
+   {
+    "value": "AAAADwAAAAdwdWJsaXNoAA=="
+   },
+   {
+    "value": "AAAAEgAAAAAAAAAARfYhq0OMqpXoa2oFpCGS5s44B+Hn24ahDteRDyiih2o="
+   },
+   {
+    "value": "AAAADwAAAAhmb3JlY2FzdA=="
+   },
+   {
+    "value": "AAAAAwPzCkY="
+   },
+   {
+    "value": "AAAADQAAACCS+Vpcs6nFEP7zn6CR13uQ8vbPduDb7KcdgWNdb8kWYQ=="
+   },
+   {
+    "value": "AAAADgAAADRsZXZlcndhdGNoL2xldmVyLXdlYiBmb3JlY2FzdHMvMjAyNjEyMzBUMDAwNTUyWi5qc29u"
+   }
+  ]
+ }
+}

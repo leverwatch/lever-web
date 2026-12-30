@@ -15,7 +15,7 @@ Instructions for working on this repository.
 - `assets/prototype.css`: the base design (tokens, type, layout). `assets/lever.css`: additions on top of it.
 - `data/`: output of `lever publish`. Do not edit by hand.
 - `scripts/check-site.mjs`: data and page code checks. `scripts/build-data.sh`: live refresh. `scripts/verify.mjs`: rechecks every published version against testnet, no keys. `scripts/live-check.mjs`: opens every page of a running site in Chrome.
-- `mirror/`: the relay behind leverwatch.pages.dev. `.github/workflows`: `census` (daily), `track` (several times a day), `live` (after each deploy), `ci`.
+- `mirror/`: the relay behind leverwatch.pages.dev. `.github/workflows`: `census` (daily), `track` (several times a day), `forecast` (writes only to the `forecast` branch), `live` (after each deploy), `ci`.
 
 ## Commands
 

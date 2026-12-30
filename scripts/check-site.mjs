@@ -17,7 +17,7 @@ const json = (p) => {
 };
 const CID = /^C[A-Z2-7]{55}$/;
 
-for (const page of ["index", "sign", "wallet", "signer", "directory", "contract", "manifests", "alerts"]) {
+for (const page of ["index", "sign", "wallet", "signer", "directory", "contract", "manifests", "alerts", "forecast"]) {
   const html = readFileSync(join(root, `${page}.html`), "utf8");
   for (const tag of ["og:title", "og:description", "og:image", "twitter:card", 'rel="icon"']) if (!html.includes(tag)) fail(`${page}.html: no ${tag}`);
 }

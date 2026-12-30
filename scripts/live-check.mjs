@@ -21,6 +21,7 @@ const pages = [
   ["contract", `contract.html?id=${AGG}`, "What the admin can do"],
   ["manifests", "manifests.html", "Trust, then"],
   ["alerts", "alerts.html", "Track record"],
+  ["forecast", "forecast.html", "Recorded before"],
 ];
 const chrome = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
