@@ -1,0 +1,3 @@
+# Files are checked out exactly as stored. Git on Windows would otherwise change their line endings,
+# which breaks the shell scripts and every SHA-256 taken of a file.
+* -text

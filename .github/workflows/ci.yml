@@ -41,3 +41,17 @@ jobs:
           name: pages
           path: shots
           retention-days: 7
+
+  # the same checks from a clone on Windows, with Git's default settings there
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm test
+        shell: bash
+      - run: node scripts/check-site.mjs
+      - run: node scripts/verify.mjs
+      - run: node scripts/forecast.mjs
+      - run: node scripts/early.mjs
