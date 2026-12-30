@@ -2,7 +2,7 @@
 // that shows an error, throws in the console, asks the site for a file it does not have or scrolls
 // sideways. Then it checks a real swap on the Check page, end to end against mainnet. Usage: node scripts/live-check.mjs <site URL> [shots folder]
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -28,7 +28,9 @@ const CHROME = process.env.CHROME || {
   win32: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 }[process.platform] || "google-chrome";
-const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${join(tmpdir(), "lever-live-check")}`, "about:blank"], { stdio: "ignore" });
+// a new profile each time: the Wallet page remembers earlier visits
+const profile = mkdtempSync(join(tmpdir(), "lever-live-check-"));
+const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-sandbox", "--remote-debugging-port=9335", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) {
@@ -106,7 +108,10 @@ for (const [n, wants] of [[0, /at once/], [1, /normally after 3 days|New code is
   await shot(`desktop-example-${n + 1}`);
 }
 ws.close();
+const closed = new Promise((r) => chrome.once("exit", r));
 chrome.kill();
+await Promise.race([closed, sleep(5000)]);
+try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a leftover temporary folder is harmless */ }
 if (problems.length) { console.error(problems.map((p) => `FAIL ${p}`).join("\n")); process.exit(1); }
 console.log("PASS every page works");
 process.exit(0);
