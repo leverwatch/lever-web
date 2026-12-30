@@ -52,5 +52,14 @@
   "account": "GCGNXXSS4LUZVRGWQBW2BDL7ZJGKZPS5ZXYDTTSW7E6UYFY4NQAVAQ2D",
   "used": 1,
   "call": null
+ },
+ {
+  "code": "524d179cd9d5dba6d6eec897559ffc50e3826a0c5de444918302ff69bbac45a2",
+  "tx": "3f394875a5a37ec0875f089bda5f1c8cdd3dab5d7387cc6fdff43a913bdc4228",
+  "time": "2026-12-30T11:46:52Z",
+  "ledger": 66267940,
+  "account": "GAAYVMAZMLTRPC4ZYHHMZ4DUIQDTZ5DK2VJHHHGPJGVQ3N4XFULXD2V4",
+  "used": 37,
+  "call": "calls/20261230T114652Z-524d179c.json"
  }
 ]
