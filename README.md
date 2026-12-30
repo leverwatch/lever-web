@@ -120,10 +120,10 @@ It does not count the network fee, allowances given earlier, or money a contract
 
 ### Your call under the waiting code
 
-When a contract in the transaction has new code scheduled, that code is already on the ledger. `assets/next.js` asks what your call would do once it is live:
+When a contract in the transaction has new code scheduled, that code is already on the ledger. `assets/next.js`, also in the npm package, asks what your call would do once it is live:
 
 ```js
-import { nextVersion } from "https://leverwatch.pages.dev/assets/next.js";
+import { checkTransaction, nextVersion } from "lever-check"; // 1.2.0 or later
 
 const next = await nextVersion(await checkTransaction(envelopeXdr));
 next.title; // "With the new code, you would get the same."
