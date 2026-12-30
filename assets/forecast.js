@@ -108,15 +108,15 @@ export function verdictOf(r) {
 }
 
 /** What is wrong with one recorded forecast. `ops` is Horizon's answer for its transaction. */
-export function anchorProblems(anchor, sha256, op) {
+export function anchorProblems(anchor, sha256, op, publisher = PUBLISHER, subject = SUBJECT) {
   const out = [];
   if (sha256 !== anchor.sha256) out.push("the file does not match its recorded hash");
   if (!op || !op.transaction_successful || op.type !== "invoke_host_function") return [...out, "its transaction is not a successful contract call"];
   const p = (op.parameters || []).map((x) => scval(new Reader(unb64(x.value))));
   const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  if (op.source_account !== PUBLISHER || !p[2] || p[2].v.id !== PUBLISHER) out.push("it was not recorded by Lever's forecast key");
+  if (op.source_account !== publisher || !p[2] || p[2].v.id !== publisher) out.push("it was not recorded by Lever's forecast key");
   if (!p[0] || p[0].v.id !== REGISTRY || !p[1] || p[1].v !== "publish") out.push("it did not call Lever's registry");
-  if (!p[3] || p[3].v !== SUBJECT) out.push("its subject is not a forecast");
+  if (!p[3] || p[3].v !== subject) out.push("its subject is not a forecast");
   if (!p[5] || p[5].t !== "bytes" || hex(p[5].v) !== anchor.sha256) out.push("its transaction carries another hash");
   return out;
 }

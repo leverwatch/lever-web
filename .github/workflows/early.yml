@@ -1,0 +1,68 @@
+name: early
+
+# Watches mainnet for newly uploaded code, works out which contract each piece is for, and records
+# that on Stellar testnet before the contract switches. Results go to the `early` branch; nothing
+# here touches the site or its data. Each run lasts hours and starts the next one, which reads on
+# from where the last one stopped. The schedule only starts it again if that chain breaks.
+on:
+  schedule:
+    - cron: "23,53 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to run (default: 330)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: early
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.repository == 'leverwatch/lever-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write # to push to the early branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: early
+          path: out
+      - name: install stellar cli 30.0.1
+        run: |
+          curl -sSfL -o cli.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
+          tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
+      - name: watch mainnet
+        env:
+          MINUTES: ${{ inputs.minutes || '330' }}
+          STELLAR_ACCOUNT: ${{ secrets.EARLY_KEY }}
+        run: |
+          git -C out config user.name "github-actions[bot]"
+          git -C out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          UNTIL=$(($(date +%s) + MINUTES * 60)) node site/scripts/early-watch.mjs out
+
+  next:
+    needs: run
+    if: github.repository == 'leverwatch/lever-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # to start the next run
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # after that the schedule alone is enough
+          if [ "$(date +%s)" -lt "$(date -d 2027-01-08 +%s)" ]; then
+            gh workflow run early.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          fi

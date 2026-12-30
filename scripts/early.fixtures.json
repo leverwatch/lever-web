@@ -1,0 +1,51 @@
+{
+ "create": {
+  "function": "HostFunctionTypeHostFunctionTypeCreateContractV2",
+  "address": "GBJ2MKWKWAJHFINAKUBH2NMV4YAM4KOIC2ZF7U22DDSEXQYRIA2X5AVQ",
+  "salt": "781090487940044549446619406249405234993723744088991951778214873420884689681",
+  "transaction_successful": true,
+  "transaction_hash": "953776c573d86a9123209ae14df36969893984f632c0ae6e5b5174628e65bf1d",
+  "created_at": "2026-12-05T14:59:14Z",
+  "source_account": "GBJ2MKWKWAJHFINAKUBH2NMV4YAM4KOIC2ZF7U22DDSEXQYRIA2X5AVQ",
+  "parameters": [
+   {
+    "value": "AAAAEgAAAAAAAAAAU6YqyrAScqGgVQJ9NZXmAM4pyBayX9NaGORLwxFANX4=",
+    "type": "Address"
+   },
+   {
+    "value": "AAAAEgAAAAGt785ZruUpaPdgYdSUwlJbdWWfpClqZfSZ7ynlZHfklg==",
+    "type": "Address"
+   }
+  ]
+ },
+ "call": {
+  "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+  "address": "",
+  "salt": "",
+  "transaction_successful": true,
+  "transaction_hash": "34a58cbaad64cfe7bfac0a4660dfa55263c9968dbf903e2d59d7394ee37ef214",
+  "created_at": "2026-12-28T12:24:40Z",
+  "source_account": "GBJ2MKWKWAJHFINAKUBH2NMV4YAM4KOIC2ZF7U22DDSEXQYRIA2X5AVQ",
+  "parameters": [
+   {
+    "value": "AAAAEgAAAAFR2YLZJ5CKoB9F65CDm3eFJv2rcZXOY6Xbaky+l6s0RA==",
+    "type": "Address"
+   },
+   {
+    "value": "AAAADwAAABFzZXRfeGxtX3N3YXBfcG9vbAAAAA==",
+    "type": "Sym"
+   }
+  ]
+ },
+ "event": {
+  "topic": [
+   "AAAADwAAABFleGVjdXRhYmxlX3VwZGF0ZQAAAA==",
+   "AAAAEAAAAAEAAAACAAAADwAAAARXYXNtAAAADQAAACBptrvxhY+yBi4F4o1SipzDhQCoF+dSyY52gccZhfg8ww==",
+   "AAAAEAAAAAEAAAACAAAADwAAAARXYXNtAAAADQAAACB3FDjMWvlOOG7OJRZ5AT5EM1GjVxN22jwF9HYY/c4dRQ=="
+  ],
+  "contractId": "CBI5TAWZE6IIVIA7IXVZBA43O6CSN7NLOGK44Y5F3NVEZPUXVM2EIZO3",
+  "txHash": "112ba8bf6adc997001a13bc17c78187ff5073118ad287b62c5e7ea1ed5061642",
+  "ledger": 66233837,
+  "ledgerClosedAt": "2026-12-28T12:24:30Z"
+ }
+}
