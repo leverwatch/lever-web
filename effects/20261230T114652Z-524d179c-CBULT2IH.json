@@ -1,0 +1,110 @@
+{
+ "time": 1798631230,
+ "ledgers": [
+  66267943,
+  66267943
+ ],
+ "contract": "CBULT2IHFKF7JMWZEXHWIQZY7FDMZJHHSSBP3NRYPE5QLNQSXQ7Z2RNA",
+ "from": "27e58d114a98f91063994a97b239ec0627f874c36db3be91876ca01b696b793c",
+ "code": "524d179cd9d5dba6d6eec897559ffc50e3826a0c5de444918302ff69bbac45a2",
+ "items": [
+  {
+   "function": "accept_admin",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "emergency_close_pool",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "get_granted_invoices",
+   "change": "same",
+   "before": {
+    "value": "[\"6aab974e1c217b4c5d74b3bf\"]",
+    "hash": "e40055c947b7d5ae59040a34d84ce9e18b170252c9fb249dbc20b959eb5486a4",
+    "money": []
+   },
+   "after": {
+    "value": "[\"6aab974e1c217b4c5d74b3bf\"]",
+    "hash": "e40055c947b7d5ae59040a34d84ce9e18b170252c9fb249dbc20b959eb5486a4",
+    "money": []
+   }
+  },
+  {
+   "function": "get_pool_metrics",
+   "change": "same",
+   "before": {
+    "value": "{admin: GDIEJCEXJI4F5K7N7IELQQY23OPHQ23ACFVQK4YBOBZOQ35RBWN5VOVT, amount_raised: 10100000, apy_to_repay: 0, buffer_time: 1789727873, hard_cap: 1007500000, im_ap...",
+    "hash": "4785086920b144125145b4cdc50d8d2c826170c4bfe15d527d523b51560f98aa",
+    "money": []
+   },
+   "after": {
+    "value": "{admin: GDIEJCEXJI4F5K7N7IELQQY23OPHQ23ACFVQK4YBOBZOQ35RBWN5VOVT, amount_raised: 10100000, apy_to_repay: 0, buffer_time: 1789727873, hard_cap: 1007500000, im_ap...",
+    "hash": "4785086920b144125145b4cdc50d8d2c826170c4bfe15d527d523b51560f98aa",
+    "money": []
+   }
+  },
+  {
+   "function": "pause_contract",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "unpause_contract",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "version",
+   "change": "same",
+   "before": {
+    "value": "1",
+    "hash": "8f88362ee8034de8dfd2d681d099066cada58b40ee0bbbc2321309d0b4f4d43f",
+    "money": []
+   },
+   "after": {
+    "value": "1",
+    "hash": "8f88362ee8034de8dfd2d681d099066cada58b40ee0bbbc2321309d0b4f4d43f",
+    "money": []
+   }
+  }
+ ]
+}
