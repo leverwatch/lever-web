@@ -2,7 +2,7 @@
 
 import { h, h2, status } from "./dom.js";
 import { utcMinute, short } from "./read.js";
-import { load, reader, summary, same, swapOf, withdrawalOf, FEATURED } from "./forecast.js";
+import { load, reader, summary, swapOf, withdrawalOf, FEATURED } from "./forecast.js";
 
 const txTestnet = (tx) => `https://stellar.expert/explorer/testnet/tx/${tx}`;
 const at = (iso) => utcMinute(Date.parse(iso) / 1000);

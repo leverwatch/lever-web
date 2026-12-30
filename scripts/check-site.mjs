@@ -108,7 +108,7 @@ if (existsSync(join(root, "data/anchors.json"))) {
 }
 
 // page code: data goes in through textContent only, and the site copy has no em dashes
-for (const f of ["assets/app.js", "assets/dom.js", "assets/people.js", "assets/wallet.js", "assets/reach.js", "assets/read.js", "assets/quick.js", "assets/guard.js", "assets/pins.js", "assets/loss.js", "assets/next.js"]) {
+for (const f of readdirSync(join(root, "assets")).filter((x) => x.endsWith(".js")).map((x) => `assets/${x}`)) {
   if (/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(readFileSync(join(root, f), "utf8"))) fail(`${f} writes HTML from strings`);
 }
 const text = (dir) => readdirSync(join(root, dir)).filter((f) => /\.(html|js|css|md)$/.test(f)).map((f) => join(dir, f));
