@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "file": "calls/20261230T044333Z-783e92b7.json",
+  "sha256": "d691bd4220e7c9fbceff9f46f5d8ad4bde0ffbd4dfa50ff763122ef94f3380bb",
+  "tx": "9df403dae08e1c179498a600bf42f5e41721c2aea9dd41c7e9c12ce975bc0d47",
+  "recorded": "2026-12-30T04:43:37Z",
+  "code": "783e92b735aed92d7546194ff119a3c0836848431475445a377c4cc037e51688",
+  "contracts": [
+   "CBYOPHOZ3JF4TZT3VCOEU4VHQMG52COXUM34JXPFDGHWQ5ZHMQ5C43CO"
+  ],
+  "from": "344e4f31e4e0950c0db754168303049bd26b0126c0a0ccdf5a49b578f88703aa",
+  "shared": 0.5,
+  "upload": {
+   "tx": "26702998176fc4c0b97720ac208328987ea25dfbcabc4879c364ecbc0a5a9e72",
+   "time": "2026-12-30T04:43:33Z",
+   "ledger": 66262861,
+   "account": "GC7JIFPGTTIMNHF7BHANMJL4RWNCTNQZR57I2POI3SEUZD5FFZMN4BW4"
+  }
+ }
+]
