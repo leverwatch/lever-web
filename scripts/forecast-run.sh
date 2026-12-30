@@ -81,4 +81,5 @@ while [ "$(live)" -lt "$total" ]; do
   if [ $((now + pause)) -ge "$UNTIL" ]; then break; fi
   sleep "$pause"
 done
+if [ -n "${GITHUB_OUTPUT:-}" ] && [ "$(live)" -lt "$total" ]; then echo "waiting=true" >> "$GITHUB_OUTPUT"; fi
 [ "$failed" -lt 5 ]

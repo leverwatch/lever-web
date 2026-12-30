@@ -2,7 +2,8 @@ name: forecast
 
 # Forecasts what the code scheduled for Aquarius will pay, before it goes live, and compares it with
 # what it really pays. Results go to the `forecast` branch; nothing here touches the site or its data.
-# Each run lasts hours and the next one waits for it, because GitHub delays and drops scheduled runs.
+# GitHub delays and drops scheduled runs, so each run lasts hours and then starts the next one. The
+# schedule only starts it again if that chain breaks.
 on:
   schedule:
     - cron: "11,41 * * * *"
@@ -25,6 +26,8 @@ jobs:
     if: github.repository == 'leverwatch/lever-web'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    outputs:
+      waiting: ${{ steps.rounds.outputs.waiting }}
     permissions:
       contents: write # to push to the forecast branch
     env:
@@ -58,6 +61,7 @@ jobs:
       - run: cargo build --release --locked
         working-directory: contracts/forecast
       - name: forecast, record and compare
+        id: rounds
         env:
           MINUTES: ${{ inputs.minutes || '330' }}
           STELLAR_ACCOUNT: ${{ secrets.FORECAST_KEY }}
@@ -68,3 +72,19 @@ jobs:
           git -C out config user.name "github-actions[bot]"
           git -C out config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           UNTIL=$(($(date +%s) + MINUTES * 60)) site/scripts/forecast-run.sh
+
+  next:
+    needs: run
+    if: needs.run.outputs.waiting == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # to start the next run
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # a week after the code is due, the schedule alone is enough
+          if [ "$(date +%s)" -lt "$(date -d 2027-01-08 +%s)" ]; then
+            gh workflow run forecast.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          fi
