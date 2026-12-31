@@ -77,6 +77,11 @@
   "file": "effects/20261231T135713Z-cce0ec6b-CBA6POQ2.json",
   "sha256": "86963a6dfed037dc6423d8e42ca06c8abc73c9cbb178bd3b3cc4579244c4a514",
   "tx": "0ffa2db74546f6d41efed92095bff2c946c00f0e7fca9df3934ea052f232755e",
-  "recorded": "2026-12-31T13:57:42Z"
+  "recorded": "2026-12-31T13:57:42Z",
+  "after": {
+   "file": "effects/20261231T135713Z-cce0ec6b-CBA6POQ2.after.json",
+   "same": 10,
+   "other": 0
+  }
  }
 ]
