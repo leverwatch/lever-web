@@ -112,22 +112,25 @@ export async function checkWallet(account, { horizon = HORIZON, also = [], ...op
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-export function walletSummary(r) {
-  if (!r.contracts.length) return `None of this account's last ${count(r.transactions, "transaction", "transactions")} ran a contract.`;
+export const walletSummary = (r) => Object.values(walletParts(r)).filter(Boolean).join(" ");
+
+/** The same sentences in three parts: how many contracts, what can change, and the rest. */
+export function walletParts(r) {
+  if (!r.contracts.length) return { total: `None of this account's last ${count(r.transactions, "transaction", "transactions")} ran a contract.`, change: "", rest: "" };
   const n = (f) => r.contracts.filter(f).length;
   const waiting = n((c) => c.pending);
   const oneKey = n((c) => !c.pending && c.verdict.level === "danger");
   const other = n((c) => c.verdict.level === "warn");
   const unknown = n((c) => c.verdict.level === "unknown");
-  const out = [`This account's latest transactions ran ${count(r.contracts.length + r.more, "contract", "contracts")}.`];
+  const total = `This account's latest transactions ran ${count(r.contracts.length + r.more, "contract", "contracts")}.`;
+  const out = [];
   if (waiting) out.push(`${waiting} ${waiting === 1 ? "has" : "have"} new code waiting.`);
   if (oneKey) out.push(`${oneKey} can have ${oneKey === 1 ? "its" : "their"} code replaced at once by a single key.`);
   if (other) out.push(`${other}${waiting || oneKey ? " more" : ""} can have ${other === 1 ? "its" : "their"} code replaced.`);
   const skips = n((c) => !c.pending && c.verdict.level === "warn" && c.known && c.known.skippable);
   if (skips) out.push(`${skips} of those normally ${skips === 1 ? "waits" : "wait"} first, but the wait can be skipped.`);
-  if (unknown) out.push(`${unknown} could not be read.`);
-  if (out.length === 1) out.push("None of them can have its code replaced.");
-  return out.join(" ");
+  const rest = unknown ? `${unknown} could not be read.` : out.length ? "" : "None of them can have its code replaced.";
+  return { total, change: out.join(" "), rest };
 }
 
 // ---------- what changed since an earlier reading ----------

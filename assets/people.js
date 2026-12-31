@@ -3,7 +3,7 @@
 
 import { short, plural, dateOf, utcMinute, knownContract, signerLine, waitingLine, activityOf, activityLine } from "./read.js";
 import { stillKnown } from "./guard.js";
-import { checkWallet, walletSummary, visit, forget, remembered, noted, isAccount } from "./wallet.js";
+import { checkWallet, walletParts, visit, forget, remembered, noted, isAccount } from "./wallet.js";
 import { reachOf, reachSummary, widest, grouped, upgradeSigners } from "./reach.js";
 import { h, fmt, status, getJSON, idLine, explorerAccount, explorerContract, levelOf, pausedBy } from "./dom.js";
 
@@ -96,6 +96,7 @@ function changesPanel(v, onForget) {
 }
 
 function walletResult(d, r, v, onForget) {
+  const said = walletParts(r);
   const open = r.contracts.filter((c) => !["fixed", "asset"].includes(c.verdict.level));
   const quiet = (level) => r.contracts.filter((c) => c.verdict.level === level);
   const twice = (list, c) => list.some((x) => x !== c && nameIn(x) === nameIn(c));
@@ -104,8 +105,9 @@ function walletResult(d, r, v, onForget) {
   return [
     h("section", { class: `panel sign-summary${open.length ? "" : " calm"}`, "aria-live": "polite" },
       h("div", { class: "eyebrow" }, h("a", { href: explorerAccount(r.account), title: r.account, rel: "noopener", target: "_blank" }, `${short(r.account)} ↗`), ` · last ${plural(r.transactions, "transaction")}`),
-      h("h2", { class: "panel-title" }, walletSummary(r)),
-      h("p", { class: "summary" }, `The contracts come from each transaction's own list of what it may touch, so the ones inside a swap are here too. Code and storage were read live just now${r.ledger ? `, at ledger ${fmt(r.ledger)}` : ""}; who must sign comes from Lever's last published pass. Nothing was signed or sent.`),
+      h("h2", { class: "panel-title" }, said.total, said.change ? [" ", h("span", { class: "can-change" }, said.change)] : null, said.rest ? ` ${said.rest}` : null),
+      r.contracts.length ? h("p", {}, "The total includes contracts called inside a swap or by another contract, not only the ones this account called directly.") : null,
+      h("p", { class: "summary" }, `The contracts come from each transaction's own list of what it may touch. Code and storage were read live just now${r.ledger ? `, at ledger ${fmt(r.ledger)}` : ""}; who must sign comes from Lever's last published pass. Nothing was signed or sent.`),
       r.more ? h("p", { class: "tiny muted" }, `${r.more} contracts used less recently were not read.`) : null,
       r.unread ? h("p", { class: "tiny muted" }, `${plural(r.unread, "transaction")} could not be read.`) : null,
       own.contracts.length ? h("p", {}, `This address also holds power itself, over ${plural(own.contracts.length, "contract")}. `, h("a", { class: "proof-link", href: `signer.html?a=${r.account}` }, "See what it controls ↗")) : null),

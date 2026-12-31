@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { b64, u32, encodeStrkey, decodeStrkey, instanceKey, codeKey } from "../assets/quick.js";
 import { parseEnvelope } from "../assets/guard.js";
 import { val } from "../assets/next.js";
-import { contractsUsed, checkWallet, readContracts, walletSummary, signersOf, noted, changes, visit, remembered, forget, isAccount, MAX_CONTRACTS } from "../assets/wallet.js";
+import { contractsUsed, checkWallet, readContracts, walletSummary, walletParts, signersOf, noted, changes, visit, remembered, forget, isAccount, MAX_CONTRACTS } from "../assets/wallet.js";
 
 const real = JSON.parse(readFileSync(new URL("./guard.fixtures.json", import.meta.url)));
 const swap = real.find((t) => t.hash.startsWith("8d42e849")).xdr;
@@ -109,6 +109,9 @@ test("the summary says how many waits can be skipped, and never calls an unread 
   assert.match(s([c("warn", { known: { skippable: true } }), c("warn", { known: { skippable: false } })]), /2 can have their code replaced\. 1 of those normally waits first, but the wait can be skipped\.$/);
   assert.match(s([c("fixed"), c("asset")]), /None of them can have its code replaced\.$/);
   assert.match(s([c("fixed"), c("unknown")]), /ran 2 contracts\. 1 could not be read\.$/);
+  // only what can change is set apart, so a calm answer never looks like a warning
+  const change = (contracts) => walletParts({ contracts, more: 0, transactions: 9 }).change;
+  assert.deepEqual([[c("warn"), c("unknown")], [c("fixed")], [c("unknown")], []].map(change), ["1 can have its code replaced.", "", "", ""]);
 });
 
 const needs = (address, keys = "1 of 1") => ({ upgrade: [{ needs: [{ address, keys }] }] });
