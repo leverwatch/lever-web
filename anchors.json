@@ -472,5 +472,11 @@
   "sha256": "35adf149076458222c0b799c0e8bcaa34e157279a324ba59ffc6a0c8d5a4ec43",
   "tx": "dad7b72fd61fce95923ce8d960b1ef68b33f39a015b814103bf1809a942b3c24",
   "time": "2026-12-31T11:07:45Z"
+ },
+ {
+  "file": "forecasts/20261231T113750Z.json",
+  "sha256": "8115aa1cdfee115de0c2f999863c151e12eff9ee7be8693a60e5ea8e92998093",
+  "tx": "71afd1abb9cebe79cad41ba5cae1770a3cb6977b4f97ebb4be1579cd34872e30",
+  "time": "2026-12-31T11:37:53Z"
  }
 ]
