@@ -70,5 +70,13 @@
   "sha256": "94c1b54d14edb801f74ebb4a40539b1de54f902cab4d596b4be20c7b47a721c0",
   "tx": "c95a80a6b47a34bcb0d7a3dd0440149435f57580830be3cdaddae2bae9fd109d",
   "recorded": "2026-12-31T09:28:57Z"
+ },
+ {
+  "call": "calls/20261231T135713Z-cce0ec6b.json",
+  "contract": "CBA6POQ2HV6V56MDV7EV5R6ZV3KLW2EE742IUT463R7LPOKMIUVUHKDI",
+  "file": "effects/20261231T135713Z-cce0ec6b-CBA6POQ2.json",
+  "sha256": "86963a6dfed037dc6423d8e42ca06c8abc73c9cbb178bd3b3cc4579244c4a514",
+  "tx": "0ffa2db74546f6d41efed92095bff2c946c00f0e7fca9df3934ea052f232755e",
+  "recorded": "2026-12-31T13:57:42Z"
  }
 ]
