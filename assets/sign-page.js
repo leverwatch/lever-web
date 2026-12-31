@@ -96,7 +96,7 @@ function pinsPanel(d, r) {
     h("p", {}, "Lever's guard contract refuses a call if a contract's code or settings are no longer the ones you pinned. This makes the pins for this transaction: the contract you call, and the others whose code can be replaced."),
     h("div", { class: "quick-row" }, button, h("a", { class: "proof-link", href: "index.html#guard" }, "See the guard refuse a payment ↗")),
     out,
-    h("p", { class: "muted tiny" }, "The guard is on testnet only and has had no outside audit, so nothing here is sent on mainnet. A setting that moves by itself would also stop the call: drop it."));
+    h("p", { class: "muted tiny" }, "The guard has had no outside audit, and this page sends nothing. A setting that moves by itself would also stop the call: drop it."));
 }
 
 export async function signPage(d) {

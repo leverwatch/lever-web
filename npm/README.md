@@ -57,13 +57,13 @@ import { checkTransaction, pinsFor, guardArgs } from "lever-check";
 
 const { pins } = await pinsFor(await checkTransaction(envelopeXdr, { rpcUrl }), { rpcUrl });
 const op = sdk.Operation.invokeContractFunction({
-  contract: GUARD, // its testnet address is in the guard's README
+  contract: GUARD, // its addresses are in the guard's README
   function: "call",
   args: guardArgs(sdk, { user, pins, target, fn: "pay", args }),
 });
 ```
 
-The guard is on Stellar **testnet only** and has had no outside audit. Drop any pinned setting that moves by itself, or it will stop the call.
+The guard has had **no outside audit**. Try it on testnet first; its one mainnet use so far was [ours](https://github.com/leverwatch/lever-contracts#on-mainnet). Drop any pinned setting that moves by itself, or it will stop the call.
 
 It reads at most 40 contracts of a transaction, pins at most 8 and holds at most 6 settings of each. It says who could change a contract, not whether the contract is safe.
 

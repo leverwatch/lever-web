@@ -92,6 +92,8 @@ export function exitSection() {
       card(false, "Signed nothing", "Too late", "The new code goes live. This person withdraws 1,000 XLM and gets nothing. The admin gets it all.", EXIT.late),
       card(true, "Signed an exit order", "Out in time", "A stranger sends the withdrawal while the new code is still waiting. This person gets 1,000 XLM back and pays a tip of 0.5.", EXIT.out)),
     exitTest(),
+    h("p", {}, "It has also worked once on mainnet, with about $4 of our own: out of a real Aquarius pool on 31 Dec 2026, 22 hours before the pool's new code could go live. ",
+      h("a", { class: "proof-link", href: "https://stellar.expert/explorer/public/tx/99503e6f5439c8cb30f700d4ee18de2d1746f73d351adf2e1be927747c4aaa5e", rel: "noopener", target: "_blank" }, "The mainnet withdrawal ↗")),
     h("p", { class: "muted tiny" }, "It helps only if the new code has to wait, and if one of the watchers you named reports it in time. The first three watchers are all run by Lever. No outside audit. ",
       h("a", { class: "proof-link", href: EXIT_REPO, rel: "noopener", target: "_blank" }, "How it works ↗")));
 }
