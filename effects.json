@@ -83,5 +83,13 @@
    "same": 10,
    "other": 0
   }
+ },
+ {
+  "call": "calls/20270101T140209Z-baee5267.json",
+  "contract": "CC2RSPG42RRIX6M24NEFI6KIWCTT5NZPXRFYKHV5MBV6CPFMSP3CWTVV",
+  "file": "effects/20270101T140209Z-baee5267-CC2RSPG4.json",
+  "sha256": "7de8795b1522fd0b185648417239272a2ebf701efdb9dd2ebfe019af1c4ad34e",
+  "tx": "e701c8bc4ae274aaa882f9282bfd3fce7dfa7015ce931fe25529fa7fb9285fbc",
+  "recorded": "2027-01-01T14:02:33Z"
  }
 ]

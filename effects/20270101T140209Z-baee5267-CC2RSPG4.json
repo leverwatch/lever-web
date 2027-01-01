@@ -1,0 +1,113 @@
+{
+ "time": 1798812145,
+ "ledgers": [
+  66304121,
+  66304121
+ ],
+ "contract": "CC2RSPG42RRIX6M24NEFI6KIWCTT5NZPXRFYKHV5MBV6CPFMSP3CWTVV",
+ "from": "8fd024a54b64953a3e78514bedafdc4f6114b7704496b431eb2bf55ae11d299e",
+ "code": "baee52675916d84781e05d7a4811ddccb1489fe243bee45bae0ac8b39faebe27",
+ "items": [
+  {
+   "tx": "8d446b17ad2d8d7b6f83d2834f3e1be15407a16ea73e196b19716b819512859d",
+   "function": "mint",
+   "change": "unusable",
+   "before": {
+    "value": null,
+    "hash": null,
+    "money": []
+   },
+   "after": {
+    "value": null,
+    "hash": null,
+    "money": []
+   }
+  },
+  {
+   "tx": "500dea9472776193626bbca7d9623de4d81fb66006af3b536114779b8b1aa296",
+   "function": "mint",
+   "change": "unusable",
+   "before": {
+    "value": null,
+    "hash": null,
+    "money": []
+   },
+   "after": {
+    "value": null,
+    "hash": null,
+    "money": []
+   }
+  },
+  {
+   "tx": "80fef9104d6ebbc694dd9ac7e60c5295736e72ba1b29788638a26d7e05c70d93",
+   "function": "mint",
+   "change": "unusable",
+   "before": {
+    "value": null,
+    "hash": null,
+    "money": []
+   },
+   "after": {
+    "value": null,
+    "hash": null,
+    "money": []
+   }
+  },
+  {
+   "function": "extend_ttl",
+   "change": "same",
+   "before": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   },
+   "after": {
+    "value": "nothing",
+    "hash": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d",
+    "money": []
+   }
+  },
+  {
+   "function": "name",
+   "change": "same",
+   "before": {
+    "value": "\"Stellar PFP\"",
+    "hash": "e49040fc580a68e9d110b2190d19068f08b62f7096870ff5301c67d118f8065f",
+    "money": []
+   },
+   "after": {
+    "value": "\"Stellar PFP\"",
+    "hash": "e49040fc580a68e9d110b2190d19068f08b62f7096870ff5301c67d118f8065f",
+    "money": []
+   }
+  },
+  {
+   "function": "symbol",
+   "change": "same",
+   "before": {
+    "value": "\"SPFP\"",
+    "hash": "225c2bda87550fb49a8c70eda6a706934e476db472fdd5e1050d115e897fd700",
+    "money": []
+   },
+   "after": {
+    "value": "\"SPFP\"",
+    "hash": "225c2bda87550fb49a8c70eda6a706934e476db472fdd5e1050d115e897fd700",
+    "money": []
+   }
+  },
+  {
+   "function": "total_minted",
+   "change": "same",
+   "before": {
+    "value": "43",
+    "hash": "0813cca4e4d8ee76656e33c5323219798d36f7fba0cc138f34a22c6f7e10b7e4",
+    "money": []
+   },
+   "after": {
+    "value": "43",
+    "hash": "0813cca4e4d8ee76656e33c5323219798d36f7fba0cc138f34a22c6f7e10b7e4",
+    "money": []
+   }
+  }
+ ]
+}
