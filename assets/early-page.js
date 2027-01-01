@@ -31,8 +31,30 @@ export function impact(items) {
   return out.join("; ");
 }
 
+const get = async (path, or) => { const r = await fetch(SOURCE + path); if (r.status === 404) return or; if (!r.ok) throw new Error(`${path} could not be read`); return r.json(); };
+
+/** The home page card: how many upgrades were named in time, and the newest one. Hidden until one came true. */
+export function earlyCard() {
+  const card = h("section", { class: "finding-card held", style: "margin-bottom:18px", "aria-label": "Lever's early calls", hidden: "" });
+  Promise.all([get("state.json", null), get("uploads.json", []), get("calls.json", []), get("switches.json", [])]).then(([state, uploads, calls, switches]) => {
+    if (!state) return;
+    const s = score({ calls, switches, uploads });
+    const last = s.rows.filter((r) => r.result === "right").pop();
+    if (!last) return;
+    card.append(
+      h("div", { class: "eyebrow" }, `Early calls · mainnet read to ${at(state.read)}`),
+      h("p", {}, h("b", {}, `Lever named ${count(s.right, "upgrade")} before ${s.right === 1 ? "it" : "they"} happened.`),
+        ` The newest: new code was uploaded, Lever recorded on Stellar which contract it was for, and ${span(last.ahead)} later that contract switched to it. Of ${count(s.calls, "call")}, ${s.right} came true, ${s.wrong + s.late} ${s.wrong + s.late === 1 ? "was" : "were"} wrong or too late, and ${s.waiting} ${s.waiting === 1 ? "has" : "have"} not switched.`),
+      h("div", { class: "finding-links" },
+        h("a", { class: "proof-link", href: "early.html" }, "See every call, right or wrong ↗"),
+        h("a", { class: "proof-link", href: testnet(last.tx) }, "The newest call on Stellar ↗"),
+        h("a", { class: "proof-link", href: mainnet(last.at.tx) }, "The switch on mainnet ↗")));
+    card.removeAttribute("hidden");
+  }).catch(() => {});
+  return card;
+}
+
 export async function earlyPage() {
-  const get = async (path, or) => { const r = await fetch(SOURCE + path); if (r.status === 404) return or; if (!r.ok) throw new Error(`${path} could not be read`); return r.json(); };
   const [state, uploads, calls, switches, checks] = await Promise.all([get("state.json", null), get("uploads.json", []), get("calls.json", []), get("switches.json", []), get("effects.json", [])]);
   if (!state) return h("section", { class: "err" }, h("h1", {}, "Nothing is published yet."));
   const s = score({ calls, switches, uploads });

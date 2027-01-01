@@ -18,7 +18,7 @@ import { directoryPage } from "./directory-page.js";
 const PAGE = document.body.dataset.page;
 
 function chrome(d) {
-  const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["wallet", "wallet.html", "Wallet"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"]];
+  const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["wallet", "wallet.html", "Wallet"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"], ["early", "early.html", "Early calls"]];
   document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
     h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),

@@ -134,6 +134,8 @@
 .waiting .panel-title{margin:6px 0 0}
 .waiting+.hero{padding-top:36px}
 .finding-links{display:flex;flex-wrap:wrap;gap:6px 14px}
+/* six links fill a phone's width; there the home page card leads to the early calls */
+@media(max-width:640px){.top .nav a[href="early.html"]{display:none}}
 @media(max-width:420px){.top .nav{gap:8px}.top .nav a{font-size:12px;letter-spacing:-.045em}.top .brand{gap:7px;font-size:16px}.top .brandmark{width:24px;height:24px}}
 .sign-form{display:grid;gap:10px;max-width:860px}
 .sign-form textarea{width:100%;background:var(--paper);border:1px solid #bdbeb3;border-radius:var(--radius);padding:14px 16px;font:12px/1.5 var(--mono);color:var(--ink);resize:vertical;overflow-wrap:anywhere}

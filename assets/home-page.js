@@ -7,6 +7,7 @@ import {
 } from "./read.js";
 import { h, explorerAccount, fmt, status, badge, pad2, idLine } from "./dom.js";
 import { forecastCard } from "./forecast-page.js";
+import { earlyCard } from "./early-page.js";
 import { runRow } from "./alerts-page.js";
 import { findingsSection, moneySection } from "./findings.js";
 import { guardSection, exitSection } from "./testnet-tests.js";
@@ -124,6 +125,7 @@ export function register(d) {
         h("p", { class: "lead" }, "See who can change, pause or drain a Stellar contract, or freeze the funds it holds, before you trust it with money. Every answer comes from the chain, with the evidence attached."),
         lookupForm(d)),
       right),
+    earlyCard(),
     recordBar(d),
     stats(d),
     findingsSection(d),
