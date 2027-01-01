@@ -134,9 +134,26 @@
 .waiting .panel-title{margin:6px 0 0}
 .waiting+.hero{padding-top:36px}
 .finding-links{display:flex;flex-wrap:wrap;gap:6px 14px}
-/* six links fill a phone's width; there the home page card leads to the early calls */
-@media(max-width:640px){.top .nav a[href="early.html"]{display:none}}
-@media(max-width:420px){.top .nav{gap:8px}.top .nav a{font-size:12px;letter-spacing:-.045em}.top .brand{gap:7px;font-size:16px}.top .brandmark{width:24px;height:24px}}
+/* on a phone the links sit behind a button */
+.menu-btn{display:none}
+@media(max-width:640px){
+.top{position:relative;z-index:20}
+.top .brand .eyebrow,.top .net{display:none}
+.top .menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;background:none;border:0;color:var(--ink);cursor:pointer}
+.menu-bars,.menu-bars:before,.menu-bars:after{display:block;width:22px;height:2px;background:currentColor;transition:transform .15s}
+.menu-bars{position:relative}
+.menu-bars:before,.menu-bars:after{content:'';position:absolute;left:0}
+.menu-bars:before{top:-7px}
+.menu-bars:after{top:7px}
+.top.open .menu-bars{background:none}
+.top.open .menu-bars:before{transform:translateY(7px) rotate(45deg);background:var(--ink)}
+.top.open .menu-bars:after{transform:translateY(-7px) rotate(-45deg);background:var(--ink)}
+.top .nav{display:none}
+.top.open .nav{display:block;position:absolute;top:100%;left:0;right:0;background:var(--paper);border:1px solid var(--line);border-top:0;box-shadow:0 12px 24px rgba(25,26,22,.1)}
+.top .nav a{height:50px;padding:0 18px;font-size:15px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.top .nav a:last-child{border-bottom:0}
+.top .nav a.active{border-color:var(--line);border-left-color:var(--red)}
+}
 .sign-form{display:grid;gap:10px;max-width:860px}
 .sign-form textarea{width:100%;background:var(--paper);border:1px solid #bdbeb3;border-radius:var(--radius);padding:14px 16px;font:12px/1.5 var(--mono);color:var(--ink);resize:vertical;overflow-wrap:anywhere}
 .sign-form textarea:focus{outline:2px solid var(--green);outline-offset:1px}
@@ -157,5 +174,3 @@
 .changes{margin:0 0 22px}.changes.some{border-left:3px solid var(--red)}.changes .quick-roles{margin:10px 0}.changes .quick-row .btn{margin-left:auto}
 .power+.power{margin-top:4px}.sign-row .power{overflow-wrap:anywhere}
 /* six links and the full name do not fit a small phone: keep the mark, drop the word */
-@media(max-width:400px){.top .brand{font-size:0;gap:0}.top .brandmark{font-size:14px}}
-@media(max-width:340px){.top .nav{gap:3px}.top .brandmark{width:20px;height:20px}}

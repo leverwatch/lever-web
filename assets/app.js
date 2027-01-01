@@ -17,13 +17,24 @@ import { directoryPage } from "./directory-page.js";
 
 const PAGE = document.body.dataset.page;
 
+// The phone menu. Its state sits on the header itself, which is kept when the header is drawn again.
+function openMenu(open) {
+  const top = document.getElementById("top");
+  top.classList.toggle("open", open);
+  const b = top.querySelector(".menu-btn");
+  b.setAttribute("aria-expanded", String(open));
+  b.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+}
+
 function chrome(d) {
   const links = [["register", "index.html", "Register"], ["sign", "sign.html", "Check"], ["wallet", "wallet.html", "Wallet"], ["directory", "directory.html", "Directory"], ["manifests", "manifests.html", "Manifests"], ["alerts", "alerts.html", "Alerts"], ["early", "early.html", "Early calls"]];
   document.getElementById("top").replaceChildren(
     h("a", { class: "brand", href: "index.html" }, h("span", { class: "brandmark" }, "L"), "lever", h("span", { class: "eyebrow", style: "margin-left:5px" }, "/ STELLAR")),
-    h("nav", { class: "nav", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
+    h("button", { class: "menu-btn", type: "button", "aria-controls": "menu" }, h("span", { class: "menu-bars", "aria-hidden": "true" })),
+    h("nav", { class: "nav", id: "menu", "aria-label": "Main" }, links.map(([p, href, label]) => h("a", { href, class: p === PAGE ? "active" : "", "aria-current": p === PAGE ? "page" : null }, label))),
     h("div", { class: "net" }, `STELLAR ${(d && d.index.network) || "MAINNET"}`.toUpperCase()),
   );
+  openMenu(document.getElementById("top").classList.contains("open"));
   const when = d && dateOf(d.index.generated);
   document.getElementById("foot").replaceChildren(
     h("span", {}, "LEVER / AUTHORITY REGISTER"),
@@ -31,6 +42,17 @@ function chrome(d) {
     h("span", {}, "READ THE CHAIN. NOT THE CLAIM."),
   );
 }
+
+document.addEventListener("click", (e) => {
+  const open = document.getElementById("top").classList.contains("open");
+  if (e.target.closest(".menu-btn")) openMenu(!open);
+  else if (open && !e.target.closest("#menu")) openMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !document.getElementById("top").classList.contains("open")) return;
+  openMenu(false);
+  document.querySelector(".menu-btn").focus();
+});
 
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-copy]");

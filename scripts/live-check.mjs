@@ -81,6 +81,18 @@ for (const [width, kind] of [[1440, "desktop"], [360, "phone"]]) {
     console.log(`${kind} ${name}: ${ready && !broken && wide <= width && !errors.length ? "ok" : "PROBLEM"}`);
   }
 }
+// the phone menu: closed at first, open after a tap, with every page in it, and closed by Escape
+await send("Page.navigate", { url: site });
+await until(`Boolean(document.querySelector(".menu-btn")) && !document.querySelector("main")?.hasAttribute("aria-busy")`, 20);
+const links = () => evaluate(`[...document.querySelectorAll("#menu a")].filter((a) => a.offsetWidth).length`);
+const menu = [await links()];
+await evaluate(`document.querySelector(".menu-btn").click()`);
+menu.push(await links());
+await shot("phone-menu");
+await evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+menu.push(await links());
+console.log(`phone menu: ${menu.join(", ")} links`);
+if (menu.join() !== "0,7,0") problems.push(`the phone menu showed ${menu.join(", ")} links, not 0, 7, 0`);
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1400, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url: `${site}sign.html` });
 await until(`document.querySelectorAll(".sign-examples button").length > 0`, 20);
