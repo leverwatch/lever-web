@@ -4,7 +4,7 @@
 
 Paste a contract address or a transaction. In a few seconds you see whether the code can be replaced, by whom, and how many keys that takes. No wallet needed, and nothing is signed or sent.
 
-[![The Check page on a real swap: this transaction can run 17 contracts, one can have its code replaced at once by a single key, five more can have their code replaced](https://raw.githubusercontent.com/leverwatch/lever/main/docs/images/check-swap.png)](https://leverwatch.pages.dev/sign.html)
+[![The Check page on a real swap: it can run 17 contracts, and one key can replace the code of the contract it calls, at once](https://raw.githubusercontent.com/leverwatch/lever/main/docs/images/check-swap.gif)](https://leverwatch.pages.dev/sign.html)
 
 **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · [Engine and CLI (lever, start there)](https://github.com/leverwatch/lever) · [Contracts](https://github.com/leverwatch/lever-contracts) · [Open data](https://leverwatch.pages.dev/data/latest.json)
 
@@ -146,7 +146,7 @@ const { pins, left } = await pinsFor(await checkTransaction(envelopeXdr));
 // left: how many could not be pinned
 ```
 
-It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard is on testnet only and has had no outside audit.
+It pins the contract you call and the others whose code can be replaced. For settings, it reads the contract's own list of functions, tries those named like a fee, an admin or an oracle, and keeps a read only if its simulation writes nothing and asks for no signature. `guardArgs(sdk, ...)` turns the pins into the guard's arguments. The guard has had no outside audit. Try it on testnet. We have used it once on mainnet, with our own money.
 
 The npm package is built from the same files the site uses, with types. `scripts/pack-npm.sh` puts it together in `npm/dist` and tries it.
 
