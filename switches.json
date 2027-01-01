@@ -38,5 +38,13 @@
   "time": "2026-12-31T13:57:33Z",
   "from": "97b5bce853d9329bf0fa0f381c7a04869617c71f26b55e315ca1093cf6d2ed9f",
   "code": "cce0ec6b135c4762ed4249fe0d2c030f9a5cc7857b3fc0bc70eac3e168ac84c4"
+ },
+ {
+  "contract": "CC2RSPG42RRIX6M24NEFI6KIWCTT5NZPXRFYKHV5MBV6CPFMSP3CWTVV",
+  "tx": "49f9cdf42436a750beaba826645ecd713ab7c91036fccc7c3f9544fff055d667",
+  "ledger": 66304125,
+  "time": "2027-01-01T14:02:44Z",
+  "from": "8fd024a54b64953a3e78514bedafdc4f6114b7704496b431eb2bf55ae11d299e",
+  "code": "baee52675916d84781e05d7a4811ddccb1489fe243bee45bae0ac8b39faebe27"
  }
 ]
