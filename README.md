@@ -203,7 +203,9 @@ The forecast needs an upgrade that waits. Most contracts have no wait, but their
 
 Before going live the rule was tried on the 21 new codes that contracts on mainnet took in the week to 30 December 2026, using only what was visible before each upload: 14 right, 1 wrong, 6 without a match. In 12 of the 14 the switch came more than 25 seconds after the upload, about what a record takes. None of these count on the page. `node scripts/early-past.mjs` runs the same test on the week before today.
 
-It has its own testnet key, `GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG`. It cannot beat someone who uploads and switches within seconds, and an upload that never goes live stays on the page as "no switch yet". The first call, on 30 Dec at 04:43 UTC, will stay that way: it named a contract that cannot replace its code, before the rule left those out. Code that is put back in the same transaction moves data and is not counted as an upgrade.
+It has its own testnet key, `GDSHR5B43HJ4SEFTHS6L7WCMI62YWG2X5SZ5NSILEWMSYSHVQ6CGEMZG`. On 31 Dec one call came true, [recorded on testnet](https://stellar.expert/explorer/testnet/tx/a41cd780476c0d59d8c9ac1006f3a4157c92245feb3ca0ac3e06806793ec7c94) 9 seconds after the upload and 11 seconds before [the switch on mainnet](https://stellar.expert/explorer/public/tx/2ff701c4a174e58b46a8548302c943703899af862485d36b28a7986cc6b9a95a). The contract is not ours. What the change does was worked out after the switch.
+
+It cannot beat someone who uploads and switches within seconds, and an upload that never goes live stays on the page as "no switch yet". The first call, on 30 Dec at 04:43 UTC, will stay that way: it named a contract that cannot replace its code, before the rule left those out. Code that is put back in the same transaction moves data and is not counted as an upgrade.
 
 ## How to run
 
