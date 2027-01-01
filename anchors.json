@@ -1000,5 +1000,11 @@
   "sha256": "9cfae279d21e4508eae3ea03645a20b78a0ad4ad388f9ad1b2ca8e20b3e9fec4",
   "tx": "1df4dd1e724c038d69bc074e744b60cbff637bdb556b094eb8702c3cd5ec672a",
   "time": "2027-01-01T11:53:44Z"
+ },
+ {
+  "file": "forecasts/20270101T115850Z.json",
+  "sha256": "55f8c016174c9e7a733e0a7e9c80a512f5cc2764aafaa449dac23f494babf130",
+  "tx": "6e44c2c2e06e21e5b3a0abb079dbe7a069529a5294bb737a796f0c28c54f3e6c",
+  "time": "2027-01-01T11:58:55Z"
  }
 ]
