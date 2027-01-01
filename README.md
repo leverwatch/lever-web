@@ -6,7 +6,7 @@ Paste a contract address or a transaction. In a few seconds you see whether the 
 
 [![The Check page on a real swap: it can run 17 contracts, and one key can replace the code of the contract it calls, at once](https://raw.githubusercontent.com/leverwatch/lever/main/docs/images/check-swap.gif)](https://leverwatch.pages.dev/sign.html)
 
-**[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · [Engine and CLI (lever, start there)](https://github.com/leverwatch/lever) · [Contracts](https://github.com/leverwatch/lever-contracts) · [Open data](https://leverwatch.pages.dev/data/latest.json)
+**[Demo video, 2 minutes](https://www.youtube.com/watch?v=HNnNRJXty5k)** · **[Live site](https://leverwatch.pages.dev/)** · **[Check a transaction](https://leverwatch.pages.dev/sign.html)** · **[Search 470 contracts](https://leverwatch.pages.dev/directory.html)** · [Engine and CLI (lever, start there)](https://github.com/leverwatch/lever) · [Contracts](https://github.com/leverwatch/lever-contracts) · [Open data](https://leverwatch.pages.dev/data/latest.json)
 
 [![ci](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/ci.yml) [![track](https://github.com/leverwatch/lever-web/actions/workflows/track.yml/badge.svg)](https://github.com/leverwatch/lever-web/actions/workflows/track.yml) Same site on GitHub Pages: [leverwatch.github.io/lever-web](https://leverwatch.github.io/lever-web/).
 
