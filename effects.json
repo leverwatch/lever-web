@@ -96,5 +96,13 @@
    "same": 4,
    "other": 0
   }
+ },
+ {
+  "call": "calls/20270102T070710Z-fed473b1.json",
+  "contract": "CDXIKCHWJ742BM4QVR5Z33APJ6XOPFMWYXDIOX52GQKRFQS4EF4RCRSU",
+  "file": "effects/20270102T070710Z-fed473b1-CDXIKCHW.json",
+  "sha256": "2d3807c8a3f9bc06bc044966ab99cabdd495967d7026b0c900353196d3ec1231",
+  "tx": "e2a0a1e3117bd913e94b37996a50321b0a0d5317c04e82f80ec2f2456009b3ed",
+  "recorded": "2027-01-02T07:07:33Z"
  }
 ]
